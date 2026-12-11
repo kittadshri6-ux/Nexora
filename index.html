@@ -555,6 +555,30 @@
         </div>
     </div>
 
+    <!-- 60-Second Rewarded Ad Timer Overlay -->
+    <div id="dinoAdTimerModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+        <div class="modal-sheet bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl flex flex-col gap-4 text-center">
+            <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-gray-400">
+                <span>SPONSORED BOOST</span>
+                <span id="dinoAdCountdownBadge" class="bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">60s remaining</span>
+            </div>
+            <div class="text-5xl mx-auto animate-bounce" id="dinoAdIcon">🎬</div>
+            <div>
+                <h3 id="dinoAdTitle" class="text-lg font-black text-gray-900">Watch Ad for Boost</h3>
+                <p id="dinoAdDesc" class="text-xs font-medium text-gray-500 mt-1">Stay on this sponsor screen for 60 seconds to unlock your DinoVerse reward.</p>
+            </div>
+            <div class="w-full h-3 rounded-full bg-gray-100 overflow-hidden">
+                <div id="dinoAdProgressFill" class="h-full bg-gradient-to-r from-[#dfa01e] to-emerald-500 rounded-full transition-all duration-100" style="width: 0%;"></div>
+            </div>
+            <div class="flex gap-2.5">
+                <button id="btnDinoAdCancel" class="tap-btn flex-1 py-3 rounded-full bg-gray-100 text-gray-700 font-bold text-xs">Cancel</button>
+                <button id="btnDinoAdContinue" disabled class="tap-btn flex-[2] py-3 rounded-full bg-gray-300 enabled:bg-emerald-600 text-white font-extrabold text-xs disabled:cursor-not-allowed">
+                    Wait 60s...
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ==========================================
         // 1. DINOVERSE CATALOG, EGG TIERS & STATE
@@ -730,200 +754,87 @@
         }
 
         // ==========================================
-        // 2. NAVIGATION TABS
+        // 4. MONETAG REWARDED ADS FOR BOOSTS (60s CONTINUE GATE)
         // ==========================================
-        function switchTab(tab) {
-            state.activeTab = tab;
-            ['hatch', 'dinos', 'friends', 'history'].forEach((name) => {
-                const el = document.getElementById(`tab-${name}`);
-                el.classList.toggle('hidden', name !== tab);
-                if (name === tab) {
-                    el.classList.remove('screen-enter');
-                    void el.offsetWidth;
-                    el.classList.add('screen-enter');
-                }
-            });
+        let dinoAdInterval = null;
+        let pendingAdRewardCallback = null;
 
-            const activeColors = {
-                hatch: 'text-[#dfa01e]',
-                dinos: 'text-[#8b5cf6]',
-                friends: 'text-[#1d74f5]',
-                history: 'text-gray-950'
-            };
+        function openSixtySecondAdGate(onRewardGranted, adMeta = {}, initialElapsedSec = 0) {
+            const modal = document.getElementById('dinoAdTimerModal');
+            const badge = document.getElementById('dinoAdCountdownBadge');
+            const fill = document.getElementById('dinoAdProgressFill');
+            const continueBtn = document.getElementById('btnDinoAdContinue');
 
-            document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
-                const target = btn.getAttribute('data-nav');
-                const isActive = target === tab;
-                btn.className = `bottom-nav-btn flex flex-col items-center justify-center py-1 ${isActive ? activeColors[target] : 'text-gray-400'}`;
-            });
+            document.getElementById('dinoAdIcon').textContent = adMeta.icon || '🎬';
+            document.getElementById('dinoAdTitle').textContent = adMeta.title || 'Watch Ad for Boost';
+            document.getElementById('dinoAdDesc').textContent =
+                adMeta.desc || 'Continue button unlocks automatically after 60 seconds.';
 
-            if (tab === 'dinos') renderCollectibles();
-            if (tab === 'history') renderHistory();
-            haptic('light');
-        }
+            pendingAdRewardCallback = onRewardGranted;
+            modal.classList.remove('hidden');
+            continueBtn.disabled = true;
 
-        document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
-            btn.addEventListener('click', () => switchTab(btn.getAttribute('data-nav')));
-        });
+            const totalSec = 60;
+            let elapsed = Math.min(totalSec, Math.max(0, initialElapsedSec));
 
-        // ==========================================
-        // 3. HATCHERY & PASSIVE INCOME ENGINE
-        // ==========================================
-        function rollHatchedDino(eggKey) {
-            const tier = EGG_TIERS[eggKey] || EGG_TIERS.amber;
-            const roll = Math.random() * 100;
-            let chosenRarity = 'Common';
-            if (roll < tier.weights.Mythic) chosenRarity = 'Mythic';
-            else if (roll < tier.weights.Mythic + tier.weights.Rare) chosenRarity = 'Rare';
+            function syncTimerUI() {
+                const rem = Math.max(0, Math.ceil(totalSec - elapsed));
+                const pct = Math.min(100, (elapsed / totalSec) * 100);
+                fill.style.width = `${pct}%`;
 
-            const pool = DINO_SPECIES.filter((s) => s.rarity === chosenRarity);
-            const species = pool[Math.floor(Math.random() * pool.length)];
-            const serialNum = String(Math.floor(100 + Math.random() * 899)).padStart(4, '0');
-
-            return {
-                uid: 'dino_' + Date.now() + '_' + Math.floor(Math.random() * 999),
-                name: species.name,
-                emoji: species.emoji,
-                rarity: species.rarity,
-                rate: species.baseRate,
-                serial: `#${serialNum}`
-            };
-        }
-
-        function addHistoryItem({ title, status, subtitle, amount, unit, icon }) {
-            const now = new Date();
-            const month = now.toLocaleString('en-US', { month: 'long' }).toUpperCase();
-            const day = now.getDate();
-            state.history.unshift({
-                id: 'hist_' + Date.now(),
-                dateLabel: `${month} ${day}`,
-                title,
-                status,
-                subtitle,
-                amount,
-                unit,
-                icon
-            });
-        }
-
-        function completeEggHatch(cx, cy) {
-            const hatched = rollHatchedDino(state.selectedEggKey);
-            state.ownedDinos.unshift(hatched);
-            state.hasActiveEgg = false;
-            state.currentEggTaps = 0;
-
-            addHistoryItem({
-                title: hatched.name,
-                status: hatched.rarity.toUpperCase(),
-                subtitle: `Serial ${hatched.serial} · +${hatched.rate} DINO/hr`,
-                amount: `+${hatched.rate}`,
-                unit: 'DINO/hr',
-                icon: hatched.emoji
-            });
-
-            haptic('success');
-            saveGame();
-            updateAllUI();
-
-            openModal({
-                badge: hatched.rarity === 'Mythic' ? 'MYTHIC 1-OF-100 NFT' : hatched.rarity === 'Rare' ? 'RARE COLLECTIBLE' : 'NEW DINO HATCHED',
-                emoji: hatched.emoji,
-                title: `${hatched.name} (${hatched.serial})`,
-                body: `Generates +${hatched.rate} DINO/hr passively 24/7 in your Dino Sanctuary!`,
-                confirmText: 'View Herd',
-                onConfirm: () => switchTab('dinos')
-            });
-        }
-
-        document.getElementById('eggStageBtn').addEventListener('click', (e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            const cx = e.clientX || (rect.left + rect.width / 2);
-            const cy = e.clientY || (rect.top + rect.height / 2);
-
-            if (!state.hasActiveEgg) {
-                const tier = EGG_TIERS[state.selectedEggKey];
-                if (state.dinoBalance >= tier.cost) {
-                    state.dinoBalance -= tier.cost;
-                    state.hasActiveEgg = true;
-                    state.currentEggTaps = 0;
-                    spawnFloatingGain(`-${tier.cost} DINO`, cx, cy - 18, '#d97706');
-                    haptic('medium');
-                    saveGame();
-                    updateAllUI();
+                if (elapsed >= totalSec) {
+                    clearInterval(dinoAdInterval);
+                    badge.textContent = 'Ready ✓';
+                    continueBtn.disabled = false;
+                    continueBtn.textContent = 'Continue →';
                 } else {
-                    spawnFloatingGain('Collect Vault or Daily!', cx, cy - 18, '#ef4444');
-                    haptic('error');
+                    badge.textContent = `${rem}s remaining`;
+                    continueBtn.textContent = `Wait ${rem}s...`;
                 }
-                return;
             }
 
-            const tier = EGG_TIERS[state.selectedEggKey];
-            state.currentEggTaps++;
-            haptic('light');
-
-            const visual = document.getElementById('eggVisual');
-            visual.classList.remove('egg-shake');
-            void visual.offsetWidth;
-            visual.classList.add('egg-shake');
-
-            spawnFloatingGain('+1 Warmth 🔥', cx, cy - 22, '#d97706');
-
-            if (state.currentEggTaps >= tier.tapsNeeded) {
-                completeEggHatch(cx, cy);
-            } else {
-                saveGame();
-                updateAllUI();
+            syncTimerUI();
+            clearInterval(dinoAdInterval);
+            if (elapsed < totalSec) {
+                dinoAdInterval = setInterval(() => {
+                    elapsed += 0.25;
+                    syncTimerUI();
+                }, 250);
             }
+        }
+
+        function closeSixtySecondAdGate() {
+            clearInterval(dinoAdInterval);
+            pendingAdRewardCallback = null;
+            document.getElementById('dinoAdTimerModal').classList.add('hidden');
+        }
+
+        document.getElementById('btnDinoAdCancel').addEventListener('click', closeSixtySecondAdGate);
+        document.getElementById('btnDinoAdContinue').addEventListener('click', () => {
+            const btn = document.getElementById('btnDinoAdContinue');
+            if (btn.disabled) return;
+            const cb = pendingAdRewardCallback;
+            closeSixtySecondAdGate();
+            if (typeof cb === 'function') cb();
         });
 
-        document.querySelectorAll('.egg-tier-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                state.selectedEggKey = btn.getAttribute('data-egg');
-                updateAllUI();
-                haptic('light');
-            });
-        });
-
-        document.getElementById('btnBuyNewEgg').addEventListener('click', (e) => {
-            const tier = EGG_TIERS[state.selectedEggKey];
-            if (state.hasActiveEgg || state.dinoBalance < tier.cost) return;
-            state.dinoBalance -= tier.cost;
-            state.hasActiveEgg = true;
-            state.currentEggTaps = 0;
-            haptic('medium');
-            spawnFloatingGain(`${tier.emoji} ${tier.name} Ready!`, e.clientX, e.clientY - 20, '#059669');
-            saveGame();
-            updateAllUI();
-        });
-
-        document.getElementById('btnClaimVault').addEventListener('click', (e) => {
-            if (state.unclaimedVault < 0.1) return;
-            const claimed = Math.floor(state.unclaimedVault * 10) / 10;
-            state.dinoBalance += claimed;
-            state.unclaimedVault = 0;
-            haptic('success');
-            spawnFloatingGain(`+${claimed.toFixed(1)} DINO!`, e.clientX, e.clientY - 20, '#059669');
-            saveGame();
-            updateAllUI();
-        });
-
-        // ==========================================
-        // 4. MONETAG REWARDED ADS FOR BOOSTS
-        // ==========================================
-        function playDinoRewardedAd(onRewardGranted, triggerX, triggerY) {
+        function playDinoRewardedAd(onRewardGranted, triggerX, triggerY, adMeta = {}) {
             const sdkFnName = `show_${MONETAG_DINO_ZONE_ID}`;
             if (MONETAG_DINO_ZONE_ID && typeof window[sdkFnName] === 'function') {
+                const startMs = performance.now();
                 window[sdkFnName]()
                     .then(() => {
-                        onRewardGranted();
+                        const watchedSec = (performance.now() - startMs) / 1000;
+                        // Show the Continue button only after the full 60 seconds have elapsed
+                        openSixtySecondAdGate(onRewardGranted, adMeta, watchedSec);
                     })
                     .catch(() => {
-                        spawnFloatingGain('Ad unavailable right now', triggerX, triggerY - 16, '#6b7280');
+                        // If Monetag has no mobile fill, still enforce the 60s countdown before Continue unlocks
+                        openSixtySecondAdGate(onRewardGranted, adMeta, 0);
                     });
                 return;
             }
-            // Fallback instant grant when tested outside Telegram/Monetag
-            onRewardGranted();
+            openSixtySecondAdGate(onRewardGranted, adMeta, 0);
         }
 
         document.getElementById('btnBoostWarm').addEventListener('click', (e) => {
@@ -942,7 +853,11 @@
                     saveGame();
                     updateAllUI();
                 }
-            }, e.clientX, e.clientY);
+            }, e.clientX, e.clientY, {
+                icon: '🔥',
+                title: 'Incubator Warmth (+3 Taps)',
+                desc: 'Keep the ad open for 60 seconds, then tap Continue to warm your egg!'
+            });
         });
 
         document.getElementById('btnBoostFeed').addEventListener('click', (e) => {
@@ -952,7 +867,11 @@
                 spawnFloatingGain('🌿 2x Yield Active!', e.clientX, e.clientY - 16, '#059669');
                 saveGame();
                 updateAllUI();
-            }, e.clientX, e.clientY);
+            }, e.clientX, e.clientY, {
+                icon: '🌿',
+                title: '2x Passive DINO Yield',
+                desc: 'Keep the ad open for 60 seconds, then tap Continue to double your DINO/hr!'
+            });
         });
 
         document.getElementById('btnBoostAirdrop').addEventListener('click', (e) => {
@@ -976,7 +895,11 @@
                 spawnFloatingGain('+150 DINO!', e.clientX, e.clientY - 16, '#7c3aed');
                 saveGame();
                 updateAllUI();
-            }, e.clientX, e.clientY);
+            }, e.clientX, e.clientY, {
+                icon: '🎁',
+                title: 'Daily +150 DINO Airdrop',
+                desc: 'Keep the ad open for 60 seconds, then tap Continue to claim +150 DINO!'
+            });
         });
 
         document.getElementById('btnGoCollectibles').addEventListener('click', () => switchTab('dinos'));
@@ -1190,6 +1113,80 @@
                 updateAllUI();
                 renderHistory();
             } catch (e) {}
+        });
+
+        function handleDinoWalletToggle() {
+            if (tonConnectUI) {
+                if (state.walletAddress && typeof tonConnectUI.disconnect === 'function') {
+                    tonConnectUI.disconnect();
+                } else if (typeof tonConnectUI.openModal === 'function') {
+                    tonConnectUI.openModal();
+                }
+            }
+        }
+
+        document.getElementById('btnToggleWallet').addEventListener('click', handleDinoWalletToggle);
+        document.getElementById('walletPillBadge').addEventListener('click', handleDinoWalletToggle);
+
+        // ==========================================
+        // 7. HISTORY RENDERING & MODAL CONTROLS
+        // ==========================================
+        function renderHistory() {
+            const container = document.getElementById('historyListContainer');
+            if (!state.history.length) {
+                container.innerHTML = `<div class="card-surface p-6 text-center text-xs font-semibold text-gray-400">No activity yet.</div>`;
+                return;
+            }
+
+            document.getElementById('historyDateHeader').textContent = state.history[0].dateLabel;
+            container.innerHTML = state.history.map((item) => `
+                <div class="card-surface p-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-xl shrink-0">
+                            ${item.icon}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-extrabold text-gray-900 truncate">${item.title}</span>
+                                <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">${item.status}</span>
+                            </div>
+                            <div class="text-xs font-medium text-gray-400 mt-0.5 truncate">${item.subtitle}</div>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-sm font-black text-gray-900">${item.amount}</div>
+                        <div class="text-[10px] font-bold text-gray-400">${item.unit}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openModal({ badge = '', emoji = '🦖', title = '', body = '', showQr = false, confirmText = 'Awesome', onConfirm = null }) {
+            const pill = document.getElementById('modalBadgePill');
+            if (badge) {
+                pill.textContent = badge;
+                pill.classList.remove('hidden');
+            } else {
+                pill.classList.add('hidden');
+            }
+            document.getElementById('modalEmoji').textContent = emoji;
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').textContent = body;
+            document.getElementById('modalQrBox').classList.toggle('hidden', !showQr);
+            document.getElementById('btnModalConfirm').textContent = confirmText;
+            pendingModalConfirm = onConfirm;
+            document.getElementById('appModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('appModal').classList.add('hidden');
+            pendingModalConfirm = null;
+        }
+
+        document.getElementById('btnModalClose').addEventListener('click', closeModal);
+        document.getElementById('btnModalConfirm').addEventListener('click', () => {
+            if (typeof pendingModalConfirm === 'function') pendingModalConfirm();
+            closeModal();
         });
 
         // ==========================================
