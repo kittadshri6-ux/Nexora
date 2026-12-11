@@ -388,14 +388,17 @@
             </div>
 
             <!-- Invited Friend Join Receipt Box -->
-            <div id="invitedReceiptCard" class="hidden card-surface p-4 border-2 border-emerald-400 flex flex-col gap-2.5">
+            <div id="invitedReceiptCard" class="card-surface p-4 border-2 border-emerald-400 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-emerald-700">🎉 Invited Bonus Egg Claimed!</span>
+                    <span id="invitedReceiptTitle" class="text-xs font-extrabold text-emerald-700">🎟️ Your Friend Join Receipt</span>
                     <span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">+250 DINO + 1 Egg</span>
                 </div>
-                <p class="text-xs text-gray-600">Send your Join Receipt to your inviter so they get credited +1 Friend &amp; +1 Bonus Egg:</p>
+                <p id="invitedReceiptDesc" class="text-xs text-gray-600">Send this Join Receipt to your inviter so they get credited +1 Friend &amp; +1 Bonus Egg:</p>
                 <div class="flex items-center gap-2">
                     <code id="myJoinReceiptText" class="flex-1 bg-gray-100 rounded-xl px-3 py-2 text-[11px] font-mono font-bold text-gray-800 truncate"></code>
+                    <button id="btnCopyMyReceipt" class="tap-btn shrink-0 px-3 py-2 rounded-xl bg-gray-200 text-gray-800 font-bold text-xs">
+                        Copy
+                    </button>
                     <button id="btnSendJoinReceipt" class="tap-btn shrink-0 px-3.5 py-2 rounded-xl bg-emerald-500 text-white font-bold text-xs">
                         Send ✈️
                     </button>
@@ -1266,7 +1269,8 @@
         // 6. FRIENDS, REFERRALS & TON WALLET
         // ==========================================
         function buildDinoJoinReceipt() {
-            const payload = `${state.invitedBy}|${state.tgId}|${state.tgDisplayName}`;
+            const inviterTag = state.invitedBy || `dino_${state.tgId}`;
+            const payload = `${inviterTag}|${state.tgId}|${state.tgDisplayName}`;
             const encoded = btoa(unescape(encodeURIComponent(payload))).replace(/=+$/, '');
             return `DINOJOIN-${encoded}`;
         }
@@ -1277,9 +1281,14 @@
             document.getElementById('bonusEggsCountDisplay').textContent = String(state.bonusEggsCount);
             document.getElementById('referralUrlBox').textContent = getDinoReferralLink(state.tgId);
 
+            const receiptCode = buildDinoJoinReceipt();
+            document.getElementById('myJoinReceiptText').textContent = receiptCode;
             if (state.invitedBy) {
-                document.getElementById('invitedReceiptCard').classList.remove('hidden');
-                document.getElementById('myJoinReceiptText').textContent = buildDinoJoinReceipt();
+                document.getElementById('invitedReceiptTitle').textContent = '🎉 Invited Bonus Egg Claimed!';
+                document.getElementById('invitedReceiptDesc').textContent = 'Tap Send or Copy to send this receipt to your inviter:';
+            } else {
+                document.getElementById('invitedReceiptTitle').textContent = '🎟️ Your Join Receipt Code';
+                document.getElementById('invitedReceiptDesc').textContent = 'Open a friend’s invite link first, or copy this code to test verification:';
             }
 
             const badge = document.getElementById('walletPillBadge');
@@ -1293,13 +1302,11 @@
             }
         }
 
-        document.getElementById('btnCopyRefLink').addEventListener('click', () => {
-            copyTextSafe(getDinoReferralLink(state.tgId));
-            const label = document.getElementById('copyRefLabel');
-            label.textContent = 'Copied ✓';
-            showToast('Referral link copied!');
+        document.getElementById('btnCopyMyReceipt').addEventListener('click', () => {
+            const code = document.getElementById('myJoinReceiptText').textContent;
+            copyTextSafe(code);
+            showToast('Receipt code copied!');
             haptic('success');
-            setTimeout(() => { label.textContent = 'Copy link'; }, 1800);
         });
 
         document.getElementById('btnShareRefLink').addEventListener('click', () => {
@@ -1550,6 +1557,24 @@
                             icon: '🎉'
                         });
                         saveGame();
+                        setTimeout(() => {
+                            const receipt = buildDinoJoinReceipt();
+                            openModal({
+                                emoji: '🎉',
+                                badge: 'INVITE BONUS CLAIMED',
+                                title: '+250 DINO & +1 Bonus Egg!',
+                                body: `Tap below to send your Join Receipt (${receipt}) back to your friend so they get +1 Friend & +1 Bonus Egg!`,
+                                confirmText: 'Send Receipt ✈️',
+                                onConfirm: () => {
+                                    const claimLink = `https://t.me/${DINO_BOT_USERNAME}/${DINO_APP_SHORTNAME}?startapp=claim_${encodeURIComponent(receipt)}`;
+                                    const text = `🦖 I joined @${DINO_BOT_USERNAME} with your invite! Tap to claim +1 Bonus Egg:\n${receipt}`;
+                                    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(claimLink)}&text=${encodeURIComponent(text)}`;
+                                    if (typeof tg.openTelegramLink === 'function') {
+                                        tg.openTelegramLink(shareUrl);
+                                    }
+                                }
+                            });
+                        }, 600);
                     }
                 }
             } catch (e) {}
