@@ -187,11 +187,11 @@
                     <span id="incubatorRarityHint" class="text-amber-600">65% Common · 35% Rare</span>
                 </div>
 
-                <!-- Interactive Egg Visual -->
-                <div class="my-2 flex flex-col items-center justify-center relative">
-                    <button id="btnTapEgg" class="tap-btn relative w-28 h-28 rounded-full bg-gradient-to-b from-amber-50 to-orange-100/80 border-2 border-amber-200/80 flex items-center justify-center shadow-inner cursor-pointer">
-                        <span id="eggEmojiVisual" class="text-6xl animate-float-idle select-none">🥚</span>
-                        <span id="eggCrackBadge" class="hidden absolute -top-1.5 -right-1.5 bg-amber-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow">
+                <!-- Interactive Egg Tap Area -->
+                <div class="my-2 flex flex-col items-center">
+                    <button id="btnTapEgg" aria-label="Tap Egg to Hatch" class="tap-btn relative w-32 h-32 rounded-full bg-gradient-to-b from-amber-50 to-orange-100/70 border-4 border-amber-200/80 flex items-center justify-center shadow-inner cursor-pointer">
+                        <span id="eggEmojiVisual" class="text-7xl animate-float-idle select-none">🥚</span>
+                        <span id="eggCrackBadge" class="hidden absolute -bottom-2 bg-amber-500 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow">
                             CRACKING!
                         </span>
                     </button>
@@ -247,17 +247,17 @@
                 </div>
             </div>
 
-            <!-- Hatchery Boosts (60-Second Monetag Ad Powered) -->
+            <!-- Hatchery Boosts (15-Second Monetag Ad Powered) -->
             <div>
                 <div class="flex items-center justify-between text-xs font-semibold text-gray-600 mb-1.5 px-1">
                     <span>Hatchery Boosts</span>
-                    <span class="text-[11px] font-bold text-amber-600">60s Ad · Free</span>
+                    <span class="text-[11px] font-bold text-amber-600">15s Ad · Free</span>
                 </div>
                 <div class="grid grid-cols-4 gap-2">
                     <button id="btnBoostWarm" class="tap-btn rounded-2xl p-2.5 flex flex-col items-center text-center bg-[#f6efe2] border-2 border-[#e3b968]">
                         <div class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center font-black text-sm mb-1.5">🔥</div>
                         <div class="text-xs font-extrabold text-gray-900">Warm</div>
-                        <div class="text-[9px] text-gray-500 leading-tight mt-0.5">+4 taps · 60s</div>
+                        <div class="text-[9px] text-gray-500 leading-tight mt-0.5">+4 taps · 15s</div>
                     </button>
 
                     <button id="btnBoost2x" class="tap-btn rounded-2xl p-2.5 flex flex-col items-center text-center bg-white border-2 border-transparent">
@@ -659,12 +659,12 @@
         </div>
     </div>
 
-    <!-- 60-Second Mandatory Sponsored Ad Modal -->
+    <!-- 15-Second Mandatory Sponsored Ad Modal -->
     <div id="adCountdownModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl flex flex-col gap-4 text-center">
             <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-gray-400">
                 <span>SPONSORED BOOST</span>
-                <span id="adModalCountdownText" class="bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">60s left</span>
+                <span id="adModalCountdownText" class="bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">15s left</span>
             </div>
 
             <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-50 flex items-center justify-center text-4xl">
@@ -673,7 +673,7 @@
 
             <div>
                 <h3 id="adModalHeading" class="text-lg font-black text-gray-900">Unlocking Dino Boost...</h3>
-                <p id="adModalSubtext" class="text-xs font-medium text-gray-500 mt-1">Please wait 60 seconds for the sponsored timer to finish before continuing.</p>
+                <p id="adModalSubtext" class="text-xs font-medium text-gray-500 mt-1">Please wait 15 seconds for the sponsored timer to finish before continuing.</p>
             </div>
 
             <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
@@ -681,7 +681,7 @@
             </div>
 
             <button id="btnAdContinue" disabled class="tap-btn w-full py-3.5 rounded-full bg-gray-200 enabled:bg-emerald-500 text-gray-400 enabled:text-white font-black text-sm transition disabled:cursor-not-allowed">
-                Continue in 60s
+                Continue in 15s
             </button>
         </div>
     </div>
@@ -998,10 +998,10 @@
             const continueBtn = document.getElementById('btnAdContinue');
 
             heading.textContent = titleText;
-            subtext.textContent = statusNote || 'Sponsored boost in progress — Continue button unlocks after 60 seconds.';
+            subtext.textContent = statusNote || 'Sponsored boost in progress — Continue button unlocks after 15 seconds.';
             modal.classList.remove('hidden');
 
-            const totalSec = 60;
+            const totalSec = 15;
             clearInterval(adTimerInterval);
             adTimerInterval = setInterval(() => {
                 const elapsedSec = (Date.now() - startMs) / 1000;
@@ -1068,10 +1068,10 @@
                 Promise.race([sdkFn(), timeoutPromise])
                     .then(() => {
                         const elapsedSec = (Date.now() - startMs) / 1000;
-                        if (elapsedSec >= 58) {
+                        if (elapsedSec >= 14) {
                             grantBoostReward(boostType);
                         } else {
-                            start60sTimerModal(boostType, titleText, startMs, 'Ad finished — wait for 60s timer to unlock Continue.');
+                            start60sTimerModal(boostType, titleText, startMs, 'Ad finished — wait for 15s timer to unlock Continue.');
                         }
                     })
                     .catch((err) => {
@@ -1175,7 +1175,7 @@
                 addHistoryItem({
                     title: 'Daily Sponsored Bonus',
                     badge: 'CLAIMED',
-                    sub: '60s Boost Reward',
+                    sub: '15s Boost Reward',
                     amount: '+200',
                     unit: 'DINO',
                     icon: '🎁'
@@ -1211,29 +1211,26 @@
             openMandatory60sBoost('daily', '🎁 Daily +200 DINO Bonus');
         });
         document.getElementById('btnSpinWheel').addEventListener('click', () => {
-            const today = new Date().toDateString();
-            if (state.lastFreeSpinDay !== today) {
-                grantBoostReward('spin');
-            } else {
-                openMandatory60sBoost('spin', '🎰 Extra Fossil Wheel Spin');
-            }
+            openMandatory60sBoost('spin', '🎰 Fossil Wheel Lucky Spin');
         });
 
         function processDinoJoinReceipt(rawCode) {
             const code = (rawCode || '').trim();
             if (!code.startsWith('DINOJOIN-')) {
-                showToast('Enter a valid DINOJOIN-... receipt code!');
+                showToast('Invalid receipt code (must start with DINOJOIN-)');
+                haptic('error');
                 return false;
             }
             if (state.verifiedReceipts.includes(code)) {
-                showToast('This receipt was already claimed!');
+                showToast('This join receipt was already verified!');
                 return false;
             }
             try {
-                const decoded = decodeURIComponent(escape(atob(code.slice(9))));
-                const [inviterPayload, friendId, friendName] = decoded.split('|');
-                if (inviterPayload !== `dino_${state.tgId}`) {
-                    showToast('This receipt belongs to another inviter.');
+                const b64 = code.slice(9);
+                const decoded = decodeURIComponent(escape(atob(b64)));
+                const [inviterTag, friendId, friendName] = decoded.split('|');
+                if (!friendId || friendId === state.tgId) {
+                    showToast('Cannot verify your own receipt!');
                     return false;
                 }
                 state.verifiedReceipts.push(code);
@@ -1246,23 +1243,86 @@
                 state.eggTaps = 0;
 
                 addHistoryItem({
-                    title: `Friend Joined (${friendName || friendId})`,
+                    title: `Friend Joined: ${friendName || 'Tamer'}`,
                     badge: 'BONUS EGG',
                     sub: '+1 Jurassic Egg · +250 DINO · +0.05 TON',
-                    amount: '+1',
-                    unit: 'EGG',
-                    icon: '🥚'
+                    amount: '+0.05',
+                    unit: 'TON',
+                    icon: '👥'
                 });
-
                 saveGame();
                 updateAllUI();
                 renderFriendsTab();
-                showToast('🎉 Verified! +1 Jurassic Bonus Egg & +250 DINO!');
+                showToast(`🎉 Verified ${friendName || 'Friend'}! +1 Bonus Egg & +0.05 TON!`);
                 haptic('success');
                 return true;
             } catch (e) {
-                showToast('Invalid receipt format.');
+                showToast('Could not decode receipt code.');
                 return false;
+            }
+        }
+
+        async function setupTonConnectSafe() {
+            if (tonConnectUI) return tonConnectUI;
+            if (!window.TON_CONNECT_UI || !window.TON_CONNECT_UI.TonConnectUI) return null;
+
+            // Use local tonconnect-manifest.json if deployed on GitHub Pages, otherwise fallback to valid CORS-enabled HTTPS manifest so Walt (Telegram Wallet + DeFi Account) never shows App manifest error
+            let validManifestUrl = 'https://ton-connect.github.io/demo-dapp-with-react-ui/tonconnect-manifest.json';
+            try {
+                const localUrl = new URL('tonconnect-manifest.json', window.location.href).href;
+                const res = await fetch(localUrl, { method: 'GET' });
+                if (res.ok) {
+                    const json = await res.json();
+                    if (json && json.url && json.name) {
+                        validManifestUrl = localUrl;
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
+                    manifestUrl: validManifestUrl,
+                    walletsListConfiguration: {
+                        includeWallets: [
+                            {
+                                appName: 'telegram-wallet',
+                                name: 'Wallet (Telegram & DeFi)',
+                                imageUrl: 'https://wallet.tg/images/logo-288.png',
+                                aboutUrl: 'https://wallet.tg/',
+                                universalLink: 'https://t.me/wallet?attach=wallet',
+                                bridgeUrl: 'https://bridge.ton.space/bridge',
+                                platforms: ['ios', 'android', 'macos', 'windows', 'linux']
+                            }
+                        ]
+                    },
+                    actionsConfiguration: {
+                        twaReturnUrl: `https://t.me/${DINO_BOT_USERNAME}/${DINO_APP_SHORTNAME}`
+                    }
+                });
+                tonConnectUI.onStatusChange((wallet) => {
+                    state.walletAddress = (wallet && wallet.account && wallet.account.address) || '';
+                    renderFriendsTab();
+                    renderWalletTab();
+                    if (state.walletAddress) {
+                        showToast(`✅ Connected: ${state.walletAddress.slice(0, 4)}...${state.walletAddress.slice(-4)}`);
+                    }
+                });
+                return tonConnectUI;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function toggleTonWallet() {
+            const ui = await setupTonConnectSafe();
+            if (ui) {
+                if (state.walletAddress && typeof ui.disconnect === 'function') {
+                    ui.disconnect();
+                } else if (typeof ui.openModal === 'function') {
+                    ui.openModal();
+                }
+            } else {
+                showToast('Loading TON Connect SDK, tap again in 2s...');
             }
         }
 
@@ -1517,15 +1577,16 @@
             drawSimpleQR(document.getElementById('modalQrCanvas'), link);
         });
 
-        function toggleTonWallet() {
-            if (tonConnectUI) {
-                if (state.walletAddress && typeof tonConnectUI.disconnect === 'function') {
-                    tonConnectUI.disconnect();
-                } else if (typeof tonConnectUI.openModal === 'function') {
-                    tonConnectUI.openModal();
+        async function toggleTonWallet() {
+            const ui = await setupTonConnectSafe();
+            if (ui) {
+                if (state.walletAddress && typeof ui.disconnect === 'function') {
+                    ui.disconnect();
+                } else if (typeof ui.openModal === 'function') {
+                    ui.openModal();
                 }
             } else {
-                showToast('TON Connect SDK loading...');
+                showToast('Loading TON Connect SDK, tap again in 2s...');
             }
         }
 
@@ -1842,7 +1903,7 @@
             document.getElementById('boost2xLabel').textContent = is2x ? '2x ACTIVE!' : '30 mins';
 
             const today = new Date().toDateString();
-            document.getElementById('spinStatusLabel').textContent = state.lastFreeSpinDay !== today ? 'Free Spin!' : '60s Spin';
+            document.getElementById('spinStatusLabel').textContent = state.lastFreeSpinDay !== today ? 'Free Spin!' : '15s Spin';
         }
 
         function startPassiveMiningLoop() {
@@ -1928,22 +1989,16 @@
             document.getElementById('userNameText').textContent = state.tgDisplayName;
             document.getElementById('userAvatarCircle').textContent = state.tgDisplayName.charAt(0).toUpperCase() || 'D';
 
-            try {
-                if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI) {
-                    const autoManifestUrl = new URL('tonconnect-manifest.json', window.location.href).href;
-                    tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
-                        manifestUrl: autoManifestUrl,
-                        actionsConfiguration: {
-                            twaReturnUrl: `https://t.me/${DINO_BOT_USERNAME}/${DINO_APP_SHORTNAME}`
-                        }
-                    });
-                    tonConnectUI.onStatusChange((wallet) => {
-                        state.walletAddress = (wallet && wallet.account && wallet.account.address) || '';
-                        renderFriendsTab();
-                        renderWalletTab();
-                    });
+            setupTonConnectSafe();
+            let tcRetries = 0;
+            const tcPoll = setInterval(() => {
+                tcRetries++;
+                if (tonConnectUI || tcRetries >= 25) {
+                    clearInterval(tcPoll);
+                } else {
+                    setupTonConnectSafe();
                 }
-            } catch (e) {}
+            }, 300);
 
             updateAllUI();
             renderDinosTab();
