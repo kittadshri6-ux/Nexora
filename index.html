@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>DinoVerse (DINO) — Hatch & Earn</title>
 
-    <!-- Monetag Rewarded Interstitial SDK (Zone 12470724 - Async so it never blocks UI) -->
-    <script src='https://libtl.com/sdk.js' data-zone='12470724' data-sdk='show_12470724' async></script>
+    <!-- Monetag Rewarded Interstitial SDK (Zone 12470724) -->
+    <script src='//libtl.com/sdk.js' data-zone='12470724' data-sdk='show_12470724'></script>
 
     <script>
         (function () {
@@ -761,38 +761,39 @@
         });
 
         // ==========================================
-        // 3. HATCHERY LOGIC & UI UPDATES
+        // 3. EGG HATCHERY & PASSIVE VAULT LOGIC
         // ==========================================
-        function rollDinoFromTier(tierKey) {
+        function pickDinoFromTier(tierKey) {
             const tier = EGG_TIERS[tierKey] || EGG_TIERS.amber;
-            const r = Math.random();
-            let chosenRarity = 'Common';
-            if (r < tier.weights.Mythic) {
-                chosenRarity = 'Mythic';
-            } else if (r < tier.weights.Mythic + tier.weights.Rare) {
-                chosenRarity = 'Rare';
+            const roll = Math.random();
+            let rarity = 'Common';
+            if (roll < tier.weights.Mythic) {
+                rarity = 'Mythic';
+            } else if (roll < tier.weights.Mythic + tier.weights.Rare) {
+                rarity = 'Rare';
             }
-            const candidates = DINO_CATALOG.filter((d) => d.rarity === chosenRarity);
-            const picked = candidates[Math.floor(Math.random() * candidates.length)] || DINO_CATALOG[0];
-            const serialNum = String(state.herd.length + 1).padStart(3, '0');
-            return {
-                id: 'dino_' + Date.now() + '_' + Math.floor(Math.random() * 999),
-                serial: `#${serialNum}`,
-                species: picked.species,
-                emoji: picked.emoji,
-                rarity: picked.rarity,
-                yieldPerHr: picked.yieldPerHr
-            };
+            const pool = DINO_CATALOG.filter((d) => d.rarity === rarity);
+            return pool[Math.floor(Math.random() * pool.length)] || DINO_CATALOG[0];
         }
 
         function completeEggHatch() {
-            const newDino = rollDinoFromTier(state.selectedTier);
+            const template = pickDinoFromTier(state.selectedTier);
+            const serial = `#${String(state.herd.length + 1).padStart(3, '0')}`;
+            const newDino = {
+                id: 'dino_' + Date.now(),
+                serial,
+                species: template.species,
+                emoji: template.emoji,
+                rarity: template.rarity,
+                yieldPerHr: template.yieldPerHr
+            };
+
             state.herd.unshift(newDino);
             state.hasActiveEgg = false;
             state.eggTaps = 0;
 
             addHistoryItem({
-                title: `${newDino.species} ${newDino.serial}`,
+                title: `${newDino.species} ${serial}`,
                 badge: newDino.rarity.toUpperCase(),
                 sub: `+${newDino.yieldPerHr} DINO/hr`,
                 amount: '+1',
@@ -806,21 +807,20 @@
 
             openModal({
                 emoji: newDino.emoji,
-                badge: `${newDino.rarity.toUpperCase()} COLLECTIBLE`,
-                title: `${newDino.species} ${newDino.serial}`,
-                body: `Hatched! Generates +${newDino.yieldPerHr} DINO/hr passively in your Dino Herd.`,
-                confirmText: 'View Herd',
-                onConfirm: () => switchTab('dinos')
+                badge: `${newDino.rarity.toUpperCase()} HATCH`,
+                title: `${newDino.species} ${serial}`,
+                body: `Added to your herd! Generates +${newDino.yieldPerHr} DINO/hr passively.`,
+                confirmText: 'Collect Dino'
             });
         }
 
         function tapActiveEgg() {
             if (!state.hasActiveEgg) {
-                showToast('Buy a new egg below to start incubating!');
+                showToast('Tap Buy Egg below to place a new egg!');
                 return;
             }
             const tier = EGG_TIERS[state.selectedTier] || EGG_TIERS.amber;
-            state.eggTaps++;
+            state.eggTaps += 1;
 
             const visual = document.getElementById('eggEmojiVisual');
             if (visual) {
@@ -828,13 +828,108 @@
                 void visual.offsetWidth;
                 visual.classList.add('animate-egg-hit');
             }
-            haptic('medium');
 
             if (state.eggTaps >= tier.tapsNeeded) {
                 completeEggHatch();
+                return;
+            }
+
+            saveGame();
+            updateAllUI();
+            haptic('light');
+        }
+
+        function start60sTimerModal(boostType, titleText, startMs, statusNote = '') {
+            const modal = document.getElementById('adCountdownModal');
+            const heading = document.getElementById('adModalHeading');
+            const subtext = document.getElementById('adModalSubtext');
+            const countdownText = document.getElementById('adModalCountdownText');
+            const progressBar = document.getElementById('adModalProgressBar');
+            const continueBtn = document.getElementById('btnAdContinue');
+
+            heading.textContent = titleText;
+            subtext.textContent = statusNote || 'Sponsored boost in progress — Continue button unlocks after 60 seconds.';
+            modal.classList.remove('hidden');
+
+            const totalSec = 60;
+            clearInterval(adTimerInterval);
+            adTimerInterval = setInterval(() => {
+                const elapsedSec = (Date.now() - startMs) / 1000;
+                const remaining = Math.max(0, Math.ceil(totalSec - elapsedSec));
+                const pct = Math.min(100, (elapsedSec / totalSec) * 100);
+                progressBar.style.width = `${pct}%`;
+
+                if (elapsedSec >= totalSec) {
+                    clearInterval(adTimerInterval);
+                    countdownText.textContent = 'Ready!';
+                    continueBtn.disabled = false;
+                    continueBtn.textContent = 'Continue →';
+                    continueBtn.onclick = () => {
+                        modal.classList.add('hidden');
+                        grantBoostReward(boostType);
+                    };
+                } else {
+                    continueBtn.disabled = true;
+                    countdownText.textContent = `${remaining}s left`;
+                    continueBtn.textContent = `Continue in ${remaining}s`;
+                }
+            }, 250);
+        }
+
+        function ensureMonetagDinoLoaded() {
+            return new Promise((resolve) => {
+                const fnName = `show_${MONETAG_DINO_ZONE_ID}`;
+                if (typeof window[fnName] === 'function') {
+                    resolve(window[fnName]);
+                    return;
+                }
+                if (!document.querySelector(`script[data-zone="${MONETAG_DINO_ZONE_ID}"]`)) {
+                    const s = document.createElement('script');
+                    s.src = '//libtl.com/sdk.js';
+                    s.setAttribute('data-zone', MONETAG_DINO_ZONE_ID);
+                    s.setAttribute('data-sdk', fnName);
+                    document.head.appendChild(s);
+                }
+                let tries = 0;
+                const poll = setInterval(() => {
+                    tries++;
+                    if (typeof window[fnName] === 'function') {
+                        clearInterval(poll);
+                        resolve(window[fnName]);
+                    } else if (tries >= 40) {
+                        clearInterval(poll);
+                        resolve(null);
+                    }
+                }, 100);
+            });
+        }
+
+        async function openMandatory60sBoost(boostType, titleText) {
+            showToast('Connecting to Monetag ad server...');
+            const startMs = Date.now();
+            const sdkFn = await ensureMonetagDinoLoaded();
+
+            if (typeof sdkFn === 'function') {
+                // Race Monetag call against a 5s load timeout so it never hangs silently
+                const timeoutPromise = new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('Ad load timeout (check Monetag Mini App URL)')), 5000)
+                );
+
+                Promise.race([sdkFn(), timeoutPromise])
+                    .then(() => {
+                        const elapsedSec = (Date.now() - startMs) / 1000;
+                        if (elapsedSec >= 58) {
+                            grantBoostReward(boostType);
+                        } else {
+                            start60sTimerModal(boostType, titleText, startMs, 'Ad finished — wait for 60s timer to unlock Continue.');
+                        }
+                    })
+                    .catch((err) => {
+                        const reason = (err && (err.message || String(err))) || 'No fill';
+                        start60sTimerModal(boostType, titleText, startMs, `Monetag: ${reason}`);
+                    });
             } else {
-                saveGame();
-                updateAllUI();
+                start60sTimerModal(boostType, titleText, startMs, 'Monetag SDK blocked or unreachable on this network.');
             }
         }
 
@@ -956,64 +1051,14 @@
             haptic('success');
         }
 
-        function openMandatory60sBoost(boostType, titleText) {
-            const modal = document.getElementById('adCountdownModal');
-            const heading = document.getElementById('adModalHeading');
-            const subtext = document.getElementById('adModalSubtext');
-            const countdownText = document.getElementById('adModalCountdownText');
-            const progressBar = document.getElementById('adModalProgressBar');
-            const continueBtn = document.getElementById('btnAdContinue');
-
-            heading.textContent = titleText;
-            subtext.textContent = 'Sponsored boost in progress — Continue button unlocks after 60 seconds.';
-            countdownText.textContent = '60s left';
-            progressBar.style.width = '0%';
-            continueBtn.disabled = true;
-            continueBtn.textContent = 'Continue in 60s';
-            modal.classList.remove('hidden');
-
-            const startMs = Date.now();
-            const totalSec = 60;
-
-            // Trigger Monetag SDK if available on mobile WebView
-            try {
-                const sdkFn = window[`show_${MONETAG_DINO_ZONE_ID}`];
-                if (typeof sdkFn === 'function') {
-                    sdkFn().catch(() => {});
-                }
-            } catch (e) {}
-
-            clearInterval(adTimerInterval);
-            adTimerInterval = setInterval(() => {
-                const elapsedSec = (Date.now() - startMs) / 1000;
-                const remaining = Math.max(0, Math.ceil(totalSec - elapsedSec));
-                const pct = Math.min(100, (elapsedSec / totalSec) * 100);
-                progressBar.style.width = `${pct}%`;
-
-                if (elapsedSec >= totalSec) {
-                    clearInterval(adTimerInterval);
-                    countdownText.textContent = 'Ready!';
-                    continueBtn.disabled = false;
-                    continueBtn.textContent = 'Continue →';
-                    continueBtn.onclick = () => {
-                        modal.classList.add('hidden');
-                        grantBoostReward(boostType);
-                    };
-                } else {
-                    countdownText.textContent = `${remaining}s left`;
-                    continueBtn.textContent = `Continue in ${remaining}s`;
-                }
-            }, 250);
-        }
-
         document.getElementById('btnBoostWarm').addEventListener('click', () => {
-            openMandatory60sBoost('warm', '🔥 Warming Incubator (+4 Taps)');
+            openMandatory60sBoost('warm', '🔥 Warm Incubator (+4 Taps)');
         });
         document.getElementById('btnBoost2x').addEventListener('click', () => {
-            openMandatory60sBoost('2x', '🌿 Activating 2x Yield (30 Mins)');
+            openMandatory60sBoost('2x', '🌿 2x Passive Yield (30 Mins)');
         });
         document.getElementById('btnBoostDaily').addEventListener('click', () => {
-            openMandatory60sBoost('daily', '🎁 Claiming +200 DINO Bonus');
+            openMandatory60sBoost('daily', '🎁 Daily +200 DINO Bonus');
         });
         document.getElementById('btnSpinWheel').addEventListener('click', () => {
             const today = new Date().toDateString();
@@ -1021,6 +1066,73 @@
                 grantBoostReward('spin');
             } else {
                 openMandatory60sBoost('spin', '🎰 Extra Fossil Wheel Spin');
+            }
+        });
+
+        function processDinoJoinReceipt(rawCode) {
+            const code = (rawCode || '').trim();
+            if (!code.startsWith('DINOJOIN-')) {
+                showToast('Enter a valid DINOJOIN-... receipt code!');
+                return false;
+            }
+            if (state.verifiedReceipts.includes(code)) {
+                showToast('This receipt was already claimed!');
+                return false;
+            }
+            try {
+                const decoded = decodeURIComponent(escape(atob(code.slice(9))));
+                const [inviterPayload, friendId, friendName] = decoded.split('|');
+                if (inviterPayload !== `dino_${state.tgId}`) {
+                    showToast('This receipt belongs to another inviter.');
+                    return false;
+                }
+                state.verifiedReceipts.push(code);
+                state.friendsCount += 1;
+                state.bonusEggsCount += 1;
+                state.dinoBalance += 250;
+                state.earnedTon = Number((state.earnedTon + 0.05).toFixed(2));
+                state.selectedTier = 'jurassic';
+                state.hasActiveEgg = true;
+                state.eggTaps = 0;
+
+                addHistoryItem({
+                    title: `Friend Joined (${friendName || friendId})`,
+                    badge: 'BONUS EGG',
+                    sub: '+1 Jurassic Egg · +250 DINO · +0.05 TON',
+                    amount: '+1',
+                    unit: 'EGG',
+                    icon: '🥚'
+                });
+
+                saveGame();
+                updateAllUI();
+                renderFriendsTab();
+                showToast('🎉 Verified! +1 Jurassic Bonus Egg & +250 DINO!');
+                haptic('success');
+                return true;
+            } catch (e) {
+                showToast('Invalid receipt format.');
+                return false;
+            }
+        }
+
+        document.getElementById('btnSendJoinReceipt').addEventListener('click', () => {
+            const code = document.getElementById('myJoinReceiptText').textContent;
+            const claimLink = `https://t.me/${DINO_BOT_USERNAME}/${DINO_APP_SHORTNAME}?startapp=claim_${encodeURIComponent(code)}`;
+            const text = `🦖 I joined @${DINO_BOT_USERNAME} with your invite! Tap my link to auto-claim +1 Bonus Egg:\n${code}`;
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(claimLink)}&text=${encodeURIComponent(text)}`;
+            if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
+                window.Telegram.WebApp.openTelegramLink(shareUrl);
+            } else {
+                copyTextSafe(code);
+                showToast('Receipt copied! Send it to your friend.');
+            }
+        });
+
+        document.getElementById('btnVerifyReceipt').addEventListener('click', () => {
+            const input = document.getElementById('verifyReceiptInput');
+            if (processDinoJoinReceipt(input.value)) {
+                input.value = '';
             }
         });
 
@@ -1198,66 +1310,6 @@
                 window.Telegram.WebApp.openTelegramLink(shareUrl);
             } else {
                 window.open(shareUrl, '_blank');
-            }
-        });
-
-        document.getElementById('btnSendJoinReceipt').addEventListener('click', () => {
-            const code = document.getElementById('myJoinReceiptText').textContent;
-            const url = getDinoReferralLink(state.tgId);
-            const text = `🦖 I joined @${DINO_BOT_USERNAME} with your invite! Verify my receipt for +1 Bonus Egg:\n${code}`;
-            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
-            if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
-                window.Telegram.WebApp.openTelegramLink(shareUrl);
-            } else {
-                copyTextSafe(code);
-                showToast('Receipt copied! Send it to your friend.');
-            }
-        });
-
-        document.getElementById('btnVerifyReceipt').addEventListener('click', () => {
-            const input = document.getElementById('verifyReceiptInput');
-            const code = input.value.trim();
-            if (!code.startsWith('DINOJOIN-')) {
-                showToast('Enter a valid DINOJOIN-... receipt code!');
-                return;
-            }
-            if (state.verifiedReceipts.includes(code)) {
-                showToast('This receipt was already claimed!');
-                return;
-            }
-            try {
-                const decoded = decodeURIComponent(escape(atob(code.slice(9))));
-                const [inviterPayload, friendId, friendName] = decoded.split('|');
-                if (inviterPayload !== `dino_${state.tgId}`) {
-                    showToast('This receipt belongs to another inviter.');
-                    return;
-                }
-                state.verifiedReceipts.push(code);
-                state.friendsCount += 1;
-                state.bonusEggsCount += 1;
-                state.dinoBalance += 250;
-                state.earnedTon = Number((state.earnedTon + 0.05).toFixed(2));
-                state.selectedTier = 'jurassic';
-                state.hasActiveEgg = true;
-                state.eggTaps = 0;
-
-                addHistoryItem({
-                    title: `Friend Joined (${friendName || friendId})`,
-                    badge: 'BONUS EGG',
-                    sub: '+1 Jurassic Egg · +250 DINO · +0.05 TON',
-                    amount: '+1',
-                    unit: 'EGG',
-                    icon: '🥚'
-                });
-
-                input.value = '';
-                saveGame();
-                updateAllUI();
-                renderFriendsTab();
-                showToast('🎉 Verified! +1 Jurassic Bonus Egg & +250 DINO!');
-                haptic('success');
-            } catch (e) {
-                showToast('Invalid receipt format.');
             }
         });
 
@@ -1479,7 +1531,10 @@
                         params.get('startapp') ||
                         '';
 
-                    if (startParam && startParam.startsWith('dino_') && startParam !== `dino_${state.tgId}` && !state.invitedBy) {
+                    if (startParam && startParam.startsWith('claim_DINOJOIN-')) {
+                        const receiptCode = startParam.slice(6);
+                        setTimeout(() => processDinoJoinReceipt(receiptCode), 500);
+                    } else if (startParam && startParam.startsWith('dino_') && startParam !== `dino_${state.tgId}` && !state.invitedBy) {
                         state.invitedBy = startParam;
                         state.dinoBalance += 250;
                         state.bonusEggsCount += 1;
