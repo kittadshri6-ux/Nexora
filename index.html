@@ -468,7 +468,7 @@
 
                 <div class="card-surface p-4 flex flex-col gap-3">
                     <div class="bg-[#f3f4f6] rounded-2xl px-3.5 py-3 text-xs font-mono font-semibold text-gray-700 truncate text-center" id="referralUrlBox">
-                        https://t.me/Nexoradinobot?start=dino_849201
+                        https://t.me/Nerxoredinobot?startapp=dino_849201
                     </div>
 
                     <div class="grid grid-cols-2 gap-2.5">
@@ -607,7 +607,7 @@
         // 1. DINOVERSE CATALOG, EGG TIERS & STATE
         // ==========================================
         const MONETAG_DINO_ZONE_ID = '12470724';
-        const DINO_BOT_USERNAME = 'Nexoradinobot';
+        const DINO_BOT_USERNAME = 'Nerxoredinobot';
         const STORAGE_KEY = 'dinoverse_tma_save_v1';
 
         function getDinoReferralLink(userId) {
@@ -912,7 +912,6 @@
 
         document.querySelectorAll('.egg-tier-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
-                if (state.hasActiveEgg) return;
                 state.selectedEggKey = btn.getAttribute('data-egg');
                 haptic('light');
                 updateAllUI();
@@ -920,14 +919,21 @@
         });
 
         document.getElementById('btnBuyNewEgg').addEventListener('click', (e) => {
-            if (state.hasActiveEgg) return;
             const tier = EGG_TIERS[state.selectedEggKey];
-            if (state.dinoBalance < tier.cost) return;
+            if (state.dinoBalance < tier.cost) {
+                spawnFloatingGain(`Need ${tier.cost} DINO!`, e.clientX, e.clientY - 18, '#ef4444');
+                haptic('error');
+                return;
+            }
+            if (state.hasActiveEgg && state.currentEggTaps > 0) {
+                spawnFloatingGain('Hatch current egg first!', e.clientX, e.clientY - 18, '#d97706');
+                return;
+            }
             state.dinoBalance -= tier.cost;
             state.hasActiveEgg = true;
             state.currentEggTaps = 0;
             haptic('medium');
-            spawnFloatingGain(`-${tier.cost} DINO`, e.clientX, e.clientY - 18, '#d97706');
+            spawnFloatingGain(`-${tier.cost} DINO (${tier.name})`, e.clientX, e.clientY - 18, '#059669');
             saveGame();
             updateAllUI();
         });
@@ -1563,6 +1569,7 @@
             });
 
             const buyBtn = document.getElementById('btnBuyNewEgg');
+            const canAfford = state.dinoBalance >= tier.cost;
             if (state.hasActiveEgg) {
                 document.getElementById('eggVisual').textContent = tier.emoji;
                 document.getElementById('eggTierTag').textContent = tier.name;
@@ -1570,8 +1577,10 @@
                 document.getElementById('hatchTapsCounter').textContent = `${state.currentEggTaps} / ${tier.tapsNeeded}`;
                 const pct = Math.min(100, (state.currentEggTaps / tier.tapsNeeded) * 100);
                 document.getElementById('hatchProgressBar').style.width = `${pct}%`;
-                document.getElementById('eggActionHint').textContent = 'Incubator occupied — hatch current egg!';
-                buyBtn.disabled = true;
+                document.getElementById('eggActionHint').textContent = state.currentEggTaps > 0
+                    ? 'Tap egg above to finish hatching!'
+                    : `Switch tier above or buy ${tier.name}`;
+                buyBtn.disabled = !canAfford || state.currentEggTaps > 0;
             } else {
                 document.getElementById('eggVisual').textContent = '🪺';
                 document.getElementById('eggTierTag').textContent = 'Empty Nest';
@@ -1579,7 +1588,7 @@
                 document.getElementById('hatchTapsCounter').textContent = 'Ready';
                 document.getElementById('hatchProgressBar').style.width = '0%';
                 document.getElementById('eggActionHint').textContent = `Incubate a ${tier.name}`;
-                buyBtn.disabled = state.dinoBalance < tier.cost;
+                buyBtn.disabled = !canAfford;
             }
 
             renderFriends();
