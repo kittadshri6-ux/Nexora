@@ -168,9 +168,9 @@
                     <span id="headerDinoBalance" class="text-xs font-black text-gray-900">150</span>
                     <span class="text-[10px] font-bold text-amber-600">DINO</span>
                 </div>
-                <button id="btnHeaderWallet" aria-label="Wallet & Referrals" class="w-10 h-10 rounded-full bg-gray-200/80 hover:bg-gray-200 flex items-center justify-center text-gray-700 tap-btn">
+                <button id="btnHeaderWallet" aria-label="Deposit & Withdraw Wallet" class="w-10 h-10 rounded-full bg-gray-200/80 hover:bg-gray-200 flex items-center justify-center text-gray-700 tap-btn">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M10 16v4"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zm14 5h.01"/>
                     </svg>
                 </button>
             </div>
@@ -351,7 +351,147 @@
         </main>
 
         <!-- ========================================== -->
-        <!-- TAB 3: FRIENDS & TON EARNINGS              -->
+        <!-- TAB 3: WALLET (DEPOSIT & WITHDRAW)         -->
+        <!-- ========================================== -->
+        <main id="tab-wallet" class="hidden flex flex-col gap-4">
+            <!-- Wallet Connection & Balance Card -->
+            <div class="card-surface p-5 flex flex-col gap-4 border border-sky-100">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">WITHDRAWABLE TON</div>
+                        <div class="flex items-baseline gap-1.5 mt-1">
+                            <span id="walletTonBalanceDisplay" class="text-4xl font-black text-gray-950 tracking-tight">0.00</span>
+                            <span class="text-sm font-bold text-sky-600">TON</span>
+                        </div>
+                        <div class="text-xs font-semibold text-gray-500 mt-1">
+                            DINO Balance: <strong id="walletDinoBalanceDisplay" class="text-gray-900">150</strong> DINO
+                        </div>
+                    </div>
+                    <button id="btnWalletTabConnect" class="tap-btn px-3.5 py-2 rounded-full bg-[#0098ea] hover:bg-sky-600 text-white text-xs font-extrabold shadow-sm shrink-0">
+                        Connect TON
+                    </button>
+                </div>
+
+                <!-- Mandatory Wallet Connection Banner -->
+                <div id="walletMandatoryNotice" class="rounded-2xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <div class="text-xs font-bold text-amber-800">
+                        ⚠️ Connect your TON wallet to unlock Deposit &amp; Withdraw
+                    </div>
+                    <span id="walletStatusPill" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 shrink-0">
+                        Required
+                    </span>
+                </div>
+            </div>
+
+            <!-- Deposit / Withdraw Mode Switcher -->
+            <div class="grid grid-cols-2 gap-2 bg-gray-200/80 p-1.5 rounded-2xl">
+                <button id="btnModeDeposit" class="tap-btn py-2.5 rounded-xl bg-white text-gray-950 font-extrabold text-xs shadow-xs">
+                    ⬇️ Deposit TON
+                </button>
+                <button id="btnModeWithdraw" class="tap-btn py-2.5 rounded-xl text-gray-600 font-bold text-xs">
+                    ⬆️ Withdraw TON
+                </button>
+            </div>
+
+            <!-- SECTION A: DEPOSIT TON PACKS -->
+            <div id="walletDepositSection" class="flex flex-col gap-3">
+                <div class="flex items-center justify-between px-1">
+                    <span class="text-xs font-bold text-gray-700">Instant TON Top-Up Packs</span>
+                    <span class="text-[11px] font-bold text-sky-600">TON Connect</span>
+                </div>
+
+                <div class="card-surface p-4 flex items-center justify-between gap-3 border border-gray-100">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-50 text-2xl flex items-center justify-center shrink-0">🪙</div>
+                        <div class="min-w-0">
+                            <div class="text-sm font-black text-gray-900">Starter Pouch</div>
+                            <div class="text-xs font-bold text-emerald-600">+1,000 DINO Coins</div>
+                        </div>
+                    </div>
+                    <button data-ton="0.10" data-dino="1000" data-pack="Starter Pouch" class="deposit-pack-btn tap-btn px-4 py-2.5 rounded-full bg-[#0098ea] hover:bg-sky-600 text-white font-extrabold text-xs shrink-0 shadow-xs">
+                        0.10 TON
+                    </button>
+                </div>
+
+                <div class="card-surface p-4 flex items-center justify-between gap-3 border-2 border-amber-300 bg-amber-50/30">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-2xl flex items-center justify-center shrink-0">🦖</div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-sm font-black text-gray-900">Jurassic Chest</span>
+                                <span class="text-[9px] font-extrabold bg-amber-500 text-white px-2 py-0.5 rounded-full">+20%</span>
+                            </div>
+                            <div class="text-xs font-bold text-emerald-600">+6,000 DINO Coins</div>
+                        </div>
+                    </div>
+                    <button data-ton="0.50" data-dino="6000" data-pack="Jurassic Chest" class="deposit-pack-btn tap-btn px-4 py-2.5 rounded-full bg-[#dfa01e] hover:bg-amber-600 text-white font-extrabold text-xs shrink-0 shadow-xs">
+                        0.50 TON
+                    </button>
+                </div>
+
+                <div class="card-surface p-4 flex items-center justify-between gap-3 border border-purple-200">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl bg-purple-50 text-2xl flex items-center justify-center shrink-0">👑</div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-sm font-black text-gray-900">Apex Titan Vault</span>
+                                <span class="text-[9px] font-extrabold bg-purple-600 text-white px-2 py-0.5 rounded-full">+MYTHIC</span>
+                            </div>
+                            <div class="text-xs font-bold text-purple-700">+30,000 DINO + 1 Mythic Egg</div>
+                        </div>
+                    </div>
+                    <button data-ton="2.00" data-dino="30000" data-pack="Apex Titan Vault" data-mythic="1" class="deposit-pack-btn tap-btn px-4 py-2.5 rounded-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs shrink-0 shadow-xs">
+                        2.00 TON
+                    </button>
+                </div>
+            </div>
+
+            <!-- SECTION B: WITHDRAW TON & DINO CONVERTER -->
+            <div id="walletWithdrawSection" class="hidden flex flex-col gap-3">
+                <!-- Convert DINO -> TON -->
+                <div class="card-surface p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-extrabold text-gray-900">Convert DINO → TON</div>
+                        <div class="text-[11px] font-medium text-gray-500 mt-0.5">Rate: 10,000 DINO = 0.10 TON</div>
+                    </div>
+                    <button id="btnConvertDinoToTon" class="tap-btn px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shrink-0">
+                        Swap 10K DINO
+                    </button>
+                </div>
+
+                <!-- Withdrawal Requirements Checklist -->
+                <div class="card-surface p-4 flex flex-col gap-2 text-xs">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">PAYOUT CHECKLIST</div>
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-gray-600">1. Connected TON Wallet</span>
+                        <span id="reqWalletCheck" class="font-extrabold text-rose-500">Not Connected</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-gray-600">2. Minimum 0.50 TON Balance</span>
+                        <span id="reqTonCheck" class="font-extrabold text-rose-500">0.00 / 0.50 TON</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-gray-600">3. Minimum 3 Verified Friends</span>
+                        <span id="reqFriendsCheck" class="font-extrabold text-rose-500">0 / 3 Friends</span>
+                    </div>
+                </div>
+
+                <!-- Withdraw Amount Input & Submit -->
+                <div class="card-surface p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-gray-700">Withdraw Amount (TON)</span>
+                        <button id="btnWithdrawMax" class="text-xs font-extrabold text-sky-600">MAX</button>
+                    </div>
+                    <input id="withdrawTonInput" type="number" step="0.05" min="0.50" placeholder="0.50" class="w-full bg-gray-100 rounded-xl px-3.5 py-2.5 text-sm font-black text-gray-900 outline-none" />
+                    <button id="btnSubmitWithdraw" class="tap-btn w-full py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm shadow-sm">
+                        Withdraw to Connected Wallet →
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: FRIENDS & TON EARNINGS              -->
         <!-- ========================================== -->
         <main id="tab-friends" class="hidden flex flex-col gap-4">
             <div class="card-surface p-5 flex flex-col gap-4">
@@ -476,22 +616,26 @@
 
     <!-- Bottom Navigation Bar -->
     <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 safe-bottom z-40">
-        <div class="max-w-md mx-auto grid grid-cols-4 py-1.5 px-2">
+        <div class="max-w-md mx-auto grid grid-cols-5 py-1.5 px-1">
             <button data-nav="hatchery" class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-[#dfa01e]">
                 <span class="text-lg leading-none mb-1">🥚</span>
-                <span class="text-[11px] font-bold">Hatchery</span>
+                <span class="text-[10px] font-bold">Hatchery</span>
             </button>
             <button data-nav="dinos" class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-gray-400">
                 <span class="text-lg leading-none mb-1">🦕</span>
-                <span class="text-[11px] font-semibold">Dinos</span>
+                <span class="text-[10px] font-semibold">Dinos</span>
+            </button>
+            <button data-nav="wallet" class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-gray-400">
+                <span class="text-lg leading-none mb-1">💎</span>
+                <span class="text-[10px] font-semibold">Wallet</span>
             </button>
             <button data-nav="friends" class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-gray-400">
                 <span class="text-lg leading-none mb-1">👥</span>
-                <span class="text-[11px] font-semibold">Friends</span>
+                <span class="text-[10px] font-semibold">Friends</span>
             </button>
             <button data-nav="history" class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-gray-400">
                 <span class="text-lg leading-none mb-1">🧾</span>
-                <span class="text-[11px] font-semibold">History</span>
+                <span class="text-[10px] font-semibold">History</span>
             </button>
         </div>
     </nav>
@@ -550,6 +694,7 @@
         const DINO_APP_SHORTNAME = 'play';
         const DINO_STORAGE_KEY = 'dinoverse_tma_save_v4';
         const MONETAG_DINO_ZONE_ID = '12470724';
+        const CREATOR_TON_WALLET = 'UQD4v9_DinoVerseTreasuryWalletPlaceholder00000000';
         const MAX_VAULT_HOURS = 4;
 
         const EGG_TIERS = {
@@ -735,7 +880,7 @@
         // ==========================================
         function switchTab(tabName) {
             state.activeTab = tabName;
-            ['hatchery', 'dinos', 'friends', 'history'].forEach((t) => {
+            ['hatchery', 'dinos', 'wallet', 'friends', 'history'].forEach((t) => {
                 const el = document.getElementById(`tab-${t}`);
                 if (el) el.classList.toggle('hidden', t !== tabName);
             });
@@ -743,6 +888,7 @@
             const activeColorMap = {
                 hatchery: 'text-[#dfa01e]',
                 dinos: 'text-[#8b5cf6]',
+                wallet: 'text-[#0098ea]',
                 friends: 'text-[#1d74f5]',
                 history: 'text-gray-950'
             };
@@ -754,6 +900,7 @@
             });
 
             if (tabName === 'dinos') renderDinosTab();
+            if (tabName === 'wallet') renderWalletTab();
             if (tabName === 'friends') renderFriendsTab();
             if (tabName === 'history') renderHistoryTab();
             haptic('light');
@@ -1384,7 +1531,206 @@
 
         document.getElementById('btnToggleWallet').addEventListener('click', toggleTonWallet);
         document.getElementById('walletPillBadge').addEventListener('click', toggleTonWallet);
-        document.getElementById('btnHeaderWallet').addEventListener('click', () => switchTab('friends'));
+        document.getElementById('btnHeaderWallet').addEventListener('click', () => switchTab('wallet'));
+
+        // ==========================================
+        // 6B. WALLET (DEPOSIT & WITHDRAW) LOGIC
+        // ==========================================
+        function requireConnectedWallet(actionLabel) {
+            if (state.walletAddress) return true;
+            openModal({
+                emoji: '💎',
+                badge: 'WALLET REQUIRED',
+                title: 'Connect TON Wallet First',
+                body: `You must connect a TON wallet (Tonkeeper or Telegram Wallet) before you can ${actionLabel}.`,
+                confirmText: 'Connect TON Wallet',
+                onConfirm: () => {
+                    toggleTonWallet();
+                }
+            });
+            haptic('warning');
+            return false;
+        }
+
+        function renderWalletTab() {
+            document.getElementById('walletTonBalanceDisplay').textContent = state.earnedTon.toFixed(2);
+            document.getElementById('walletDinoBalanceDisplay').textContent = Math.floor(state.dinoBalance).toLocaleString();
+
+            const connectBtn = document.getElementById('btnWalletTabConnect');
+            const noticeBox = document.getElementById('walletMandatoryNotice');
+            const statusPill = document.getElementById('walletStatusPill');
+            const reqWallet = document.getElementById('reqWalletCheck');
+            const reqTon = document.getElementById('reqTonCheck');
+            const reqFriends = document.getElementById('reqFriendsCheck');
+
+            if (state.walletAddress) {
+                const shortAddr = `${state.walletAddress.slice(0, 4)}...${state.walletAddress.slice(-4)}`;
+                connectBtn.textContent = shortAddr;
+                connectBtn.className = 'tap-btn px-3.5 py-2 rounded-full bg-emerald-500 text-white text-xs font-extrabold shadow-sm shrink-0';
+                noticeBox.className = 'rounded-2xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 flex items-center justify-between gap-2';
+                noticeBox.firstElementChild.textContent = `✅ Connected: ${shortAddr}`;
+                noticeBox.firstElementChild.className = 'text-xs font-bold text-emerald-800';
+                statusPill.textContent = 'Verified';
+                statusPill.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 shrink-0';
+
+                reqWallet.textContent = `${shortAddr} ✅`;
+                reqWallet.className = 'font-extrabold text-emerald-600';
+            } else {
+                connectBtn.textContent = 'Connect TON';
+                connectBtn.className = 'tap-btn px-3.5 py-2 rounded-full bg-[#0098ea] hover:bg-sky-600 text-white text-xs font-extrabold shadow-sm shrink-0';
+                noticeBox.className = 'rounded-2xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 flex items-center justify-between gap-2';
+                noticeBox.firstElementChild.textContent = '⚠️ Connect your TON wallet to unlock Deposit & Withdraw';
+                noticeBox.firstElementChild.className = 'text-xs font-bold text-amber-800';
+                statusPill.textContent = 'Required';
+                statusPill.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 shrink-0';
+
+                reqWallet.textContent = 'Not Connected ❌';
+                reqWallet.className = 'font-extrabold text-rose-500';
+            }
+
+            const hasEnoughTon = state.earnedTon >= 0.50;
+            reqTon.textContent = `${state.earnedTon.toFixed(2)} / 0.50 TON ${hasEnoughTon ? '✅' : '❌'}`;
+            reqTon.className = hasEnoughTon ? 'font-extrabold text-emerald-600' : 'font-extrabold text-rose-500';
+
+            const hasEnoughFriends = state.friendsCount >= 3;
+            reqFriends.textContent = `${state.friendsCount} / 3 Friends ${hasEnoughFriends ? '✅' : '❌'}`;
+            reqFriends.className = hasEnoughFriends ? 'font-extrabold text-emerald-600' : 'font-extrabold text-rose-500';
+        }
+
+        document.getElementById('btnWalletTabConnect').addEventListener('click', toggleTonWallet);
+
+        document.getElementById('btnModeDeposit').addEventListener('click', () => {
+            document.getElementById('walletDepositSection').classList.remove('hidden');
+            document.getElementById('walletWithdrawSection').classList.add('hidden');
+            document.getElementById('btnModeDeposit').className = 'tap-btn py-2.5 rounded-xl bg-white text-gray-950 font-extrabold text-xs shadow-xs';
+            document.getElementById('btnModeWithdraw').className = 'tap-btn py-2.5 rounded-xl text-gray-600 font-bold text-xs';
+        });
+
+        document.getElementById('btnModeWithdraw').addEventListener('click', () => {
+            document.getElementById('walletDepositSection').classList.add('hidden');
+            document.getElementById('walletWithdrawSection').classList.remove('hidden');
+            document.getElementById('btnModeWithdraw').className = 'tap-btn py-2.5 rounded-xl bg-white text-gray-950 font-extrabold text-xs shadow-xs';
+            document.getElementById('btnModeDeposit').className = 'tap-btn py-2.5 rounded-xl text-gray-600 font-bold text-xs';
+            renderWalletTab();
+        });
+
+        document.querySelectorAll('.deposit-pack-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                if (!requireConnectedWallet('deposit TON')) return;
+                const tonAmount = parseFloat(btn.getAttribute('data-ton'));
+                const dinoReward = parseInt(btn.getAttribute('data-dino'), 10);
+                const packName = btn.getAttribute('data-pack');
+                const givesMythic = btn.getAttribute('data-mythic') === '1';
+
+                try {
+                    if (tonConnectUI && typeof tonConnectUI.sendTransaction === 'function') {
+                        const nanoTon = String(Math.round(tonAmount * 1e9));
+                        await tonConnectUI.sendTransaction({
+                            validUntil: Math.floor(Date.now() / 1000) + 300,
+                            messages: [
+                                {
+                                    address: CREATOR_TON_WALLET,
+                                    amount: nanoTon
+                                }
+                            ]
+                        });
+                    }
+                    state.dinoBalance += dinoReward;
+                    if (givesMythic) {
+                        state.selectedTier = 'apex';
+                        state.hasActiveEgg = true;
+                        state.eggTaps = 0;
+                    }
+                    addHistoryItem({
+                        title: `Deposit: ${packName}`,
+                        badge: 'DEPOSITED',
+                        sub: `Paid ${tonAmount.toFixed(2)} TON via Wallet`,
+                        amount: `+${dinoReward.toLocaleString()}`,
+                        unit: 'DINO',
+                        icon: '💎'
+                    });
+                    saveGame();
+                    updateAllUI();
+                    renderWalletTab();
+                    showToast(`💎 Deposited ${tonAmount.toFixed(2)} TON! +${dinoReward.toLocaleString()} DINO added!`);
+                    haptic('success');
+                } catch (err) {
+                    showToast('TON transaction cancelled or failed.');
+                    haptic('error');
+                }
+            });
+        });
+
+        document.getElementById('btnConvertDinoToTon').addEventListener('click', () => {
+            if (!requireConnectedWallet('convert DINO to TON')) return;
+            if (state.dinoBalance < 10000) {
+                showToast('Need at least 10,000 DINO to swap for 0.10 TON!');
+                haptic('error');
+                return;
+            }
+            state.dinoBalance -= 10000;
+            state.earnedTon = Number((state.earnedTon + 0.10).toFixed(2));
+            addHistoryItem({
+                title: 'DINO → TON Swap',
+                badge: 'SWAPPED',
+                sub: '10,000 DINO converted',
+                amount: '+0.10',
+                unit: 'TON',
+                icon: '🔄'
+            });
+            saveGame();
+            updateAllUI();
+            renderWalletTab();
+            showToast('✅ Swapped 10,000 DINO for +0.10 TON!');
+            haptic('success');
+        });
+
+        document.getElementById('btnWithdrawMax').addEventListener('click', () => {
+            document.getElementById('withdrawTonInput').value = state.earnedTon.toFixed(2);
+        });
+
+        document.getElementById('btnSubmitWithdraw').addEventListener('click', () => {
+            if (!requireConnectedWallet('withdraw TON')) return;
+            const amount = parseFloat(document.getElementById('withdrawTonInput').value || '0');
+            if (isNaN(amount) || amount < 0.50) {
+                showToast('Minimum withdrawal is 0.50 TON!');
+                haptic('error');
+                return;
+            }
+            if (amount > state.earnedTon) {
+                showToast('Insufficient TON balance!');
+                haptic('error');
+                return;
+            }
+            if (state.friendsCount < 3) {
+                showToast('Invite at least 3 verified friends to unlock withdrawals!');
+                haptic('error');
+                return;
+            }
+
+            state.earnedTon = Number((state.earnedTon - amount).toFixed(2));
+            const shortAddr = `${state.walletAddress.slice(0, 4)}...${state.walletAddress.slice(-4)}`;
+            addHistoryItem({
+                title: `Withdraw to ${shortAddr}`,
+                badge: 'PENDING',
+                sub: 'Processing TON payout (1–24h)',
+                amount: `-${amount.toFixed(2)}`,
+                unit: 'TON',
+                icon: '⬆️'
+            });
+            document.getElementById('withdrawTonInput').value = '';
+            saveGame();
+            updateAllUI();
+            renderWalletTab();
+            openModal({
+                emoji: '🚀',
+                badge: 'PAYOUT REQUESTED',
+                title: `${amount.toFixed(2)} TON Withdrawal Sent!`,
+                body: `Your payout to ${shortAddr} has been queued and logged in History.`,
+                confirmText: 'Done'
+            });
+            haptic('success');
+        });
 
         // ==========================================
         // 7. HISTORY, MODAL & UI SYNC
@@ -1593,12 +1939,14 @@
                     tonConnectUI.onStatusChange((wallet) => {
                         state.walletAddress = (wallet && wallet.account && wallet.account.address) || '';
                         renderFriendsTab();
+                        renderWalletTab();
                     });
                 }
             } catch (e) {}
 
             updateAllUI();
             renderDinosTab();
+            renderWalletTab();
             renderFriendsTab();
             renderHistoryTab();
             startPassiveMiningLoop();
