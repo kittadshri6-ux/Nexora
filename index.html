@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>DinoVerse (DINO) — Telegram Mini App</title>
+    <script src='//libtl.com/sdk.js' data-zone='12470724' data-sdk='show_12470724'></script>
     <script>
         // Filter out Telegram WebApp v6.0 CloudStorage warning before telegram-web-app.js or @tonconnect/ui runs
         (function () {
@@ -539,6 +540,7 @@
         // ==========================================
         // 1. DINOVERSE CATALOG, EGG TIERS & STATE
         // ==========================================
+        const MONETAG_DINO_ZONE_ID = '12470724';
         const STORAGE_KEY = 'dinoverse_tma_save_v1';
 
         const EGG_TIERS = {
@@ -1039,10 +1041,74 @@
             updateAllUI();
         });
 
+        function playDinoRewardedAd(onRewardGranted, fallbackX, fallbackY) {
+            const fnName = `show_${MONETAG_DINO_ZONE_ID}`;
+            const hasValidZone = MONETAG_DINO_ZONE_ID && MONETAG_DINO_ZONE_ID !== 'YOUR_DINO_ZONE_ID';
+
+            if (hasValidZone && typeof window[fnName] === 'function') {
+                window[fnName]()
+                    .then(() => onRewardGranted())
+                    .catch(() => {
+                        spawnFloatingGain('Ad closed early or no fill', fallbackX, fallbackY - 14, '#d97706');
+                    });
+                return;
+            }
+
+            // Fallback modal countdown if Zone ID not pasted yet or offline preview
+            openModal({
+                badge: 'SPONSORED BOOST',
+                emoji: '🎬',
+                title: 'Watch Sponsor Ad',
+                body: 'Connect your Monetag Zone ID in dinoverse_tma.html to serve live rewarded ads here.',
+                confirmText: 'Claim Boost',
+                onConfirm: () => onRewardGranted()
+            });
+        }
+
         document.getElementById('btnBoostWarm').addEventListener('click', (e) => {
-            if (!state.hasActiveEgg) return;
-            handleEggTap(e.clientX, e.clientY);
-            if (state.hasActiveEgg) handleEggTap(e.clientX + 10, e.clientY - 10);
+            if (!state.hasActiveEgg) {
+                spawnFloatingGain('Buy an egg first!', e.clientX, e.clientY - 14, '#6b7280');
+                return;
+            }
+            playDinoRewardedAd(() => {
+                handleEggTap(e.clientX, e.clientY);
+                if (state.hasActiveEgg) handleEggTap(e.clientX + 10, e.clientY - 10);
+                if (state.hasActiveEgg) handleEggTap(e.clientX - 10, e.clientY - 14);
+            }, e.clientX, e.clientY);
+        });
+
+        document.getElementById('btnBoostFeed').addEventListener('click', (e) => {
+            playDinoRewardedAd(() => {
+                state.boost2xUntil = Date.now() + 60000;
+                haptic('success');
+                spawnFloatingGain('🌿 2x Yield Active (60s)!', e.clientX, e.clientY - 16, '#059669');
+                updateHatcheryUI();
+                saveGame();
+            }, e.clientX, e.clientY);
+        });
+
+        document.getElementById('btnBoostAirdrop').addEventListener('click', (e) => {
+            const today = new Date().toDateString();
+            if (state.dailyClaimedDate === today) {
+                spawnFloatingGain('Claimed today ✓', e.clientX, e.clientY - 14, '#6b7280');
+                return;
+            }
+            playDinoRewardedAd(() => {
+                state.dailyClaimedDate = today;
+                state.dinoBalance += 150;
+                addHistoryItem({
+                    title: 'Daily Airdrop',
+                    status: 'CLAIMED',
+                    subtitle: 'Ad Reward Bonus',
+                    amount: '+150',
+                    unit: 'DINO',
+                    icon: '🎁'
+                });
+                haptic('success');
+                spawnFloatingGain('+150 DINO!', e.clientX, e.clientY - 16, '#7c3aed');
+                saveGame();
+                updateAllUI();
+            }, e.clientX, e.clientY);
         });
 
         document.getElementById('btnBoostFeed').addEventListener('click', (e) => {
