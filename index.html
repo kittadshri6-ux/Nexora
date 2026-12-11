@@ -458,6 +458,25 @@
                             <span>Share</span>
                         </button>
                     </div>
+
+                    <!-- Friend Join Receipt Box (Shown when user joined via referral) -->
+                    <div id="dinoJoinReceiptBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex flex-col gap-2">
+                        <div class="text-[11px] font-bold text-emerald-800">🎉 You joined via a friend's invite! Send them your Join Receipt so they get +1 Friend & +1 Bonus Egg:</div>
+                        <div class="flex items-center gap-2">
+                            <code id="dinoJoinReceiptCode" class="flex-1 bg-white border border-emerald-200 rounded-xl px-2.5 py-1.5 text-[11px] font-mono font-bold text-emerald-700 truncate"></code>
+                            <button id="btnSendDinoReceipt" class="tap-btn shrink-0 bg-emerald-600 text-white font-bold text-xs px-3 py-1.5 rounded-xl">
+                                Send ✈️
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Verify Friend's Join Receipt -->
+                    <div class="flex items-center gap-2 pt-1 border-t border-gray-100">
+                        <input id="dinoRedeemInput" type="text" placeholder="Paste friend's DINOJOIN receipt..." class="flex-1 bg-[#f3f4f6] rounded-xl px-3 py-2 text-xs font-semibold text-gray-800 outline-none" />
+                        <button id="btnRedeemDinoReceipt" class="tap-btn shrink-0 bg-gray-900 text-white font-bold text-xs px-3.5 py-2 rounded-xl">
+                            Claim +1 Egg
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -545,8 +564,14 @@
         const STORAGE_KEY = 'dinoverse_tma_save_v1';
 
         function getDinoReferralLink(userId) {
-            // Opens the bot directly in Telegram when clicked, passing the referral payload
-            return `https://t.me/${DINO_BOT_USERNAME}?start=dino_${encodeURIComponent(userId)}`;
+            // Uses Telegram's ?startapp= parameter so Telegram passes start_param directly into the Mini App
+            return `https://t.me/${DINO_BOT_USERNAME}?startapp=dino_${encodeURIComponent(userId)}`;
+        }
+
+        function buildDinoJoinReceipt() {
+            const payload = `${state.referredBy}|${state.tgId}|${state.tgDisplayName}`;
+            const encoded = btoa(unescape(encodeURIComponent(payload))).replace(/=+$/, '');
+            return `DINOJOIN-${encoded}`;
         }
 
         const EGG_TIERS = {
@@ -613,6 +638,7 @@
             earnedTon: 0.00,
             friendsCount: 0,
             bonusEggs: 0,
+            redeemedReceiptIds: [],
             walletAddress: '',
             history: [
                 {
@@ -645,6 +671,7 @@
                     earnedTon: state.earnedTon,
                     friendsCount: state.friendsCount,
                     bonusEggs: state.bonusEggs,
+                    redeemedReceiptIds: state.redeemedReceiptIds,
                     referredBy: state.referredBy,
                     history: state.history
                 }));
@@ -1112,76 +1139,57 @@
             }
         });
 
-        function handleWalletAction() {
-            if (!tonConnectUI) return;
-            if (state.walletAddress && typeof tonConnectUI.disconnect === 'function') {
-                tonConnectUI.disconnect();
-            } else if (typeof tonConnectUI.openModal === 'function') {
-                tonConnectUI.openModal();
-            }
-        }
-
-        document.getElementById('btnToggleWallet').addEventListener('click', handleWalletAction);
-        document.getElementById('walletPillBadge').addEventListener('click', handleWalletAction);
-
-        // ==========================================
-        // 7. HISTORY RENDERING & MODAL HELPERS
-        // ==========================================
-        function renderHistory() {
-            const listEl = document.getElementById('historyListContainer');
-            if (!state.history.length) {
-                listEl.innerHTML = `<div class="card-surface p-6 text-center text-xs font-semibold text-gray-400">No activity yet.</div>`;
-                return;
-            }
-            document.getElementById('historyDateHeader').textContent = state.history[0].dateLabel;
-            listEl.innerHTML = state.history.map((item) => `
-                <div class="card-surface p-3.5 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-xl shrink-0">
-                            ${item.icon}
-                        </div>
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="text-sm font-extrabold text-gray-900 truncate">${item.title}</span>
-                                <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">${item.status}</span>
-                            </div>
-                            <div class="text-xs font-medium text-gray-400 mt-0.5 truncate">${item.subtitle}</div>
-                        </div>
-                    </div>
-                    <div class="text-right shrink-0">
-                        <div class="text-sm font-black text-gray-900">${item.amount}</div>
-                        <div class="text-[10px] font-bold text-gray-400">${item.unit}</div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function openModal({ badge = '', emoji, title, body, showQr = false, confirmText = 'Awesome', onConfirm = null }) {
-            const badgeEl = document.getElementById('modalBadgePill');
-            if (badge) {
-                badgeEl.textContent = badge;
-                badgeEl.classList.remove('hidden');
+        document.getElementById('btnSendDinoReceipt').addEventListener('click', () => {
+            const code = document.getElementById('dinoJoinReceiptCode').textContent;
+            const msg = `🦖 I joined DinoVerse using your link! Paste my receipt to claim +1 Friend & +1 Bonus Egg:\n${code}`;
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(getDinoReferralLink(state.tgId))}&text=${encodeURIComponent(msg)}`;
+            if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
+                window.Telegram.WebApp.openTelegramLink(shareUrl);
             } else {
-                badgeEl.classList.add('hidden');
+                copyTextSafe(code);
             }
-            document.getElementById('modalEmoji').textContent = emoji;
-            document.getElementById('modalTitle').textContent = title;
-            document.getElementById('modalBody').textContent = body;
-            document.getElementById('modalQrBox').classList.toggle('hidden', !showQr);
-            document.getElementById('btnModalConfirm').textContent = confirmText;
-            pendingModalConfirm = onConfirm;
-            document.getElementById('appModal').classList.remove('hidden');
-        }
+        });
 
-        function closeModal() {
-            document.getElementById('appModal').classList.add('hidden');
-            pendingModalConfirm = null;
-        }
+        document.getElementById('btnRedeemDinoReceipt').addEventListener('click', () => {
+            const input = document.getElementById('dinoRedeemInput');
+            const raw = input.value.trim();
+            if (!raw.startsWith('DINOJOIN-')) return;
+            try {
+                const b64 = raw.slice(9);
+                const decoded = decodeURIComponent(escape(atob(b64)));
+                const [refTag, friendId, friendName] = decoded.split('|');
+                if (refTag !== `dino_${state.tgId}`) return;
+                if (!Array.isArray(state.redeemedReceiptIds)) state.redeemedReceiptIds = [];
+                if (state.redeemedReceiptIds.includes(friendId)) return;
 
-        document.getElementById('btnModalClose').addEventListener('click', closeModal);
-        document.getElementById('btnModalConfirm').addEventListener('click', () => {
-            if (typeof pendingModalConfirm === 'function') pendingModalConfirm();
-            closeModal();
+                state.redeemedReceiptIds.push(friendId);
+                state.friendsCount += 1;
+                state.bonusEggs += 1;
+                state.dinoBalance += 250;
+                state.earnedTon = Number((state.earnedTon + 0.05).toFixed(2));
+
+                // Automatically place a free Bonus Jurassic Egg in the nest if empty!
+                if (!state.hasActiveEgg) {
+                    state.selectedEggKey = 'emerald';
+                    state.hasActiveEgg = true;
+                    state.currentEggTaps = 0;
+                }
+
+                addHistoryItem({
+                    title: `Friend Joined: ${friendName || 'Explorer'}`,
+                    status: '+1 BONUS EGG',
+                    subtitle: '+250 DINO & +0.05 TON Reward',
+                    amount: '+1',
+                    unit: 'EGG',
+                    icon: '🥚'
+                });
+
+                input.value = '';
+                haptic('success');
+                saveGame();
+                updateAllUI();
+                renderHistory();
+            } catch (e) {}
         });
 
         // ==========================================
@@ -1268,15 +1276,20 @@
                     if (startParam && startParam.startsWith('dino_') && startParam !== `dino_${state.tgId}` && !state.referredBy) {
                         state.referredBy = startParam;
                         state.dinoBalance += 250;
+                        state.bonusEggs += 1;
                         addHistoryItem({
-                            title: 'Invite Bonus',
-                            status: 'CLAIMED',
-                            subtitle: `Ref ${startParam}`,
+                            title: 'Invite Welcome Bonus',
+                            status: '+1 BONUS EGG',
+                            subtitle: `Invited by ${startParam}`,
                             amount: '+250',
                             unit: 'DINO',
                             icon: '🤝'
                         });
                         saveGame();
+                    }
+                    if (state.referredBy) {
+                        document.getElementById('dinoJoinReceiptCode').textContent = buildDinoJoinReceipt();
+                        document.getElementById('dinoJoinReceiptBox').classList.remove('hidden');
                     }
                 }
             } catch (e) {}
