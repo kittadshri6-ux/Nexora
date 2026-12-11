@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DinoVerse (DINO) — Telegram Mini App</title>
+    <script>
+        // Filter out Telegram WebApp v6.0 CloudStorage warning before telegram-web-app.js or @tonconnect/ui runs
+        (function () {
+            const origConsoleError = console.error;
+            console.error = function (...args) {
+                if (typeof args[0] === 'string' && args[0].includes('CloudStorage is not supported')) {
+                    return;
+                }
+                return origConsoleError.apply(console, args);
+            };
+        })();
+    </script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script>
+        // Shim CloudStorage on Telegram WebApp v6.0 so @tonconnect/ui uses localStorage seamlessly
+        (function () {
+            const tg = window.Telegram && window.Telegram.WebApp;
+            if (tg) {
+                const memStore = {};
+                const fallbackStorage = {
+                    setItem(key, value, cb) {
+                        try { localStorage.setItem('tg_cs_' + key, value); } catch (e) { memStore[key] = value; }
+                        if (typeof cb === 'function') cb(null, true);
+                    },
+                    getItem(key, cb) {
+                        let val = null;
+                        try { val = localStorage.getItem('tg_cs_' + key); } catch (e) { val = memStore[key] || null; }
+                        if (typeof cb === 'function') cb(null, val);
+                    },
+                    getItems(keys, cb) {
+                        const res = {};
+                        (keys || []).forEach((k) => {
+                            try { res[k] = localStorage.getItem('tg_cs_' + k); } catch (e) { res[k] = memStore[k] || null; }
+                        });
+                        if (typeof cb === 'function') cb(null, res);
+                    },
+                    removeItem(key, cb) {
+                        try { localStorage.removeItem('tg_cs_' + key); } catch (e) { delete memStore[key]; }
+                        if (typeof cb === 'function') cb(null, true);
+                    },
+                    removeItems(keys, cb) {
+                        (keys || []).forEach((k) => {
+                            try { localStorage.removeItem('tg_cs_' + k); } catch (e) { delete memStore[k]; }
+                        });
+                        if (typeof cb === 'function') cb(null, true);
+                    },
+                    getKeys(cb) {
+                        const keys = [];
+                        try {
+                            for (let i = 0; i < localStorage.length; i++) {
+                                const k = localStorage.key(i);
+                                if (k && k.startsWith('tg_cs_')) keys.push(k.slice(6));
+                            }
+                        } catch (e) {}
+                        if (typeof cb === 'function') cb(null, keys);
+                    }
+                };
+                if (!tg.isVersionAtLeast || !tg.isVersionAtLeast('6.9')) {
+                    try {
+                        Object.defineProperty(tg, 'CloudStorage', { get: () => fallbackStorage, configurable: true });
+                    } catch (e) {}
+                }
+            }
+        })();
+    </script>
+    <script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
+            background-color: #f3f4f6;
+            color: #111827;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overscroll-behavior-y: none;
+            overflow-x: hidden;
+        }
+        .safe-top {
+            padding-top: max(0.75rem, env(safe-area-inset-top));
+        }
+        .safe-bottom {
+            padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+        }
+        .card-surface {
+            background: #ffffff;
+            border-radius: 22px;
+            box-shadow: 0 2px 12px rgba(17, 24, 39, 0.035);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+        }
+        .pill-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        .pill-scroll {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .tap-btn {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease, background-color 0.2s ease;
+        }
+        .tap-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        /* Smooth Screen Transition */
+        @keyframes screenFadeSlide {
+            0% { opacity: 0; transform: translateY(10px) scale(0.99); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .screen-enter {
+            animation: screenFadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Smooth Egg Idle & Crack Wobble Animations */
+        @keyframes eggFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-6px) rotate(-2.5deg); }
+            75% { transform: translateY(-4px) rotate(2.5deg); }
+        }
+        .egg-idle {
+            animation: eggFloat 2.8s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        @keyframes eggTapShake {
+            0% { transform: scale(1) rotate(0deg); }
+            20% { transform: scale(0.91) rotate(-10deg); }
+            45% { transform: scale(1.08) rotate(10deg); }
+            70% { transform: scale(0.97) rotate(-5deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .egg-shake {
+            animation: eggTapShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
+
+        @keyframes dinoPopIn {
+            0% { opacity: 0; transform: scale(0.4) translateY(20px); }
+            65% { opacity: 1; transform: scale(1.12) translateY(-6px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .dino-pop {
+            animation: dinoPopIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes dinoBreathe {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-4px) scale(1.04); }
+        }
+        .dino-breathe {
+            animation: dinoBreathe 2.4s ease-in-out infinite;
+        }
+
+        @keyframes floatGain {
+            0% { opacity: 1; transform: translate(-50%, 0px) scale(0.9); }
+            100% { opacity: 0; transform: translate(-50%, -46px) scale(1.12); }
+        }
+        .floating-gain {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            font-weight: 900;
+            font-size: 14px;
+            animation: floatGain 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            will-change: transform, opacity;
+        }
+
+        @keyframes modalSheetUp {
+            0% { opacity: 0; transform: translateY(36px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-sheet {
+            animation: modalSheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-[#f3f4f6] text-gray-900 flex flex-col">
+
+    <!-- Floating Particles Layer -->
+    <div id="floatingLayer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+    <!-- Main Scrollable App Wrapper -->
+    <div class="flex-1 w-full max-w-md mx-auto flex flex-col safe-top pb-28 px-4">
+
+        <!-- Persistent Header (Matching Screenshot Style) -->
+        <header class="flex items-center justify-between py-2.5 mb-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <div id="userAvatarCircle" class="w-11 h-11 rounded-full bg-[#d884f5] text-white font-bold text-lg flex items-center justify-center shrink-0 shadow-xs">
+                    D
+                </div>
+                <div class="min-w-0">
+                    <div class="text-xs font-medium text-gray-500 leading-tight">Welcome back</div>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span id="userNameText" class="text-base font-extrabold text-gray-900 tracking-tight truncate uppercase">EXPLORER</span>
+                        <span class="text-sm">🦖</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Live DINO Balance Pill -->
+                <div class="bg-white rounded-full px-3 py-1.5 shadow-xs border border-gray-200/70 flex items-center gap-1.5">
+                    <span class="text-sm">🥚</span>
+                    <span id="headerDinoBalance" class="text-xs font-black text-gray-900">250</span>
+                    <span class="text-[10px] font-extrabold text-emerald-600">DINO</span>
+                </div>
+
+                <button id="btnHeaderSettings" aria-label="Wallet & Sound" class="w-10 h-10 rounded-full bg-gray-200/80 hover:bg-gray-200 flex items-center justify-center text-gray-700 tap-btn shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M10 16v4"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- ========================================== -->
+        <!-- TAB 1: HATCHERY (INCUBATE & EARN DINO)     -->
+        <!-- ========================================== -->
+        <main id="tab-hatch" class="screen-enter flex flex-col gap-4">
+            <!-- Hero Incubator Card (Styled like Screenshot 1/4 Center Card) -->
+            <div class="card-surface p-5 flex flex-col items-center relative overflow-hidden">
+                <div class="w-full flex items-center justify-between mb-1">
+                    <span class="text-[11px] font-bold tracking-wider uppercase text-gray-400">INCUBATOR</span>
+                    <span id="passiveIncomePill" class="bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+                        +0 DINO / hr
+                    </span>
+                </div>
+
+                <!-- Interactive Animated Egg / Hatched Dino Stage -->
+                <div id="eggStageBtn" class="tap-btn my-2 w-36 h-36 rounded-full bg-gradient-to-b from-amber-50 to-orange-50/70 border-2 border-amber-200/70 flex flex-col items-center justify-center cursor-pointer relative shadow-inner">
+                    <div id="eggVisual" class="egg-idle text-7xl select-none drop-shadow-sm">🥚</div>
+                    <span id="eggTierTag" class="mt-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                        Amber Egg
+                    </span>
+                </div>
+
+                <!-- Hatch Progress Bar -->
+                <div class="w-full max-w-[240px] mt-1">
+                    <div class="flex justify-between text-[11px] font-bold text-gray-500 mb-1">
+                        <span id="hatchStatusLabel">Tap egg to warm & hatch</span>
+                        <span id="hatchTapsCounter" class="text-gray-900 font-extrabold">0 / 10</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-gray-100 overflow-hidden">
+                        <div id="hatchProgressBar" class="h-full bg-gradient-to-r from-[#dfa01e] to-emerald-500 rounded-full transition-all duration-150" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="text-xs font-medium text-gray-400 mt-2.5 mb-3" id="eggOddsCaption">
+                    Common 65% · Rare 25% · Mythic 10%
+                </div>
+
+                <!-- Egg Tier Preset Chips (Styled like 50 / 100 / 250 / 500 Pills in Screenshot 4) -->
+                <div class="w-full flex items-center gap-2 overflow-x-auto pill-scroll pb-0.5" id="eggTierRow">
+                    <button data-egg="amber" class="egg-tier-btn tap-btn shrink-0 px-3.5 py-2 rounded-full text-xs font-bold bg-[#dfa01e] text-white shadow-xs">
+                        🥚 Amber (100)
+                    </button>
+                    <button data-egg="emerald" class="egg-tier-btn tap-btn shrink-0 px-3.5 py-2 rounded-full text-xs font-bold bg-gray-100 text-gray-700">
+                        🦖 Jurassic (450)
+                    </button>
+                    <button data-egg="royal" class="egg-tier-btn tap-btn shrink-0 px-3.5 py-2 rounded-full text-xs font-bold bg-gray-100 text-gray-700">
+                        👑 Apex (1 500)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Passive Vault Claim Strip (Styled like Screenshot 1 Recipient Pill) -->
+            <div>
+                <div class="flex items-center justify-between text-xs font-semibold text-gray-600 mb-1.5 px-1">
+                    <span>Passive Dino Vault</span>
+                    <span class="text-[11px] text-gray-400">Auto-mining 24/7</span>
+                </div>
+                <div class="bg-gray-200/75 rounded-2xl p-2 pl-3.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-lg">💎</span>
+                        <div class="min-w-0">
+                            <div id="unclaimedDinoText" class="text-sm font-black text-gray-950 truncate">0.00 DINO</div>
+                            <div class="text-[10px] font-medium text-gray-500">Generated by your herd</div>
+                        </div>
+                    </div>
+                    <button id="btnClaimVault" class="tap-btn bg-white rounded-full px-4 py-2 flex items-center gap-1.5 shadow-xs shrink-0 text-xs font-extrabold text-emerald-700">
+                        <span>Collect</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Boost & Buy Egg Grid (Styled like Screenshot 1/4 "Pay with" 4-Card Row) -->
+            <div>
+                <div class="text-xs font-semibold text-gray-600 mb-1.5 px-1">Hatchery Boosts</div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button id="btnBoostWarm" class="tap-btn rounded-2xl p-2.5 flex flex-col items-center text-center bg-[#f6efe2] border-2 border-[#e3b968]">
+                        <div class="w-8 h-8 rounded-full bg-[#dfa01e] text-white flex items-center justify-center font-black text-sm mb-1.5">🔥</div>
+                        <div class="text-xs font-extrabold text-gray-900">Warm</div>
+                        <div class="text-[9px] text-gray-500 leading-tight mt-0.5">+3 taps</div>
+                    </button>
+
+                    <button id="btnBoostFeed" class="tap-btn rounded-2xl p-2.5 flex flex-col items-center text-center bg-white border-2 border-transparent">
+                        <div class="w-8 h-8 rounded-full bg-[#26a17b] text-white flex items-center justify-center font-black text-sm mb-1.5">🌿</div>
+                        <div class="text-xs font-extrabold text-gray-900">2x Yield</div>
+                        <div class="text-[9px] text-gray-500 leading-tight mt-0.5">60 sec</div>
+                    </button>
+
+                    <button id="btnBoostAirdrop" class="tap-btn rounded-2xl p-2.5 flex flex-col items-center text-center bg-white border-2 border-transparent">
+                        <div class="w-8 h-8 rounded-full bg-[#8b5cf6] text-white flex items-center justify-center font-black text-sm mb-1.5">🎁</div>
+                        <div class="text-xs font-extrabold text-gray-900">Daily</div>
+                        <div class="text-[9px] text-gray-500 leading-tight mt-0.5">+150 DINO</div>
+                    </button>
+
+                    <button id="btnGoCollectibles" class="tap-btn rounded-2xl p-2.5 flex flex-col items-center text-center bg-white border-2 border-transparent">
+                        <div class="w-8 h-8 rounded-full bg-[#0284c7] text-white flex items-center justify-center font-black text-xs mb-1.5">🏛️</div>
+                        <div class="text-xs font-extrabold text-gray-900">Herd</div>
+                        <div id="miniHerdCount" class="text-[9px] text-gray-500 leading-tight mt-0.5">0 Dinos</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sticky Action Bar (Styled like Screenshot 1/4 Bottom TOTAL + Buy Bar) -->
+            <div class="mt-1 pt-2 border-t border-gray-200/80 flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">NEXT EGG COST</div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="selectedEggCostDisplay" class="text-2xl font-black text-gray-950">100</span>
+                        <span class="text-xs font-bold text-gray-500">DINO</span>
+                    </div>
+                    <div id="eggActionHint" class="text-[11px] font-medium text-gray-400">Tap egg above or buy new egg</div>
+                </div>
+
+                <button id="btnBuyNewEgg" class="tap-btn px-6 py-3.5 rounded-full bg-[#dfa01e] disabled:bg-[#e5d2a8] text-white font-bold text-sm flex items-center gap-2 shadow-xs disabled:cursor-not-allowed">
+                    <span>Buy Egg</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </main>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: COLLECTIBLES & RARE DINOS           -->
+        <!-- ========================================== -->
+        <main id="tab-dinos" class="hidden screen-enter flex flex-col gap-4">
+            <!-- Rare Collectibles Showcase Banner (Styled like Screenshot 1 Gift Premium Banner) -->
+            <div class="card-surface p-4 flex items-center gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-purple-50 flex items-center justify-center text-4xl shrink-0 dino-breathe">
+                    🦖
+                </div>
+                <div>
+                    <div class="text-[10px] font-extrabold uppercase tracking-widest text-gray-400">COLLECTIBLES</div>
+                    <h1 class="text-xl font-black text-gray-950 leading-tight">Dino Sanctuary</h1>
+                    <p class="text-xs font-medium text-gray-500 mt-0.5">Rare & Mythic dinos mint collectible badges + max DINO/hr.</p>
+                </div>
+            </div>
+
+            <!-- Rarity Filter Cards (Styled like Screenshot 1 Duration 3/6/12 Cards) -->
+            <div>
+                <div class="text-xs font-semibold text-gray-600 mb-2 px-1">Filter by Rarity</div>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button data-filter="all" class="rarity-filter-card tap-btn relative rounded-2xl p-3 bg-[#ece7f8] border-2 border-[#a88beb] flex flex-col items-center text-center">
+                        <div id="countAllDinos" class="text-2xl font-black text-gray-950 mt-0.5">0</div>
+                        <div class="text-[11px] font-semibold text-gray-600">All Dinos</div>
+                        <div class="text-[9px] font-bold text-[#7c3aed] mt-1">Full Herd</div>
+                    </button>
+
+                    <button data-filter="Rare" class="rarity-filter-card tap-btn relative rounded-2xl p-3 bg-gray-200/70 border-2 border-transparent flex flex-col items-center text-center">
+                        <span class="absolute -top-2.5 bg-[#8b5cf6] text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full">2.5x</span>
+                        <div id="countRareDinos" class="text-2xl font-black text-gray-900 mt-0.5">0</div>
+                        <div class="text-[11px] font-medium text-gray-500">Rare</div>
+                        <div class="text-[9px] font-medium text-gray-400 mt-1">Collectible</div>
+                    </button>
+
+                    <button data-filter="Mythic" class="rarity-filter-card tap-btn relative rounded-2xl p-3 bg-gray-200/70 border-2 border-transparent flex flex-col items-center text-center">
+                        <span class="absolute -top-2.5 bg-amber-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full">NFT</span>
+                        <div id="countMythicDinos" class="text-2xl font-black text-gray-900 mt-0.5">0</div>
+                        <div class="text-[11px] font-medium text-gray-500">Mythic</div>
+                        <div class="text-[9px] font-medium text-gray-400 mt-1">1 of 100</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hatched Dinosaurs List -->
+            <div id="dinoCollectionList" class="flex flex-col gap-2.5"></div>
+        </main>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: FRIENDS & TON REFERRALS             -->
+        <!-- ========================================== -->
+        <main id="tab-friends" class="hidden screen-enter flex flex-col gap-4">
+            <!-- Earned TON & Stats Card (Exact match to Screenshot 3) -->
+            <div class="card-surface p-5 flex flex-col gap-4">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">EARNED</div>
+                        <div class="flex items-baseline gap-1.5 mt-1">
+                            <span id="earnedTonDisplay" class="text-4xl font-black text-gray-950 tracking-tight">0.00</span>
+                            <span class="text-sm font-bold text-gray-500">TON</span>
+                        </div>
+                    </div>
+                    <button id="walletPillBadge" class="tap-btn bg-gray-100 hover:bg-gray-200 text-gray-600 font-mono text-xs font-bold px-3 py-1.5 rounded-full">
+                        Connect TON
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-[#f8f9fa] rounded-2xl p-3.5">
+                        <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                            <span class="w-5 h-5 rounded-md bg-sky-100 text-sky-600 flex items-center justify-center text-xs">👥</span>
+                            <span>FRIENDS</span>
+                        </div>
+                        <div id="friendsCountDisplay" class="text-2xl font-black text-gray-950 mt-2">0</div>
+                    </div>
+
+                    <div class="bg-[#f8f9fa] rounded-2xl p-3.5">
+                        <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                            <span class="w-5 h-5 rounded-md bg-sky-100 text-sky-600 flex items-center justify-center text-xs">🥚</span>
+                            <span>BONUS EGGS</span>
+                        </div>
+                        <div id="bonusEggsDisplay" class="text-2xl font-black text-gray-950 mt-2">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Your Referral Link Card -->
+            <div>
+                <div class="flex items-center justify-between mb-2 px-1">
+                    <span class="text-xs font-bold text-gray-700">Your referral link</span>
+                    <button id="btnShowQr" class="tap-btn flex items-center gap-1 text-xs font-bold text-[#1d74f5]">
+                        <span>⊞</span>
+                        <span>Show QR</span>
+                    </button>
+                </div>
+
+                <div class="card-surface p-4 flex flex-col gap-3">
+                    <div class="bg-[#f3f4f6] rounded-2xl px-3.5 py-3 text-xs font-mono font-semibold text-gray-700 truncate text-center" id="referralUrlBox">
+                        https://t.me/DinoVerseBot/play?startapp=dino_849201
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button id="btnCopyRefLink" class="tap-btn py-3 rounded-full bg-[#1d74f5] hover:bg-blue-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs">
+                            <span>❐</span>
+                            <span id="copyRefLabel">Copy link</span>
+                        </button>
+                        <button id="btnShareRefLink" class="tap-btn py-3 rounded-full bg-[#f3f4f6] hover:bg-gray-200 text-gray-800 font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+                            <span>🔗</span>
+                            <span>Share</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How It Works Card -->
+            <div class="card-surface p-4 flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center text-3xl shrink-0">
+                    🦕
+                </div>
+                <div>
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-gray-400">HOW IT WORKS</div>
+                    <div class="text-xs sm:text-sm font-bold text-gray-800 mt-0.5">Earn +250 DINO & 50% TON margin when friends hatch rare eggs!</div>
+                </div>
+            </div>
+
+            <!-- Connect / Disconnect Wallet -->
+            <div class="flex flex-col items-center gap-2 mt-1">
+                <button id="btnToggleWallet" class="tap-btn py-2 px-4 text-xs font-semibold text-gray-500 hover:text-gray-800 flex items-center gap-1.5">
+                    <span>[→</span>
+                    <span id="walletActionText">Connect wallet</span>
+                </button>
+            </div>
+        </main>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: HATCH & EARNINGS HISTORY            -->
+        <!-- ========================================== -->
+        <main id="tab-history" class="hidden screen-enter flex flex-col gap-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400 px-1 mt-1" id="historyDateHeader">
+                RECENT ACTIVITY
+            </div>
+
+            <div id="historyListContainer" class="flex flex-col gap-2.5"></div>
+        </main>
+    </div>
+
+    <!-- Bottom Navigation Bar (Matching Screenshot 4-Tab Bar) -->
+    <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 safe-bottom z-40">
+        <div class="max-w-md mx-auto grid grid-cols-4 py-1.5 px-2">
+            <button data-nav="hatch" class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-[#dfa01e]">
+                <span class="text-lg leading-none mb-1">🥚</span>
+                <span class="text-[11px] font-bold">Hatch</span>
+            </button>
+            <button data-nav="dinos" class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-gray-400">
+                <span class="text-lg leading-none mb-1">🦖</span>
+                <span class="text-[11px] font-semibold">Dinos</span>
+            </button>
+            <button data-nav="friends" class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-gray-400">
+                <span class="text-lg leading-none mb-1">👥</span>
+                <span class="text-[11px] font-semibold">Friends</span>
+            </button>
+            <button data-nav="history" class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-gray-400">
+                <span class="text-lg leading-none mb-1">🧾</span>
+                <span class="text-[11px] font-semibold">History</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hatch Reveal / Collectible / QR Modal -->
+    <div id="appModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+        <div class="modal-sheet bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl flex flex-col gap-4 text-center">
+            <div id="modalBadgePill" class="hidden self-center text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-purple-700">
+                RARE COLLECTIBLE
+            </div>
+            <div class="text-6xl mx-auto dino-pop" id="modalEmoji">🦖</div>
+            <div>
+                <h3 id="modalTitle" class="text-lg font-black text-gray-900">New Dino Hatched!</h3>
+                <p id="modalBody" class="text-xs font-medium text-gray-500 mt-1"></p>
+            </div>
+            <div id="modalQrBox" class="hidden mx-auto p-3 bg-gray-100 rounded-2xl">
+                <canvas id="modalQrCanvas" width="160" height="160" class="rounded-xl mx-auto block"></canvas>
+            </div>
+            <div class="flex gap-2.5">
+                <button id="btnModalClose" class="tap-btn flex-1 py-3 rounded-full bg-gray-100 text-gray-700 font-bold text-xs">Close</button>
+                <button id="btnModalConfirm" class="tap-btn flex-1 py-3 rounded-full bg-[#1d74f5] text-white font-bold text-xs">Awesome</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DINOVERSE CATALOG, EGG TIERS & STATE
+        // ==========================================
+        const STORAGE_KEY = 'dinoverse_tma_save_v1';
+
+        const EGG_TIERS = {
+            amber: {
+                name: 'Amber Egg',
+                emoji: '🥚',
+                cost: 100,
+                tapsNeeded: 8,
+                oddsText: 'Common 65% · Rare 25% · Mythic 10%',
+                weights: { Common: 65, Rare: 25, Mythic: 10 }
+            },
+            emerald: {
+                name: 'Jurassic Egg',
+                emoji: '🟢',
+                cost: 450,
+                tapsNeeded: 10,
+                oddsText: 'Common 25% · Rare 55% · Mythic 20%',
+                weights: { Common: 25, Rare: 55, Mythic: 20 }
+            },
+            royal: {
+                name: 'Apex Crown Egg',
+                emoji: '👑',
+                cost: 1500,
+                tapsNeeded: 12,
+                oddsText: 'Common 0% · Rare 55% · Mythic 45%',
+                weights: { Common: 0, Rare: 55, Mythic: 45 }
+            }
+        };
+
+        const DINO_SPECIES = [
+            { id: 'stego', name: 'Moss Stegosaurus', emoji: '🦕', rarity: 'Common', rateHr: 36, tag: 'Herbivore' },
+            { id: 'trike', name: 'Bronze Triceratops', emoji: '🦏', rarity: 'Common', rateHr: 48, tag: 'Defender' },
+            { id: 'raptor', name: 'Crimson Velociraptor', emoji: '🦖', rarity: 'Rare', rateHr: 160, tag: 'Collectible #04' },
+            { id: 'ptero', name: 'Skywing Pterodactyl', emoji: '🦅', rarity: 'Rare', rateHr: 210, tag: 'Collectible #07' },
+            { id: 'rex', name: 'Golden Sovereign T-Rex', emoji: '👑', rarity: 'Mythic', rateHr: 680, tag: 'Genesis Collectible' },
+            { id: 'crystal', name: 'Astral Crystal Dragon', emoji: '🐉', rarity: 'Mythic', rateHr: 920, tag: 'Apex Collectible' }
+        ];
+
+        const state = {
+            activeTab: 'hatch',
+            tgDisplayName: 'EXPLORER',
+            tgId: String(Math.floor(100000 + Math.random() * 900000)),
+            dinoBalance: 250,
+            unclaimedVault: 0,
+            selectedEggKey: 'amber',
+            hasActiveEgg: true,
+            currentEggTaps: 0,
+            boost2xUntil: 0,
+            dailyClaimedDate: '',
+            dinoFilter: 'all',
+            ownedDinos: [],
+            earnedTon: 0.00,
+            friendsCount: 0,
+            bonusEggs: 0,
+            walletAddress: '',
+            history: []
+        };
+
+        let modalActionCallback = null;
+        let tonConnectUI = null;
+
+        function saveGame() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    dinoBalance: state.dinoBalance,
+                    unclaimedVault: state.unclaimedVault,
+                    selectedEggKey: state.selectedEggKey,
+                    hasActiveEgg: state.hasActiveEgg,
+                    currentEggTaps: state.currentEggTaps,
+                    boost2xUntil: state.boost2xUntil,
+                    dailyClaimedDate: state.dailyClaimedDate,
+                    ownedDinos: state.ownedDinos,
+                    earnedTon: state.earnedTon,
+                    friendsCount: state.friendsCount,
+                    bonusEggs: state.bonusEggs,
+                    history: state.history
+                }));
+            } catch (e) {}
+        }
+
+        function loadGame() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                Object.assign(state, JSON.parse(raw));
+            } catch (e) {}
+        }
+
+        function formatDino(val) {
+            return Math.floor(val).toLocaleString('en-US').replace(/,/g, ' ');
+        }
+
+        function haptic(type = 'light') {
+            try {
+                const hf = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback;
+                if (!hf) return;
+                if (type === 'success' || type === 'warning' || type === 'error') {
+                    hf.notificationOccurred(type);
+                } else {
+                    hf.impactOccurred(type);
+                }
+            } catch (e) {}
+        }
+
+        function spawnFloatingGain(text, x, y, color = '#059669') {
+            const layer = document.getElementById('floatingLayer');
+            if (!layer) return;
+            const el = document.createElement('div');
+            el.className = 'floating-gain';
+            el.textContent = text;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            el.style.color = color;
+            layer.appendChild(el);
+            setTimeout(() => el.remove(), 860);
+        }
+
+        function copyTextSafe(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            ta.remove();
+        }
+
+        // ==========================================
+        // 2. PASSIVE INCOME & HATCHERY MECHANICS
+        // ==========================================
+        function getHourlyRate() {
+            const base = state.ownedDinos.reduce((sum, d) => sum + (d.rateHr || 0), 0);
+            const mult = Date.now() < state.boost2xUntil ? 2 : 1;
+            return base * mult;
+        }
+
+        function rollDinoFromEgg(eggKey) {
+            const weights = EGG_TIERS[eggKey].weights;
+            const roll = Math.random() * 100;
+            let chosenRarity = 'Common';
+            if (roll < weights.Mythic) {
+                chosenRarity = 'Mythic';
+            } else if (roll < weights.Mythic + weights.Rare) {
+                chosenRarity = 'Rare';
+            }
+            const pool = DINO_SPECIES.filter((s) => s.rarity === chosenRarity);
+            const species = pool[Math.floor(Math.random() * pool.length)];
+            return {
+                uid: 'dino_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+                speciesId: species.id,
+                name: species.name,
+                emoji: species.emoji,
+                rarity: species.rarity,
+                rateHr: species.rateHr,
+                tag: species.tag,
+                serial: '#' + String(100 + Math.floor(Math.random() * 899)),
+                hatchedAt: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+            };
+        }
+
+        function addHistoryItem({ title, status, subtitle, amount, unit, icon }) {
+            const now = new Date();
+            const month = now.toLocaleString('en-US', { month: 'long' }).toUpperCase();
+            const day = now.getDate();
+            const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+            state.history.unshift({
+                dateLabel: `${month} ${day}`,
+                title,
+                status,
+                subtitle: `${subtitle} · ${time}`,
+                amount,
+                unit,
+                icon
+            });
+            if (state.history.length > 40) state.history.pop();
+        }
+
+        function handleEggTap(clientX, clientY) {
+            const tier = EGG_TIERS[state.selectedEggKey];
+            if (!state.hasActiveEgg) {
+                if (state.dinoBalance >= tier.cost) {
+                    state.dinoBalance -= tier.cost;
+                    state.hasActiveEgg = true;
+                    state.currentEggTaps = 0;
+                    haptic('medium');
+                    updateHatcheryUI();
+                    saveGame();
+                } else {
+                    haptic('error');
+                    spawnFloatingGain('Need more DINO!', clientX, clientY, '#e11d48');
+                }
+                return;
+            }
+
+            state.currentEggTaps++;
+            const eggVisual = document.getElementById('eggVisual');
+            eggVisual.classList.remove('egg-shake');
+            void eggVisual.offsetWidth; // trigger reflow for smooth replay
+            eggVisual.classList.add('egg-shake');
+
+            haptic('light');
+            spawnFloatingGain('+1 Warmth 🔥', clientX, clientY - 12, '#d97706');
+
+            if (state.currentEggTaps >= tier.tapsNeeded) {
+                const newDino = rollDinoFromEgg(state.selectedEggKey);
+                state.ownedDinos.unshift(newDino);
+                state.hasActiveEgg = false;
+                state.currentEggTaps = 0;
+
+                const isCollectible = newDino.rarity === 'Rare' || newDino.rarity === 'Mythic';
+                addHistoryItem({
+                    title: newDino.name,
+                    status: isCollectible ? 'COLLECTIBLE' : 'HATCHED',
+                    subtitle: `${newDino.rarity} ${newDino.serial}`,
+                    amount: `+${newDino.rateHr}`,
+                    unit: 'DINO/hr',
+                    icon: newDino.emoji
+                });
+
+                haptic('success');
+                saveGame();
+                updateAllUI();
+
+                openModal({
+                    badge: isCollectible ? `${newDino.rarity.toUpperCase()} COLLECTIBLE ${newDino.serial}` : `${newDino.rarity.toUpperCase()} DINO`,
+                    emoji: newDino.emoji,
+                    title: `${newDino.name} Hatched!`,
+                    body: `Generates +${newDino.rateHr} DINO/hr passively in your sanctuary.`,
+                    confirmText: 'View Herd',
+                    onConfirm: () => switchTab('dinos')
+                });
+            } else {
+                updateHatcheryUI();
+                saveGame();
+            }
+        }
+
+        // ==========================================
+        // 3. UI RENDERERS
+        // ==========================================
+        function updateHatcheryUI() {
+            const tier = EGG_TIERS[state.selectedEggKey];
+            const hourly = getHourlyRate();
+            const is2x = Date.now() < state.boost2xUntil;
+
+            document.getElementById('headerDinoBalance').textContent = formatDino(state.dinoBalance);
+            document.getElementById('passiveIncomePill').textContent = `+${formatDino(hourly)} DINO / hr${is2x ? ' (2x)' : ''}`;
+            document.getElementById('eggTierTag').textContent = tier.name;
+            document.getElementById('eggOddsCaption').textContent = tier.oddsText;
+            document.getElementById('selectedEggCostDisplay').textContent = formatDino(tier.cost);
+            document.getElementById('miniHerdCount').textContent = `${state.ownedDinos.length} Dinos`;
+            document.getElementById('unclaimedDinoText').textContent = `${state.unclaimedVault.toFixed(2)} DINO`;
+
+            const eggVisual = document.getElementById('eggVisual');
+            const statusLabel = document.getElementById('hatchStatusLabel');
+            const counterLabel = document.getElementById('hatchTapsCounter');
+            const barEl = document.getElementById('hatchProgressBar');
+            const buyBtn = document.getElementById('btnBuyNewEgg');
+
+            if (state.hasActiveEgg) {
+                const pct = Math.min(100, (state.currentEggTaps / tier.tapsNeeded) * 100);
+                eggVisual.textContent = pct >= 65 ? '🐣' : tier.emoji;
+                statusLabel.textContent = pct >= 65 ? 'Shell cracking! Keep tapping!' : 'Tap egg to warm & hatch';
+                counterLabel.textContent = `${state.currentEggTaps} / ${tier.tapsNeeded}`;
+                barEl.style.width = `${pct}%`;
+                buyBtn.disabled = true;
+                buyBtn.innerHTML = '<span>Incubating</span>';
+            } else {
+                eggVisual.textContent = '🪹';
+                statusLabel.textContent = 'Nest empty — buy a new egg';
+                counterLabel.textContent = 'Ready';
+                barEl.style.width = '0%';
+                buyBtn.disabled = state.dinoBalance < tier.cost;
+                buyBtn.innerHTML = '<span>Buy Egg</span><span>→</span>';
+            }
+
+            document.querySelectorAll('.egg-tier-btn').forEach((btn) => {
+                const active = btn.getAttribute('data-egg') === state.selectedEggKey;
+                btn.className = active
+                    ? 'egg-tier-btn tap-btn shrink-0 px-3.5 py-2 rounded-full text-xs font-bold bg-[#dfa01e] text-white shadow-xs'
+                    : 'egg-tier-btn tap-btn shrink-0 px-3.5 py-2 rounded-full text-xs font-bold bg-gray-100 text-gray-700';
+            });
+        }
+
+        function renderCollectibles() {
+            const total = state.ownedDinos.length;
+            const rareCount = state.ownedDinos.filter((d) => d.rarity === 'Rare').length;
+            const mythicCount = state.ownedDinos.filter((d) => d.rarity === 'Mythic').length;
+
+            document.getElementById('countAllDinos').textContent = String(total);
+            document.getElementById('countRareDinos').textContent = String(rareCount);
+            document.getElementById('countMythicDinos').textContent = String(mythicCount);
+
+            document.querySelectorAll('.rarity-filter-card').forEach((card) => {
+                const active = card.getAttribute('data-filter') === state.dinoFilter;
+                card.className = active
+                    ? 'rarity-filter-card tap-btn relative rounded-2xl p-3 bg-[#ece7f8] border-2 border-[#a88beb] flex flex-col items-center text-center'
+                    : 'rarity-filter-card tap-btn relative rounded-2xl p-3 bg-gray-200/70 border-2 border-transparent flex flex-col items-center text-center';
+            });
+
+            const filtered = state.dinoFilter === 'all'
+                ? state.ownedDinos
+                : state.ownedDinos.filter((d) => d.rarity === state.dinoFilter);
+
+            const listEl = document.getElementById('dinoCollectionList');
+            if (!filtered.length) {
+                listEl.innerHTML = `
+                    <div class="card-surface p-6 text-center">
+                        <div class="text-3xl mb-1">🥚</div>
+                        <div class="text-xs font-bold text-gray-500">No dinosaurs in this category yet. Hatch eggs on the Hatch tab!</div>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map((d) => {
+                const badgeStyle = d.rarity === 'Mythic'
+                    ? 'bg-amber-100 text-amber-800'
+                    : d.rarity === 'Rare'
+                    ? 'bg-purple-100 text-purple-700'
+                    : 'bg-gray-100 text-gray-600';
+
+                return `
+                    <div class="card-surface p-3.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-50/80 border border-amber-100 flex items-center justify-center text-2xl shrink-0 dino-breathe">
+                                ${d.emoji}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-sm font-extrabold text-gray-900 truncate">${d.name}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 mt-1">
+                                    <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full ${badgeStyle}">${d.rarity}</span>
+                                    <span class="text-[11px] font-medium text-gray-400 truncate">${d.tag} · ${d.serial}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-right shrink-0">
+                            <div class="text-sm font-black text-emerald-600">+${d.rateHr}</div>
+                            <div class="text-[10px] font-bold text-gray-400">DINO/hr</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyListContainer');
+            if (!state.history.length) {
+                container.innerHTML = `<div class="card-surface p-6 text-center text-xs font-semibold text-gray-400">No activity recorded yet.</div>`;
+                return;
+            }
+
+            document.getElementById('historyDateHeader').textContent = state.history[0].dateLabel;
+            container.innerHTML = state.history.map((item) => {
+                const isSpecial = item.status === 'COLLECTIBLE' || item.status === 'CLAIMED';
+                const badgeCls = isSpecial
+                    ? 'bg-purple-100 text-purple-700'
+                    : 'bg-gray-100 text-gray-500';
+                return `
+                    <div class="card-surface p-3.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-xl shrink-0">
+                                ${item.icon}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm font-extrabold text-gray-900 truncate">${item.title}</span>
+                                    <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full ${badgeCls}">${item.status}</span>
+                                </div>
+                                <div class="text-xs font-medium text-gray-400 mt-0.5 truncate">${item.subtitle}</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0 text-right">
+                            <div>
+                                <div class="text-sm font-black text-gray-900">${item.amount}</div>
+                                <div class="text-[10px] font-bold text-gray-400">${item.unit}</div>
+                            </div>
+                            <span class="text-gray-300 font-bold">›</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderFriends() {
+            document.getElementById('earnedTonDisplay').textContent = state.earnedTon.toFixed(2);
+            document.getElementById('friendsCountDisplay').textContent = String(state.friendsCount);
+            document.getElementById('bonusEggsDisplay').textContent = String(state.bonusEggs);
+            document.getElementById('referralUrlBox').textContent = `https://t.me/DinoVerseBot/play?startapp=dino_${state.tgId}`;
+
+            const badge = document.getElementById('walletPillBadge');
+            const actionText = document.getElementById('walletActionText');
+            if (state.walletAddress) {
+                badge.textContent = `${state.walletAddress.slice(0, 4)}...${state.walletAddress.slice(-4)}`;
+                actionText.textContent = 'Disconnect wallet';
+            } else {
+                badge.textContent = 'Connect TON';
+                actionText.textContent = 'Connect wallet';
+            }
+        }
+
+        function updateAllUI() {
+            updateHatcheryUI();
+            renderCollectibles();
+            renderFriends();
+            renderHistory();
+        }
+
+        // ==========================================
+        // 4. EVENT LISTENERS & NAVIGATION
+        // ==========================================
+        function switchTab(tab) {
+            state.activeTab = tab;
+            ['hatch', 'dinos', 'friends', 'history'].forEach((name) => {
+                const el = document.getElementById(`tab-${name}`);
+                el.classList.toggle('hidden', name !== tab);
+                if (name === tab) {
+                    el.classList.remove('screen-enter');
+                    void el.offsetWidth;
+                    el.classList.add('screen-enter');
+                }
+            });
+
+            const activeColors = {
+                hatch: 'text-[#dfa01e]',
+                dinos: 'text-[#8b5cf6]',
+                friends: 'text-[#1d74f5]',
+                history: 'text-gray-950'
+            };
+
+            document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
+                const target = btn.getAttribute('data-nav');
+                const isActive = target === tab;
+                btn.className = `bottom-nav-btn flex flex-col items-center justify-center py-1 ${isActive ? activeColors[target] : 'text-gray-400'}`;
+            });
+
+            updateAllUI();
+            haptic('light');
+        }
+
+        document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
+            btn.addEventListener('click', () => switchTab(btn.getAttribute('data-nav')));
+        });
+
+        document.getElementById('eggStageBtn').addEventListener('pointerdown', (e) => {
+            handleEggTap(e.clientX, e.clientY);
+        });
+
+        document.querySelectorAll('.egg-tier-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (state.hasActiveEgg && state.currentEggTaps > 0) {
+                    spawnFloatingGain('Hatch current egg first!', window.innerWidth / 2, 220, '#d97706');
+                    return;
+                }
+                state.selectedEggKey = btn.getAttribute('data-egg');
+                updateHatcheryUI();
+                saveGame();
+                haptic('light');
+            });
+        });
+
+        document.getElementById('btnBuyNewEgg').addEventListener('click', () => {
+            const tier = EGG_TIERS[state.selectedEggKey];
+            if (state.hasActiveEgg || state.dinoBalance < tier.cost) return;
+            state.dinoBalance -= tier.cost;
+            state.hasActiveEgg = true;
+            state.currentEggTaps = 0;
+            haptic('medium');
+            updateHatcheryUI();
+            saveGame();
+        });
+
+        document.getElementById('btnClaimVault').addEventListener('click', (e) => {
+            if (state.unclaimedVault < 0.01) {
+                spawnFloatingGain('Hatch dinos to earn!', e.clientX, e.clientY - 14, '#6b7280');
+                return;
+            }
+            const collected = state.unclaimedVault;
+            state.dinoBalance += collected;
+            state.unclaimedVault = 0;
+            addHistoryItem({
+                title: 'Vault Harvest',
+                status: 'CLAIMED',
+                subtitle: 'Passive Dino Yield',
+                amount: `+${collected.toFixed(2)}`,
+                unit: 'DINO',
+                icon: '💎'
+            });
+            haptic('success');
+            spawnFloatingGain(`+${collected.toFixed(2)} DINO!`, e.clientX, e.clientY - 16, '#059669');
+            saveGame();
+            updateAllUI();
+        });
+
+        document.getElementById('btnBoostWarm').addEventListener('click', (e) => {
+            if (!state.hasActiveEgg) return;
+            handleEggTap(e.clientX, e.clientY);
+            if (state.hasActiveEgg) handleEggTap(e.clientX + 10, e.clientY - 10);
+        });
+
+        document.getElementById('btnBoostFeed').addEventListener('click', (e) => {
+            state.boost2xUntil = Date.now() + 60000;
+            haptic('success');
+            spawnFloatingGain('🌿 2x Yield Active (60s)!', e.clientX, e.clientY - 16, '#059669');
+            updateHatcheryUI();
+            saveGame();
+        });
+
+        document.getElementById('btnBoostAirdrop').addEventListener('click', (e) => {
+            const today = new Date().toDateString();
+            if (state.dailyClaimedDate === today) {
+                spawnFloatingGain('Claimed today ✓', e.clientX, e.clientY - 14, '#6b7280');
+                return;
+            }
+            state.dailyClaimedDate = today;
+            state.dinoBalance += 150;
+            addHistoryItem({
+                title: 'Daily Airdrop',
+                status: 'CLAIMED',
+                subtitle: 'Explorer Bonus',
+                amount: '+150',
+                unit: 'DINO',
+                icon: '🎁'
+            });
+            haptic('success');
+            spawnFloatingGain('+150 DINO!', e.clientX, e.clientY - 16, '#7c3aed');
+            saveGame();
+            updateAllUI();
+        });
+
+        document.getElementById('btnGoCollectibles').addEventListener('click', () => switchTab('dinos'));
+        document.getElementById('btnHeaderSettings').addEventListener('click', () => switchTab('friends'));
+
+        document.querySelectorAll('.rarity-filter-card').forEach((card) => {
+            card.addEventListener('click', () => {
+                state.dinoFilter = card.getAttribute('data-filter');
+                renderCollectibles();
+                haptic('light');
+            });
+        });
+
+        // QR & Referral Handlers
+        function drawSimpleMatrixQR(canvas, seedStr) {
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+            const cells = 21;
+            const cellSize = Math.floor((size - 20) / cells);
+            const offset = 10;
+
+            let hash = 0;
+            for (let i = 0; i < seedStr.length; i++) {
+                hash = ((hash << 5) - hash + seedStr.charCodeAt(i)) | 0;
+            }
+
+            ctx.fillStyle = '#111827';
+            for (let r = 0; r < cells; r++) {
+                for (let c = 0; c < cells; c++) {
+                    const inFinder =
+                        (r < 7 && c < 7) ||
+                        (r < 7 && c >= cells - 7) ||
+                        (r >= cells - 7 && c < 7);
+                    let filled = false;
+                    if (inFinder) {
+                        const lr = r >= cells - 7 ? r - (cells - 7) : r;
+                        const lc = c >= cells - 7 ? c - (cells - 7) : c;
+                        filled = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+                    } else {
+                        filled = Math.abs((hash ^ (r * 31 + c * 17)) % 5) < 2;
+                    }
+                    if (filled) {
+                        ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize - 1, cellSize - 1);
+                    }
+                }
+            }
+        }
+
+        document.getElementById('btnShowQr').addEventListener('click', () => {
+            const link = `https://t.me/DinoVerseBot/play?startapp=dino_${state.tgId}`;
+            openModal({
+                badge: 'INVITE PASS',
+                emoji: '🦖',
+                title: 'DinoVerse Referral QR',
+                body: link,
+                showQr: true,
+                confirmText: 'Copy Link',
+                onConfirm: () => copyTextSafe(link)
+            });
+            drawSimpleMatrixQR(document.getElementById('modalQrCanvas'), link);
+        });
+
+        document.getElementById('btnCopyRefLink').addEventListener('click', () => {
+            copyTextSafe(`https://t.me/DinoVerseBot/play?startapp=dino_${state.tgId}`);
+            const label = document.getElementById('copyRefLabel');
+            label.textContent = 'Copied ✓';
+            haptic('success');
+            setTimeout(() => { label.textContent = 'Copy link'; }, 1800);
+        });
+
+        document.getElementById('btnShareRefLink').addEventListener('click', () => {
+            const url = `https://t.me/DinoVerseBot/play?startapp=dino_${state.tgId}`;
+            const text = '🦖 Hatch rare dinosaurs & earn passive DINO tokens in DinoVerse!';
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+            if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
+                window.Telegram.WebApp.openTelegramLink(shareUrl);
+            } else {
+                window.open(shareUrl, '_blank');
+            }
+        });
+
+        function toggleTonWallet() {
+            if (tonConnectUI) {
+                if (state.walletAddress && typeof tonConnectUI.disconnect === 'function') {
+                    tonConnectUI.disconnect();
+                } else if (typeof tonConnectUI.openModal === 'function') {
+                    tonConnectUI.openModal();
+                }
+            }
+        }
+
+        document.getElementById('btnToggleWallet').addEventListener('click', toggleTonWallet);
+        document.getElementById('walletPillBadge').addEventListener('click', toggleTonWallet);
+
+        // ==========================================
+        // 5. MODAL & TELEGRAM + PASSIVE LOOP INIT
+        // ==========================================
+        function openModal({ badge = '', emoji, title, body, showQr = false, confirmText = 'Confirm', onConfirm = null }) {
+            const badgeEl = document.getElementById('modalBadgePill');
+            if (badge) {
+                badgeEl.textContent = badge;
+                badgeEl.classList.remove('hidden');
+            } else {
+                badgeEl.classList.add('hidden');
+            }
+            document.getElementById('modalEmoji').textContent = emoji;
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').textContent = body;
+            document.getElementById('modalQrBox').classList.toggle('hidden', !showQr);
+            document.getElementById('btnModalConfirm').textContent = confirmText;
+            modalActionCallback = onConfirm;
+            document.getElementById('appModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('appModal').classList.add('hidden');
+            modalActionCallback = null;
+        }
+
+        document.getElementById('btnModalClose').addEventListener('click', closeModal);
+        document.getElementById('btnModalConfirm').addEventListener('click', () => {
+            if (typeof modalActionCallback === 'function') modalActionCallback();
+            closeModal();
+        });
+
+        function initApp() {
+            loadGame();
+
+            // Telegram WebApp setup for Android mobile full-height experience
+            try {
+                const tg = window.Telegram && window.Telegram.WebApp;
+                if (tg) {
+                    tg.ready();
+                    tg.expand();
+                    if (typeof tg.disableVerticalSwipes === 'function') {
+                        tg.disableVerticalSwipes();
+                    }
+                    const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+                    if (user) {
+                        const first = user.first_name || user.username || 'EXPLORER';
+                        state.tgDisplayName = first.toUpperCase();
+                        if (user.id) state.tgId = String(user.id);
+                    }
+                }
+            } catch (e) {}
+
+            document.getElementById('userAvatarCircle').textContent = state.tgDisplayName.charAt(0).toUpperCase() || 'D';
+            document.getElementById('userNameText').textContent = state.tgDisplayName;
+
+            // TON Connect setup
+            try {
+                if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI) {
+                    tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
+                        manifestUrl: 'https://kittadshri6-ux.github.io/breaking-brick/tonconnect-manifest.json'
+                    });
+                    tonConnectUI.onStatusChange((wallet) => {
+                        state.walletAddress = (wallet && wallet.account && wallet.account.address) || '';
+                        renderFriends();
+                    });
+                }
+            } catch (e) {}
+
+            // Smooth 10 FPS passive income ticker
+            setInterval(() => {
+                const hourly = getHourlyRate();
+                if (hourly > 0) {
+                    state.unclaimedVault += (hourly / 3600) * 0.1;
+                    if (state.activeTab === 'hatch') {
+                        document.getElementById('unclaimedDinoText').textContent = `${state.unclaimedVault.toFixed(2)} DINO`;
+                        document.getElementById('passiveIncomePill').textContent = `+${formatDino(hourly)} DINO / hr${Date.now() < state.boost2xUntil ? ' (2x)' : ''}`;
+                    }
+                }
+            }, 100);
+
+            updateAllUI();
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
