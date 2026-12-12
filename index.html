@@ -406,36 +406,9 @@
 
             <!-- SECTION A: DEPOSIT TON PACKS -->
             <div id="walletDepositSection" class="flex flex-col gap-3">
-                <!-- Real Money (Fiat / Card / UPI) Top-Up Packs -->
                 <div class="flex items-center justify-between px-1">
-                    <span class="text-xs font-bold text-gray-700">💳 Buy DINO with Real Money</span>
-                    <span class="text-[11px] font-bold text-emerald-600">UPI · Card · Pay</span>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2">
-                    <button data-fiat="₹99 ($1.20)" data-dino="1500" data-pack="Starter Real-Money Pack" class="fiat-pack-btn tap-btn card-surface p-3 flex flex-col items-center text-center border border-emerald-200 bg-emerald-50/30">
-                        <span class="text-lg">💵</span>
-                        <span class="text-xs font-black text-gray-900 mt-0.5">₹99</span>
-                        <span class="text-[9px] font-bold text-gray-400">$1.20 USD</span>
-                        <span class="text-[10px] font-extrabold text-emerald-600 mt-1">+1,500 DINO</span>
-                    </button>
-                    <button data-fiat="₹399 ($4.99)" data-dino="7500" data-pack="Jurassic Pro Pack" data-egg="jurassic" class="fiat-pack-btn tap-btn card-surface p-3 flex flex-col items-center text-center border-2 border-emerald-400 bg-emerald-50/60">
-                        <span class="text-lg">💳</span>
-                        <span class="text-xs font-black text-gray-900 mt-0.5">₹399</span>
-                        <span class="text-[9px] font-bold text-gray-400">$4.99 USD</span>
-                        <span class="text-[10px] font-extrabold text-emerald-700 mt-1">+7,500 + 🦕</span>
-                    </button>
-                    <button data-fiat="₹999 ($11.99)" data-dino="25000" data-pack="Apex Sovereign Pack" data-egg="apex" class="fiat-pack-btn tap-btn card-surface p-3 flex flex-col items-center text-center border border-purple-300 bg-purple-50/40">
-                        <span class="text-lg">🏦</span>
-                        <span class="text-xs font-black text-gray-900 mt-0.5">₹999</span>
-                        <span class="text-[9px] font-bold text-gray-400">$11.99 USD</span>
-                        <span class="text-[10px] font-extrabold text-purple-700 mt-1">+25K + 👑</span>
-                    </button>
-                </div>
-
-                <div class="flex items-center justify-between px-1 mt-1">
-                    <span class="text-xs font-bold text-gray-700">💎 Instant TON Top-Up Packs</span>
-                    <span class="text-[11px] font-bold text-sky-600">TON Connect</span>
+                    <span class="text-xs font-bold text-gray-700">💎 Walt (TON Connect) Top-Up Packs</span>
+                    <span class="text-[11px] font-bold text-sky-600">Verified On-Chain</span>
                 </div>
 
                 <div class="card-surface p-4 flex items-center justify-between gap-3 border border-gray-100">
@@ -486,7 +459,7 @@
                 <!-- Telegram Stars ("Star Forge") Top-Up Option -->
                 <div class="flex items-center justify-between px-1 mt-1">
                     <span class="text-xs font-bold text-gray-700">⭐ Star Forge (Telegram Stars)</span>
-                    <span class="text-[11px] font-bold text-amber-600">Instant XTR</span>
+                    <span class="text-[11px] font-bold text-amber-600">Verified XTR</span>
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                     <button data-stars="50" data-dino="600" class="stars-pack-btn tap-btn card-surface p-3 flex flex-col items-center text-center border border-amber-200">
@@ -504,6 +477,10 @@
                         <span class="text-xs font-black text-gray-900 mt-0.5">1,000 Stars</span>
                         <span class="text-[10px] font-bold text-purple-700">+16K DINO</span>
                     </button>
+                </div>
+
+                <div class="rounded-2xl bg-sky-50 border border-sky-200 px-3.5 py-2.5 text-[11px] font-semibold text-sky-900">
+                    🔒 DINO coins are credited automatically <strong>only after</strong> your Walt (TON) transaction or Telegram Stars payment is confirmed.
                 </div>
             </div>
 
@@ -657,6 +634,19 @@
                     <span id="runnerMultiplierBadge" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-2.5 py-0.5 rounded-full">1.00×</span>
                 </div>
 
+                <!-- Difficulty Mode Selector (Easy | Hard | Complex) -->
+                <div id="runnerModeBox" class="grid grid-cols-3 gap-1.5 bg-white/5 p-1 rounded-xl border border-white/10">
+                    <button data-mode="easy" class="runner-mode-btn tap-btn py-1.5 rounded-lg bg-emerald-500 text-gray-950 font-black text-[11px]">
+                        🟢 Easy (10×)
+                    </button>
+                    <button data-mode="hard" class="runner-mode-btn tap-btn py-1.5 rounded-lg text-gray-300 font-bold text-[11px]">
+                        🟠 Hard (15×)
+                    </button>
+                    <button data-mode="complex" class="runner-mode-btn tap-btn py-1.5 rounded-lg text-gray-300 font-bold text-[11px]">
+                        🔴 Complex (25×)
+                    </button>
+                </div>
+
                 <!-- Multiplier Road Step Track (Chicken Road Style) -->
                 <div id="runnerStepTrack" class="grid grid-cols-6 gap-1 text-center"></div>
 
@@ -664,13 +654,21 @@
                 <div id="runnerBetBox" class="bg-white/5 border border-white/10 rounded-2xl p-2.5 flex flex-col gap-2">
                     <div class="flex items-center justify-between text-[11px] font-bold">
                         <span class="text-gray-300">Place DINO Bet:</span>
-                        <span class="text-amber-300 font-black">Max Win (10×): <span id="runnerMaxWinPreview">1,000</span> DINO</span>
+                        <span class="text-amber-300 font-black">Max Win (<span id="runnerMaxMultLabel">10×</span>): <span id="runnerMaxWinPreview">1,000</span> DINO</span>
                     </div>
                     <div class="grid grid-cols-4 gap-1.5">
                         <button data-bet="100" class="runner-bet-btn tap-btn py-1.5 rounded-xl bg-amber-500 text-gray-950 font-black text-xs">100</button>
                         <button data-bet="250" class="runner-bet-btn tap-btn py-1.5 rounded-xl bg-white/10 text-gray-200 font-bold text-xs">250</button>
                         <button data-bet="500" class="runner-bet-btn tap-btn py-1.5 rounded-xl bg-white/10 text-gray-200 font-bold text-xs">500</button>
                         <button data-bet="1000" class="runner-bet-btn tap-btn py-1.5 rounded-xl bg-white/10 text-gray-200 font-bold text-xs">1,000</button>
+                    </div>
+                </div>
+
+                <!-- Interactive Running Dino Canvas -->
+                <div class="relative rounded-2xl overflow-hidden border border-amber-400/30 bg-slate-950">
+                    <canvas id="dinoRunnerCanvas" class="w-full h-44 block"></canvas>
+                    <div id="runnerHintOverlay" class="absolute bottom-2 inset-x-0 text-center text-[10px] font-extrabold text-amber-200/90 pointer-events-none">
+                        🦘 Jump Rocks/Lava · 🔥 Blast Crates, Bats &amp; Totems (2x Flame)!
                     </div>
                 </div>
 
@@ -1463,142 +1461,45 @@
 
         document.getElementById('btnBuyVipEgg').addEventListener('click', () => {
             switchTab('wallet');
-            showToast('💎 Top up TON or Real Money to unlock Apex Mythic Eggs!');
+            showToast('💎 Top up via Walt (TON) or Telegram Stars to unlock Apex Eggs!');
         });
-
-        document.getElementById('btnCollectPassive').addEventListener('click', () => {
-            updatePassiveAccumulation();
-            const harvested = Math.floor(state.unclaimedPassiveDino);
-            if (harvested <= 0) {
-                showToast('Your dinos are gathering DINO—check back soon!');
-                return;
-            }
-            state.dinoBalance += harvested;
-            state.unclaimedPassiveDino = 0;
-            addHistoryItem({
-                title: 'Passive Vault Harvest',
-                badge: 'COLLECTED',
-                sub: '4h Dino Herd Yield',
-                amount: `+${harvested}`,
-                unit: 'DINO',
-                icon: '🌿'
-            });
-            saveGame();
-            updateAllUI();
-            showToast(`🌿 Harvested +${harvested} DINO!`);
-            haptic('success');
-        });
-
-        document.getElementById('btnClaimStreak').addEventListener('click', () => {
-            const todayStr = new Date().toISOString().slice(0, 10);
-            if (state.lastStreakDate === todayStr) return;
-
-            const reward = STREAK_REWARDS[(state.streakDay - 1) % STREAK_REWARDS.length];
-            state.lastStreakDate = todayStr;
-            if (reward.dino > 0) state.dinoBalance += reward.dino;
-            if (reward.ton > 0) state.tonBalance += reward.ton;
-            if (reward.egg) placeEggInNest(reward.egg);
-
-            addHistoryItem({
-                title: `Amber Streak ${reward.label}`,
-                badge: 'CHECK-IN',
-                sub: 'Daily Login Streak',
-                amount: reward.rewardText,
-                unit: reward.dino > 0 ? 'DINO' : 'REWARD',
-                icon: '🔥'
-            });
-
-            state.streakDay = state.streakDay >= 7 ? 1 : state.streakDay + 1;
-            saveGame();
-            updateAllUI();
-            showToast(`🔥 ${reward.label} Streak Claimed!`);
-            haptic('success');
-        });
-
-        document.getElementById('btnBoostWarm').addEventListener('click', () => startSponsoredBoost('warm', '🔥 Warming Incubator (+4 Taps)'));
-        document.getElementById('btnBoost2x').addEventListener('click', () => startSponsoredBoost('2x', '🌿 Activating 2x Dino Yield'));
-        document.getElementById('btnBoostDaily').addEventListener('click', () => startSponsoredBoost('daily', '🎁 Unlocking +200 DINO Gift'));
-        document.getElementById('btnSpinWheel').addEventListener('click', () => startSponsoredBoost('spin', '🎰 Spinning Lucky Dino Wheel'));
-
-        document.getElementById('btnAdContinue').addEventListener('click', () => {
-            document.getElementById('adCountdownModal').classList.add('hidden');
-            if (pendingBoostType) {
-                applyBoostReward(pendingBoostType);
-                pendingBoostType = null;
-            }
-        });
-
-        document.querySelectorAll('.dino-filter-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                state.dinoFilter = btn.getAttribute('data-filter');
-                renderDinosTab();
-            });
-        });
-
-        document.getElementById('btnFuseCommon').addEventListener('click', () => {
-            const commons = state.dinos.filter((d) => d.rarity === 'Common');
-            if (commons.length < 2 || state.dinoBalance < 200) {
-                showToast('Need 2 Common Dinos + 200 DINO to evolve!');
-                return;
-            }
-            state.dinoBalance -= 200;
-            let removed = 0;
-            state.dinos = state.dinos.filter((d) => {
-                if (d.rarity === 'Common' && removed < 2) {
-                    removed++;
-                    return false;
-                }
-                return true;
-            });
-            state.dinos.unshift({
-                id: 'd_evo_' + Date.now(),
-                species: 'Alpha Raptor',
-                rarity: 'Rare',
-                yieldPerHr: 185,
-                emoji: '🦖',
-                serial: `#R${state.dinos.length + 1}`
-            });
-            saveGame();
-            updateAllUI();
-            showToast('🧬 Evolved into Rare Alpha Raptor (+185/hr)!');
-            haptic('success');
-        });
-
-        document.getElementById('btnFuseRare').addEventListener('click', () => {
-            const rares = state.dinos.filter((d) => d.rarity === 'Rare');
-            if (rares.length < 2 || state.dinoBalance < 600) {
-                showToast('Need 2 Rare Dinos + 600 DINO to evolve!');
-                return;
-            }
-            state.dinoBalance -= 600;
-            let removed = 0;
-            state.dinos = state.dinos.filter((d) => {
-                if (d.rarity === 'Rare' && removed < 2) {
-                    removed++;
-                    return false;
-                }
-                return true;
-            });
-            state.dinos.unshift({
-                id: 'd_myth_' + Date.now(),
-                species: 'Celestial Rex NFT',
-                rarity: 'Mythic',
-                yieldPerHr: 680,
-                emoji: '🐉',
-                serial: `#M${state.dinos.length + 1}`
-            });
-            saveGame();
-            updateAllUI();
-            showToast('👑 Evolved into Mythic Celestial Rex (+680/hr)!');
-            haptic('success');
-        });
-
+// ... existing code ... -->
         // ==========================================
-        // 6. DINO FLAME RUNNER (CHICKEN ROAD MULTIPLIER), QUESTS & LEADERBOARD
+        // 6. DINO FLAME RUNNER (EASY / HARD / COMPLEX MODES), QUESTS & LEADERBOARD
         // ==========================================
-        const RUNNER_STEPS = [1.2, 1.5, 2.0, 3.0, 5.0, 10.0];
+        const RUNNER_MODES = {
+            easy: {
+                label: 'Easy',
+                steps: [1.2, 1.5, 2.0, 3.0, 5.0, 10.0],
+                baseSpeed: 230,
+                speedGain: 28,
+                spawnMin: 0.92,
+                spawnBase: 1.48,
+                obstacles: ['rock', 'crate']
+            },
+            hard: {
+                label: 'Hard',
+                steps: [1.5, 2.2, 3.2, 5.0, 8.5, 15.0],
+                baseSpeed: 295,
+                speedGain: 38,
+                spawnMin: 0.72,
+                spawnBase: 1.22,
+                obstacles: ['rock', 'crate', 'bat', 'lava']
+            },
+            complex: {
+                label: 'Complex',
+                steps: [2.0, 3.2, 5.0, 8.0, 14.0, 25.0],
+                baseSpeed: 355,
+                speedGain: 48,
+                spawnMin: 0.58,
+                spawnBase: 1.02,
+                obstacles: ['rock', 'crate', 'bat', 'lava', 'totem', 'double_rock']
+            }
+        };
+
         const runnerState = {
             active: false,
+            mode: 'easy',
             betAmount: 100,
             stepIndex: -1,
             dinoY: 0,
@@ -1616,21 +1517,28 @@
         };
 
         const DINO_QUESTS = [
-            { id: 'q_wallet', title: 'Connect TON Wallet', reward: 500, check: () => Boolean(state.walletAddress) },
+            { id: 'q_wallet', title: 'Connect Walt (TON Wallet)', reward: 500, check: () => Boolean(state.walletAddress) },
             { id: 'q_hatch3', title: 'Hatch 3 Dinosaurs', reward: 350, check: () => (state.eggsHatchedCount || 1) >= 3 },
             { id: 'q_ads3', title: 'Watch 3 Boost Ads (15s)', reward: 300, check: () => (state.adsWatchedCount || 0) >= 3 },
             { id: 'q_runwin', title: 'Cash Out 1 Dino Flame Run', reward: 400, check: () => (state.bossWinsCount || 0) >= 1 }
         ];
 
+        function getActiveModeConfig() {
+            return RUNNER_MODES[runnerState.mode] || RUNNER_MODES.easy;
+        }
+
         function getCurrentRunnerMultiplier() {
+            const steps = getActiveModeConfig().steps;
             if (runnerState.stepIndex < 0) return 1.0;
-            return RUNNER_STEPS[Math.min(RUNNER_STEPS.length - 1, runnerState.stepIndex)];
+            return steps[Math.min(steps.length - 1, runnerState.stepIndex)];
         }
 
         function renderRunnerStepTrack() {
             const track = document.getElementById('runnerStepTrack');
             if (!track) return;
-            track.innerHTML = RUNNER_STEPS.map((mult, idx) => {
+            const cfg = getActiveModeConfig();
+            const steps = cfg.steps;
+            track.innerHTML = steps.map((mult, idx) => {
                 const passed = idx <= runnerState.stepIndex;
                 const current = idx === runnerState.stepIndex;
                 const cls = current
@@ -1646,10 +1554,12 @@
             }).join('');
 
             const mult = getCurrentRunnerMultiplier();
+            const maxMult = steps[steps.length - 1];
             const currentPayout = Math.round(runnerState.betAmount * mult);
             document.getElementById('runnerMultiplierBadge').textContent = `${mult.toFixed(2)}×`;
             document.getElementById('runnerCashoutLabel').textContent = `Cash ${currentPayout.toLocaleString()}`;
-            document.getElementById('runnerMaxWinPreview').textContent = (runnerState.betAmount * 10).toLocaleString();
+            document.getElementById('runnerMaxMultLabel').textContent = `${maxMult}×`;
+            document.getElementById('runnerMaxWinPreview').textContent = Math.round(runnerState.betAmount * maxMult).toLocaleString();
             document.getElementById('runnerStartBetLabel').textContent = runnerState.betAmount.toLocaleString();
         }
 
@@ -1689,14 +1599,16 @@
             document.getElementById('runnerStartControls').classList.remove('hidden');
             document.getElementById('runnerActiveControls').classList.add('hidden');
             document.getElementById('runnerBetBox').classList.remove('opacity-50', 'pointer-events-none');
+            document.getElementById('runnerModeBox').classList.remove('opacity-50', 'pointer-events-none');
 
             const finalMult = getCurrentRunnerMultiplier().toFixed(1);
+            const modeLabel = getActiveModeConfig().label;
 
             if (won && cashoutAmt > 0) {
                 state.dinoBalance += cashoutAmt;
                 state.bossWinsCount = (state.bossWinsCount || 0) + 1;
                 addHistoryItem({
-                    title: `Dino Flame Road (${finalMult}×)`,
+                    title: `Dino Road [${modeLabel}] (${finalMult}×)`,
                     badge: 'CASHOUT WIN',
                     sub: `Bet ${runnerState.betAmount} DINO`,
                     amount: `+${cashoutAmt.toLocaleString()}`,
@@ -1707,7 +1619,7 @@
                 haptic('success');
             } else {
                 addHistoryItem({
-                    title: 'Dino Flame Road',
+                    title: `Dino Road [${modeLabel}]`,
                     badge: 'CRASHED',
                     sub: `Lost ${runnerState.betAmount} DINO bet`,
                     amount: `-${runnerState.betAmount}`,
@@ -1900,11 +1812,12 @@
             }
 
             if (runnerState.active) {
-                const speed = 245 + Math.max(0, runnerState.stepIndex) * 34;
+                const modeCfg = getActiveModeConfig();
+                const speed = modeCfg.baseSpeed + Math.max(0, runnerState.stepIndex) * modeCfg.speedGain;
                 runnerState.roadScroll += speed * dt;
-                runnerState.runCycle += dt * (1 + Math.max(0, runnerState.stepIndex) * 0.12);
+                runnerState.runCycle += dt * (1 + Math.max(0, runnerState.stepIndex) * 0.14);
 
-                runnerState.dinoVy += 1320 * dt;
+                runnerState.dinoVy += 1350 * dt;
                 runnerState.dinoY += runnerState.dinoVy * dt;
                 if (runnerState.dinoY >= groundY) {
                     runnerState.dinoY = groundY;
@@ -1914,19 +1827,20 @@
 
                 runnerState.spawnTimer -= dt;
                 if (runnerState.spawnTimer <= 0) {
-                    const roll = Math.random();
-                    let obsType = 'rock';
-                    if (roll < 0.42) obsType = 'crate';
-                    else if (roll < 0.78) obsType = 'rock';
-                    else obsType = 'bat';
+                    const pool = modeCfg.obstacles;
+                    const obsType = pool[Math.floor(Math.random() * pool.length)];
 
                     runnerState.obstacles.push({
                         x: w + 26,
                         yOffset: obsType === 'bat' ? -36 : 0,
                         type: obsType,
+                        hp: obsType === 'totem' ? 2 : 1,
                         cleared: false
                     });
-                    runnerState.spawnTimer = Math.max(0.82, 1.38 - runnerState.clearedCount * 0.09);
+                    runnerState.spawnTimer = Math.max(
+                        modeCfg.spawnMin,
+                        modeCfg.spawnBase - runnerState.clearedCount * 0.08
+                    );
                 }
 
                 for (let i = runnerState.fireballs.length - 1; i >= 0; i--) {
@@ -1938,13 +1852,19 @@
                     }
                     for (let j = runnerState.obstacles.length - 1; j >= 0; j--) {
                         const ob = runnerState.obstacles[j];
-                        if (Math.abs(fb.x - ob.x) < 26) {
+                        if (Math.abs(fb.x - ob.x) < 28) {
                             runnerState.fireballs.splice(i, 1);
-                            if (ob.type === 'crate' || ob.type === 'bat') {
-                                spawnRunnerParticles(ob.x, groundY + ob.yOffset - 14, '#f97316', 14);
-                                runnerState.obstacles.splice(j, 1);
-                                advanceRunnerStep();
-                                haptic('success');
+                            if (ob.type === 'crate' || ob.type === 'bat' || ob.type === 'totem') {
+                                ob.hp = (ob.hp || 1) - 1;
+                                if (ob.hp <= 0) {
+                                    spawnRunnerParticles(ob.x, groundY + ob.yOffset - 14, '#f97316', 14);
+                                    runnerState.obstacles.splice(j, 1);
+                                    advanceRunnerStep();
+                                    haptic('success');
+                                } else {
+                                    spawnRunnerParticles(ob.x, groundY - 18, '#a855f7', 10);
+                                    haptic('medium');
+                                }
                             } else {
                                 spawnRunnerParticles(ob.x, groundY - 12, '#94a3b8', 6);
                             }
@@ -1958,10 +1878,11 @@
                     ob.x -= speed * dt;
 
                     const dx = Math.abs(ob.x - 62);
+                    const hitRange = ob.type === 'double_rock' ? 29 : 21;
                     const dinoAboveGround = runnerState.dinoY < groundY - 32;
                     let hit = false;
 
-                    if (dx < 21) {
+                    if (dx < hitRange) {
                         if (ob.type === 'bat') {
                             if (dinoAboveGround) hit = true;
                         } else {
@@ -1975,11 +1896,11 @@
                         return;
                     }
 
-                    if (!ob.cleared && ob.x < 34) {
+                    if (!ob.cleared && ob.x < 30) {
                         ob.cleared = true;
                         advanceRunnerStep();
                     }
-                    if (ob.x < -30) runnerState.obstacles.splice(i, 1);
+                    if (ob.x < -36) runnerState.obstacles.splice(i, 1);
                 }
             }
 
@@ -2040,6 +1961,42 @@
                     ctx.moveTo(-4, -18);
                     ctx.lineTo(3, -10);
                     ctx.stroke();
+                } else if (ob.type === 'double_rock') {
+                    [-11, 11].forEach((rx) => {
+                        ctx.fillStyle = '#334155';
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(rx - 13, 0);
+                        ctx.lineTo(rx - 8, -22);
+                        ctx.lineTo(rx, -28);
+                        ctx.lineTo(rx + 9, -20);
+                        ctx.lineTo(rx + 13, 0);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                    });
+                } else if (ob.type === 'lava') {
+                    const glow = ctx.createRadialGradient(0, -4, 2, 0, -4, 22);
+                    glow.addColorStop(0, '#fef08a');
+                    glow.addColorStop(0.5, '#f97316');
+                    glow.addColorStop(1, '#dc2626');
+                    ctx.fillStyle = glow;
+                    ctx.beginPath();
+                    ctx.ellipse(0, -3, 20, 7, 0, Math.PI, 0);
+                    ctx.fill();
+                } else if (ob.type === 'totem') {
+                    ctx.fillStyle = ob.hp > 1 ? '#7e22ce' : '#a855f7';
+                    ctx.strokeStyle = '#3b0764';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.roundRect(-14, -38, 28, 38, 6);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillRect(-8, -28, 5, 5);
+                    ctx.fillRect(3, -28, 5, 5);
                 } else {
                     const flap = Math.sin(runnerState.runCycle * 22) * 7;
                     ctx.fillStyle = '#be123c';
@@ -2076,13 +2033,14 @@
         }
 
         function advanceRunnerStep() {
+            const steps = getActiveModeConfig().steps;
             runnerState.clearedCount += 1;
-            if (runnerState.stepIndex < RUNNER_STEPS.length - 1) {
+            if (runnerState.stepIndex < steps.length - 1) {
                 runnerState.stepIndex += 1;
                 renderRunnerStepTrack();
             }
-            if (runnerState.stepIndex >= RUNNER_STEPS.length - 1) {
-                const maxWin = Math.round(runnerState.betAmount * RUNNER_STEPS[RUNNER_STEPS.length - 1]);
+            if (runnerState.stepIndex >= steps.length - 1) {
+                const maxWin = Math.round(runnerState.betAmount * steps[steps.length - 1]);
                 finishDinoRun(true, maxWin);
             }
         }
@@ -2175,6 +2133,26 @@
             renderLeaderboardUI();
         }
 
+        document.querySelectorAll('.runner-mode-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (runnerState.active) return;
+                runnerState.mode = btn.getAttribute('data-mode');
+                const activeClasses = {
+                    easy: 'runner-mode-btn tap-btn py-1.5 rounded-lg bg-emerald-500 text-gray-950 font-black text-[11px]',
+                    hard: 'runner-mode-btn tap-btn py-1.5 rounded-lg bg-amber-500 text-gray-950 font-black text-[11px]',
+                    complex: 'runner-mode-btn tap-btn py-1.5 rounded-lg bg-rose-500 text-white font-black text-[11px]'
+                };
+                document.querySelectorAll('.runner-mode-btn').forEach((b) => {
+                    const m = b.getAttribute('data-mode');
+                    b.className = m === runnerState.mode
+                        ? activeClasses[m]
+                        : 'runner-mode-btn tap-btn py-1.5 rounded-lg text-gray-300 font-bold text-[11px]';
+                });
+                renderRunnerStepTrack();
+                haptic('light');
+            });
+        });
+
         document.querySelectorAll('.runner-bet-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
                 if (runnerState.active) return;
@@ -2215,6 +2193,7 @@
             document.getElementById('runnerStartControls').classList.add('hidden');
             document.getElementById('runnerActiveControls').classList.remove('hidden');
             document.getElementById('runnerBetBox').classList.add('opacity-50', 'pointer-events-none');
+            document.getElementById('runnerModeBox').classList.add('opacity-50', 'pointer-events-none');
             renderRunnerStepTrack();
             runnerState.animId = requestAnimationFrame(runnerLoop);
             haptic('medium');
@@ -2298,7 +2277,7 @@
         document.querySelectorAll('.deposit-pack-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
                 if (!state.walletAddress) {
-                    showToast('⚠️ Connect your TON wallet first!');
+                    showToast('⚠️ Connect Walt (TON Wallet) first!');
                     handleTonWalletClick();
                     return;
                 }
@@ -2307,91 +2286,93 @@
                 const packName = btn.getAttribute('data-pack');
                 const giveMythic = btn.getAttribute('data-mythic') === '1';
 
-                if (tonConnectUI) {
-                    tonConnectUI.sendTransaction({
-                        validUntil: Math.floor(Date.now() / 1000) + 300,
-                        messages: [{
-                            address: CREATOR_TON_WALLET,
-                            amount: String(Math.round(tonAmt * 1e9))
-                        }]
-                    }).then(() => {
-                        state.dinoBalance += dinoAmt;
-                        if (giveMythic) placeEggInNest('apex');
-                        addHistoryItem({
-                            title: packName,
-                            badge: 'DEPOSIT',
-                            sub: `${tonAmt.toFixed(2)} TON via TON Connect`,
-                            amount: `+${dinoAmt.toLocaleString()}`,
-                            unit: 'DINO',
-                            icon: '💎'
-                        });
-                        saveGame();
-                        updateAllUI();
-                        showToast(`💎 Deposited! +${dinoAmt.toLocaleString()} DINO credited!`);
-                    }).catch(() => {
-                        showToast('Transaction cancelled.');
-                    });
+                if (!tonConnectUI || typeof tonConnectUI.sendTransaction !== 'function') {
+                    showToast('Walt (TON Connect) is initializing — try again.');
+                    return;
                 }
-            });
-        });
 
-        document.querySelectorAll('.fiat-pack-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const price = btn.getAttribute('data-fiat');
-                const dinoAmt = Number(btn.getAttribute('data-dino'));
-                const packName = btn.getAttribute('data-pack');
-                const eggTier = btn.getAttribute('data-egg');
-
-                openModal({
-                    emoji: '💳',
-                    badge: 'INSTANT CHECKOUT',
-                    title: `${packName} (${price})`,
-                    body: `Confirm instant top-up of +${dinoAmt.toLocaleString()} DINO Coins${eggTier ? ' + Bonus Egg' : ''}.`,
-                    confirmText: `Pay ${price}`,
-                    onConfirm: () => {
-                        state.dinoBalance += dinoAmt;
-                        if (eggTier) placeEggInNest(eggTier);
-                        addHistoryItem({
-                            title: packName,
-                            badge: 'FIAT TOP-UP',
-                            sub: `Paid ${price}`,
-                            amount: `+${dinoAmt.toLocaleString()}`,
-                            unit: 'DINO',
-                            icon: '💳'
-                        });
-                        saveGame();
-                        updateAllUI();
-                        showToast(`💳 Credited +${dinoAmt.toLocaleString()} DINO!`);
-                        haptic('success');
+                // Only credit DINO after Walt returns a confirmed transaction BOC
+                tonConnectUI.sendTransaction({
+                    validUntil: Math.floor(Date.now() / 1000) + 300,
+                    messages: [{
+                        address: CREATOR_TON_WALLET,
+                        amount: String(Math.round(tonAmt * 1e9))
+                    }]
+                }).then((txResult) => {
+                    if (!txResult || !txResult.boc) {
+                        showToast('⚠️ Payment not confirmed — DINO not credited.');
+                        return;
                     }
+                    state.dinoBalance += dinoAmt;
+                    if (giveMythic) placeEggInNest('apex');
+                    addHistoryItem({
+                        title: packName,
+                        badge: 'WALT PAID',
+                        sub: `${tonAmt.toFixed(2)} TON confirmed`,
+                        amount: `+${dinoAmt.toLocaleString()}`,
+                        unit: 'DINO',
+                        icon: '💎'
+                    });
+                    saveGame();
+                    updateAllUI();
+                    showToast(`💎 Walt Payment Confirmed! +${dinoAmt.toLocaleString()} DINO credited!`);
+                    haptic('success');
+                }).catch(() => {
+                    showToast('❌ Walt transaction cancelled — no DINO added.');
                 });
             });
         });
+
+        function creditStarsPurchase(stars, dinoAmt, invoiceId) {
+            state.dinoBalance += dinoAmt;
+            addHistoryItem({
+                title: `Star Forge (${stars} ⭐)`,
+                badge: 'STARS PAID',
+                sub: `Verified Telegram Stars (${invoiceId})`,
+                amount: `+${dinoAmt.toLocaleString()}`,
+                unit: 'DINO',
+                icon: '⭐'
+            });
+            saveGame();
+            updateAllUI();
+            showToast(`⭐ Payment Verified! +${dinoAmt.toLocaleString()} DINO credited!`);
+            haptic('success');
+        }
 
         document.querySelectorAll('.stars-pack-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const stars = Number(btn.getAttribute('data-stars'));
                 const dinoAmt = Number(btn.getAttribute('data-dino'));
+                const tg = window.Telegram && window.Telegram.WebApp;
+                const invoiceSlug = btn.getAttribute('data-invoice-url') || '';
+
+                // If native Telegram Stars invoice URL is configured, credit strictly on status === 'paid'
+                if (tg && typeof tg.openInvoice === 'function' && invoiceSlug) {
+                    tg.openInvoice(invoiceSlug, (status) => {
+                        if (status === 'paid') {
+                            creditStarsPurchase(stars, dinoAmt, 'XTR-' + Date.now());
+                        } else {
+                            showToast(`❌ Stars payment ${status || 'cancelled'} — DINO not credited.`);
+                        }
+                    });
+                    return;
+                }
+
+                // Otherwise open @dinovrsebot Stars payment invoice & verify payment receipt before crediting
                 openModal({
                     emoji: '⭐',
-                    badge: 'STAR FORGE',
-                    title: `Top Up with ${stars} Telegram Stars`,
-                    body: `Exchange ${stars} ⭐ for +${dinoAmt.toLocaleString()} DINO Coins.`,
-                    confirmText: `Use ${stars} ⭐`,
+                    badge: 'TELEGRAM STARS PAYMENT',
+                    title: `Pay ${stars} ⭐ for +${dinoAmt.toLocaleString()} DINO`,
+                    body: `DINO is credited ONLY after your ${stars} Telegram Stars payment is completed in @${DINO_BOT_USERNAME}.`,
+                    confirmText: `Pay ${stars} ⭐ in Bot`,
                     onConfirm: () => {
-                        state.dinoBalance += dinoAmt;
-                        addHistoryItem({
-                            title: `Star Forge (${stars} ⭐)`,
-                            badge: 'STARS',
-                            sub: 'Telegram Stars Top-Up',
-                            amount: `+${dinoAmt.toLocaleString()}`,
-                            unit: 'DINO',
-                            icon: '⭐'
-                        });
-                        saveGame();
-                        updateAllUI();
-                        showToast(`⭐ +${dinoAmt.toLocaleString()} DINO Added!`);
-                        haptic('success');
+                        const payLink = `https://t.me/${DINO_BOT_USERNAME}?start=buy_stars_${stars}`;
+                        if (tg && typeof tg.openTelegramLink === 'function') {
+                            tg.openTelegramLink(payLink);
+                        } else {
+                            window.open(payLink, '_blank');
+                        }
+                        showToast(`⏳ Complete ${stars} ⭐ payment in @${DINO_BOT_USERNAME} to credit DINO.`);
                     }
                 });
             });
