@@ -751,6 +751,9 @@
                             ✈️ Challenge Friend
                         </button>
                     </div>
+                    <button id="btnCopyPvpDuelLink" class="tap-btn w-full py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-sky-300 font-bold text-[11px]">
+                        ❐ Copy Direct Friend Duel Link
+                    </button>
 
                     <!-- Live Open PvP Rooms List -->
                     <div id="openPvpRoomsBox" class="bg-white/5 border border-white/10 rounded-2xl p-2.5 flex flex-col gap-1.5">
@@ -2122,30 +2125,125 @@
             } catch (e) {}
         }
 
-        async function joinExistingPvpRoom(roomId) {
+        function startHeadToHeadCageMatch({ rivalName, rivalEmoji, rivalPower, betAmount, skipDeduct = false }) {
             if (mmaState.active) return;
+            const bet = Number(betAmount) || mmaState.betAmount;
+            if (!skipDeduct) {
+                if (state.dinoBalance < bet) {
+                    showToast(`Need ${bet} DINO to enter this PvP match!`);
+                    haptic('error');
+                    return;
+                }
+                state.dinoBalance -= bet;
+                saveGame();
+                updateAllUI();
+            }
+
+            const champ = getChampionDino();
+            mmaState.active = true;
+            mmaState.betAmount = bet;
+            mmaState.p1Power = champ.power;
+            mmaState.rivalName = rivalName || 'RIVAL TAMER';
+            mmaState.rivalEmoji = rivalEmoji || '🦕';
+            mmaState.p2Power = Math.max(85, Number(rivalPower) || champ.power);
+            mmaState.p1MaxHp = 600 + mmaState.p1Power * 2;
+            mmaState.p1Hp = mmaState.p1MaxHp;
+            mmaState.p2MaxHp = 600 + mmaState.p2Power * 2;
+            mmaState.p2Hp = mmaState.p2MaxHp;
+            mmaState.flameCd = 0;
+            mmaState.slamCd = 0;
+
+            document.getElementById('mmaCommentary').textContent = `🔔 LIVE DUEL vs ${mmaState.rivalName}! Strike with Claw, 🔥 Flame & ⚡ Slam!`;
+            updateMmaUI();
+            haptic('success');
+
+            clearInterval(mmaState.aiLoop);
+            mmaState.aiLoop = setInterval(() => {
+                if (!mmaState.active) return;
+                if (mmaState.flameCd > 0) mmaState.flameCd -= 1;
+                if (mmaState.slamCd > 0) mmaState.slamCd -= 1;
+
+                const rivalRatio = mmaState.p2Power / Math.max(50, mmaState.p1Power);
+                const useSpecial = Math.random() < 0.35;
+                const baseAiDmg = Math.round((42 + mmaState.p2Power * 0.32) * Math.min(1.75, Math.max(0.65, rivalRatio)));
+                const aiDmg = useSpecial ? Math.round(baseAiDmg * 1.65) : baseAiDmg;
+
+                mmaState.p1Hp = Math.max(0, mmaState.p1Hp - aiDmg);
+                triggerMmaFx(useSpecial ? `🔥 -${aiDmg}` : `💥 -${aiDmg}`, 'p2');
+                document.getElementById('mmaCommentary').textContent = useSpecial
+                    ? `🔥 ${mmaState.rivalName} unleashes Flame Breath (-${aiDmg} HP)!`
+                    : `👊 ${mmaState.rivalName} lands a heavy strike (-${aiDmg} HP)!`;
+
+                updateMmaUI();
+                if (mmaState.p1Hp <= 0) {
+                    finishMmaMatch(false);
+                }
+            }, 1300);
+        }
+
+        function buildFriendDuelPayload() {
+            const champ = getChampionDino();
+            const raw = `${state.tgId}|${state.tgDisplayName}|${champ.emoji}|${champ.power}|${mmaState.betAmount}`;
+            const b64 = btoa(unescape(encodeURIComponent(raw))).replace(/=+$/, '');
+            return `pvp_${b64}`;
+        }
+
+        async function joinExistingPvpRoom(roomParam) {
+            if (mmaState.active) return;
+
+            // 1. Decode direct self-contained friend challenge payload (pvp_<BASE64>)
+            if (roomParam && roomParam.startsWith('pvp_')) {
+                try {
+                    const token = roomParam.slice(4);
+                    const decoded = decodeURIComponent(escape(atob(token)));
+                    const [hostId, hostName, hostEmoji, hostPowerStr, betStr] = decoded.split('|');
+                    if (hostName && hostPowerStr) {
+                        if (hostId === state.tgId) {
+                            showToast('Share this duel link with a friend to fight!');
+                            return;
+                        }
+                        const bet = Number(betStr) || 100;
+                        if (state.dinoBalance < bet) {
+                            showToast(`Friend challenged you for ${bet} DINO! Collect coins first.`);
+                            return;
+                        }
+                        showToast(`⚔️ Joined ${hostName}'s MMA Cage (${bet} DINO)!`);
+                        startHeadToHeadCageMatch({
+                            rivalName: hostName,
+                            rivalEmoji: hostEmoji || '🦖',
+                            rivalPower: Number(hostPowerStr) || 120,
+                            betAmount: bet
+                        });
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            // 2. Fallback: look up Firestore room ID
             let roomData = null;
             if (fsDb) {
                 try {
-                    const snap = await getDoc(doc(fsDb, 'artifacts', appId, 'public', 'data', 'pvp_rooms', roomId));
+                    const snap = await getDoc(doc(fsDb, 'artifacts', appId, 'public', 'data', 'pvp_rooms', roomParam));
                     if (snap.exists()) roomData = snap.data();
                 } catch (e) {}
             }
-            if (roomData && roomData.betAmount) {
-                mmaState.betAmount = Number(roomData.betAmount) || 100;
+            if (roomData) {
+                if (fsDb) {
+                    updateDoc(doc(fsDb, 'artifacts', appId, 'public', 'data', 'pvp_rooms', roomParam), {
+                        status: 'matched',
+                        guestId: state.tgId,
+                        guestName: state.tgDisplayName
+                    }).catch(() => {});
+                }
+                startHeadToHeadCageMatch({
+                    rivalName: roomData.hostName || 'RIVAL TAMER',
+                    rivalEmoji: roomData.hostEmoji || '🦖',
+                    rivalPower: Number(roomData.hostPower) || 120,
+                    betAmount: Number(roomData.betAmount) || 100
+                });
+            } else {
+                document.getElementById('btnStartMmaMatch').click();
             }
-            if (state.dinoBalance < mmaState.betAmount) {
-                showToast(`Need ${mmaState.betAmount} DINO to enter this PvP match!`);
-                return;
-            }
-            if (roomData && fsDb) {
-                updateDoc(doc(fsDb, 'artifacts', appId, 'public', 'data', 'pvp_rooms', roomId), {
-                    status: 'matched',
-                    guestId: state.tgId,
-                    guestName: state.tgDisplayName
-                }).catch(() => {});
-            }
-            document.getElementById('btnStartMmaMatch').click();
         }
 
         function renderQuestsUI() {
@@ -2241,22 +2339,9 @@
         });
 
         document.getElementById('btnChallengeFriendPvp').addEventListener('click', () => {
-            const roomId = `pvp_${state.tgId}_${Date.now()}`;
-            mmaState.roomId = roomId;
-            if (fsDb) {
-                const champ = getChampionDino();
-                setDoc(doc(fsDb, 'artifacts', appId, 'public', 'data', 'pvp_rooms', roomId), {
-                    hostId: state.tgId,
-                    hostName: state.tgDisplayName,
-                    hostEmoji: champ.emoji,
-                    hostPower: champ.power,
-                    betAmount: mmaState.betAmount,
-                    status: 'open',
-                    createdAt: Date.now()
-                }).catch(() => {});
-            }
-            const inviteUrl = `https://t.me/${DINO_BOT_USERNAME}/${DINO_APP_SHORTNAME}?startapp=${encodeURIComponent(roomId)}`;
-            const text = `🥊 I challenge you to a ${mmaState.betAmount} DINO MMA Cage Fight in DinoVerse! Winner takes ${mmaState.betAmount * 2} DINO:`;
+            const payload = buildFriendDuelPayload();
+            const inviteUrl = `https://t.me/${DINO_BOT_USERNAME}/${DINO_APP_SHORTNAME}?startapp=${encodeURIComponent(payload)}`;
+            const text = `🥊 ${state.tgDisplayName} challenges you to a ${mmaState.betAmount} DINO MMA Cage Fight! Winner takes ${mmaState.betAmount * 2} DINO:`;
             const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(text)}`;
             if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
                 window.Telegram.WebApp.openTelegramLink(shareUrl);
@@ -2266,6 +2351,14 @@
             }
         });
 
+        document.getElementById('btnCopyPvpDuelLink').addEventListener('click', () => {
+            const payload = buildFriendDuelPayload();
+            const inviteUrl = `https://t.me/${DINO_BOT_USERNAME}/${DINO_APP_SHORTNAME}?startapp=${encodeURIComponent(payload)}`;
+            copyTextSafe(inviteUrl);
+            showToast('Direct Friend Duel link copied! Send it to your friend!');
+            haptic('success');
+        });
+
         document.getElementById('btnStartMmaMatch').addEventListener('click', () => {
             if (mmaState.active) return;
             if (state.dinoBalance < mmaState.betAmount) {
@@ -2273,10 +2366,6 @@
                 haptic('error');
                 return;
             }
-
-            state.dinoBalance -= mmaState.betAmount;
-            saveGame();
-            updateAllUI();
 
             const champ = getChampionDino();
             if (fsDb && !mmaState.roomId) {
@@ -2293,45 +2382,12 @@
             }
 
             const rival = RIVAL_TAMERS[Math.floor(Math.random() * RIVAL_TAMERS.length)];
-            mmaState.active = true;
-            mmaState.p1Power = champ.power;
-            mmaState.rivalName = rival.name;
-            mmaState.rivalEmoji = rival.emoji;
-            mmaState.p2Power = Math.max(85, Math.round(champ.power * rival.powerFactor));
-            mmaState.p1MaxHp = 600 + mmaState.p1Power * 2;
-            mmaState.p1Hp = mmaState.p1MaxHp;
-            mmaState.p2MaxHp = 600 + mmaState.p2Power * 2;
-            mmaState.p2Hp = mmaState.p2MaxHp;
-            mmaState.flameCd = 0;
-            mmaState.slamCd = 0;
-
-            document.getElementById('mmaCommentary').textContent = `🔔 ROUND 1! Use Claw, 🔥 Flame & ⚡ Slam!`;
-            updateMmaUI();
-            haptic('success');
-
-            clearInterval(mmaState.aiLoop);
-            mmaState.aiLoop = setInterval(() => {
-                if (!mmaState.active) return;
-                if (mmaState.flameCd > 0) mmaState.flameCd -= 1;
-                if (mmaState.slamCd > 0) mmaState.slamCd -= 1;
-
-                // Rival AI counter-attack scaled by rival's Power vs player's Power
-                const rivalRatio = mmaState.p2Power / Math.max(50, mmaState.p1Power);
-                const useSpecial = Math.random() < 0.35;
-                const baseAiDmg = Math.round((42 + mmaState.p2Power * 0.32) * Math.min(1.75, Math.max(0.65, rivalRatio)));
-                const aiDmg = useSpecial ? Math.round(baseAiDmg * 1.65) : baseAiDmg;
-
-                mmaState.p1Hp = Math.max(0, mmaState.p1Hp - aiDmg);
-                triggerMmaFx(useSpecial ? `🔥 -${aiDmg}` : `💥 -${aiDmg}`, 'p2');
-                document.getElementById('mmaCommentary').textContent = useSpecial
-                    ? `🔥 ${mmaState.rivalName} unleashes Flame Breath (-${aiDmg} HP)!`
-                    : `👊 ${mmaState.rivalName} lands a heavy strike (-${aiDmg} HP)!`;
-
-                updateMmaUI();
-                if (mmaState.p1Hp <= 0) {
-                    finishMmaMatch(false);
-                }
-            }, 1300);
+            startHeadToHeadCageMatch({
+                rivalName: rival.name,
+                rivalEmoji: rival.emoji,
+                rivalPower: Math.max(85, Math.round(champ.power * rival.powerFactor)),
+                betAmount: mmaState.betAmount
+            });
         });
 
         document.getElementById('btnMoveClaw').addEventListener('click', () => executePlayerMmaMove('claw'));
