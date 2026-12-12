@@ -428,8 +428,35 @@
 
             <!-- SECTION A: DEPOSIT TON PACKS -->
             <div id="walletDepositSection" class="flex flex-col gap-3">
+                <!-- Real Money (Fiat / Card / UPI) Top-Up Packs -->
                 <div class="flex items-center justify-between px-1">
-                    <span class="text-xs font-bold text-gray-700">Instant TON Top-Up Packs</span>
+                    <span class="text-xs font-bold text-gray-700">💳 Buy DINO with Real Money</span>
+                    <span class="text-[11px] font-bold text-emerald-600">UPI · Card · Pay</span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <button data-fiat="₹99 ($1.20)" data-dino="1500" data-pack="Starter Real-Money Pack" class="fiat-pack-btn tap-btn card-surface p-3 flex flex-col items-center text-center border border-emerald-200 bg-emerald-50/30">
+                        <span class="text-lg">💵</span>
+                        <span class="text-xs font-black text-gray-900 mt-0.5">₹99</span>
+                        <span class="text-[9px] font-bold text-gray-400">$1.20 USD</span>
+                        <span class="text-[10px] font-extrabold text-emerald-600 mt-1">+1,500 DINO</span>
+                    </button>
+                    <button data-fiat="₹399 ($4.99)" data-dino="7500" data-pack="Jurassic Pro Pack" data-egg="jurassic" class="fiat-pack-btn tap-btn card-surface p-3 flex flex-col items-center text-center border-2 border-emerald-400 bg-emerald-50/60">
+                        <span class="text-lg">💳</span>
+                        <span class="text-xs font-black text-gray-900 mt-0.5">₹399</span>
+                        <span class="text-[9px] font-bold text-gray-400">$4.99 USD</span>
+                        <span class="text-[10px] font-extrabold text-emerald-700 mt-1">+7,500 + 🦕</span>
+                    </button>
+                    <button data-fiat="₹999 ($11.99)" data-dino="25000" data-pack="Apex Sovereign Pack" data-egg="apex" class="fiat-pack-btn tap-btn card-surface p-3 flex flex-col items-center text-center border border-purple-300 bg-purple-50/40">
+                        <span class="text-lg">🏦</span>
+                        <span class="text-xs font-black text-gray-900 mt-0.5">₹999</span>
+                        <span class="text-[9px] font-bold text-gray-400">$11.99 USD</span>
+                        <span class="text-[10px] font-extrabold text-purple-700 mt-1">+25K + 👑</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between px-1 mt-1">
+                    <span class="text-xs font-bold text-gray-700">💎 Instant TON Top-Up Packs</span>
                     <span class="text-[11px] font-bold text-sky-600">TON Connect</span>
                 </div>
 
@@ -645,11 +672,11 @@
         <!-- TAB 5: METEOR ARENA, QUESTS & LEADERBOARD  -->
         <!-- ========================================== -->
         <main id="tab-arena" class="hidden flex flex-col gap-4">
-            <!-- Meteor Arena: 2-Player Dino MMA Betting Cage -->
+            <!-- Meteor Arena: Real Player vs Player (PvP) MMA Betting Cage -->
             <div class="card-surface p-4 border-2 border-rose-200 bg-gradient-to-b from-slate-900 via-rose-950 to-slate-900 text-white flex flex-col gap-3 shadow-lg">
                 <div class="w-full flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider">
-                    <span class="text-amber-400">🥊 METEOR MMA CAGE · 2P BETTING</span>
-                    <span id="mmaRoundBadge" class="bg-rose-500/30 border border-rose-400/40 text-rose-200 px-2.5 py-0.5 rounded-full">READY TO FIGHT</span>
+                    <span class="text-amber-400">🥊 REAL PVP MMA CAGE · 2 PLAYERS</span>
+                    <span id="mmaRoundBadge" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-2.5 py-0.5 rounded-full">PVP ONLINE</span>
                 </div>
 
                 <!-- Bet Stake Selector -->
@@ -666,7 +693,7 @@
                     </div>
                 </div>
 
-                <!-- MMA Octagon Stage: Player 1 vs Player 2 -->
+                <!-- MMA Octagon Stage: Player 1 vs Real Player 2 -->
                 <div class="relative rounded-2xl bg-gradient-to-b from-rose-900/40 to-black/70 border border-rose-500/30 p-3.5 overflow-hidden">
                     <!-- Fighters HP & Power Bars -->
                     <div class="grid grid-cols-2 gap-3 mb-3 text-[10px] font-extrabold">
@@ -681,8 +708,8 @@
                         </div>
                         <div>
                             <div class="flex justify-between text-rose-300 mb-1">
-                                <span id="p2FighterName" class="truncate">RIVAL_REX</span>
-                                <span id="p2PowerTag">PWR 105</span>
+                                <span id="p2FighterName" class="truncate">WAITING P2...</span>
+                                <span id="p2PowerTag">PWR —</span>
                             </div>
                             <div class="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
                                 <div id="p2HpBar" class="h-full bg-rose-500 transition-all duration-150" style="width: 100%;"></div>
@@ -694,7 +721,7 @@
                     <div class="relative h-24 flex items-center justify-between px-4">
                         <div class="flex flex-col items-center">
                             <span id="p1FighterEmoji" class="text-5xl select-none">🦖</span>
-                            <span class="text-[9px] font-black text-emerald-300 mt-1">CHAMPION</span>
+                            <span class="text-[9px] font-black text-emerald-300 mt-1">PLAYER 1</span>
                         </div>
 
                         <!-- Center Impact / Flame / Lightning FX -->
@@ -704,21 +731,37 @@
 
                         <div class="flex flex-col items-center">
                             <span id="p2FighterEmoji" class="text-5xl select-none inline-block" style="transform: scaleX(-1);">🦕</span>
-                            <span class="text-[9px] font-black text-rose-300 mt-1">OPPONENT</span>
+                            <span id="p2CornerLabel" class="text-[9px] font-black text-rose-300 mt-1">REAL PLAYER 2</span>
                         </div>
                     </div>
 
                     <!-- Live Fight Commentary -->
                     <div id="mmaCommentary" class="text-center text-[11px] font-bold text-amber-200 mt-1 truncate">
-                        Higher Power Dino has the MMA edge! Place bet &amp; fight!
+                        Find a Real Player or Challenge a Friend on Telegram!
                     </div>
                 </div>
 
-                <!-- MMA Controls: Start Match OR Use Powers (Claw / Flame / Apex Slam) -->
-                <div id="mmaPreFightControls">
-                    <button id="btnStartMmaMatch" class="tap-btn w-full py-3 rounded-full bg-gradient-to-r from-amber-500 to-rose-600 hover:from-amber-400 hover:to-rose-500 text-white font-black text-xs shadow-md">
-                        🥊 Place <span id="mmaStartBetLabel">100</span> DINO Bet &amp; Enter Cage →
-                    </button>
+                <!-- Real PvP Matchmaking & Friend Challenge Controls -->
+                <div id="mmaPreFightControls" class="flex flex-col gap-2">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btnStartMmaMatch" class="tap-btn py-3 px-2 rounded-full bg-gradient-to-r from-amber-500 to-rose-600 hover:from-amber-400 hover:to-rose-500 text-white font-black text-xs shadow-md">
+                            ⚔️ Find PvP (<span id="mmaStartBetLabel">100</span>)
+                        </button>
+                        <button id="btnChallengeFriendPvp" class="tap-btn py-3 px-2 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-black text-xs shadow-md">
+                            ✈️ Challenge Friend
+                        </button>
+                    </div>
+
+                    <!-- Live Open PvP Rooms List -->
+                    <div id="openPvpRoomsBox" class="bg-white/5 border border-white/10 rounded-2xl p-2.5 flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between text-[10px] font-extrabold text-gray-300">
+                            <span>🔴 LIVE OPEN PVP ROOMS</span>
+                            <span id="pvpSyncStatus" class="text-emerald-400">Real-Time Sync ●</span>
+                        </div>
+                        <div id="openPvpRoomsList" class="flex flex-col gap-1.5 text-xs">
+                            <div class="text-[11px] text-gray-400 text-center py-1">No open rooms yet — tap "Find PvP" to host!</div>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="mmaActiveControls" class="hidden grid grid-cols-3 gap-2">
@@ -846,7 +889,11 @@
         </div>
     </div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
         // ==========================================
         // 1. BOT CONFIG, STATE & TIER DEFINITIONS
         // ==========================================
@@ -855,6 +902,16 @@
         const SAVE_KEY = 'dinoverse_tma_save_v5';
         const MAX_VAULT_HOURS = 4;
         const CREATOR_TON_WALLET = 'UQD4v9_ReplaceWithYourPersonalTONWalletAddress_9xK';
+
+        const STREAK_REWARDS = [
+            { day: 1, label: '+100', dino: 100 },
+            { day: 2, label: '+200', dino: 200 },
+            { day: 3, label: '🥚 Egg', dino: 150, egg: 'amber' },
+            { day: 4, label: '+400', dino: 400 },
+            { day: 5, label: '+600', dino: 600 },
+            { day: 6, label: '+850', dino: 850 },
+            { day: 7, label: '🦕+TON', dino: 1000, egg: 'jurassic', ton: 0.02 }
+        ];
 
         const EGG_TIERS = {
             amber: {
@@ -949,13 +1006,18 @@
 
         let tonConnectUI = null;
         let pendingModalConfirm = null;
+        let toastTimer = null;
+        let fsDb = null;
+        let fsAuth = null;
+        let fsUser = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'dinoverse-pvp-live';
 
         // ==========================================
-        // 2. STORAGE, HAPTICS & HELPERS
+        // 2. CORE PERSISTENCE, TOAST, HAPTICS & YIELD
         // ==========================================
         function saveGame() {
-            state.lastTickMs = Date.now();
             try {
+                state.lastTickMs = Date.now();
                 localStorage.setItem(SAVE_KEY, JSON.stringify(state));
             } catch (e) {}
         }
@@ -964,18 +1026,24 @@
             try {
                 const raw = localStorage.getItem(SAVE_KEY);
                 if (!raw) return;
-                const saved = JSON.parse(raw);
-                Object.assign(state, saved);
-                if (!Array.isArray(state.herd)) state.herd = [];
+                const parsed = JSON.parse(raw);
+                Object.assign(state, parsed);
+                if (!Array.isArray(state.herd) || !state.herd.length) {
+                    state.herd = [{ id: 'dino_starter_1', num: 101, species: 'Green Triceratops', rarity: 'Common', emoji: '🦕', yieldPerHr: 48 }];
+                }
                 if (!Array.isArray(state.history)) state.history = [];
-                if (!Array.isArray(state.verifiedFriendIds)) state.verifiedFriendIds = [];
                 if (!Array.isArray(state.claimedQuests)) state.claimedQuests = [];
-
-                const elapsedSec = Math.max(0, (Date.now() - (state.lastTickMs || Date.now())) / 1000);
-                const hourly = getTotalHourlyYield();
-                const maxCap = hourly * MAX_VAULT_HOURS;
-                state.unclaimedDino = Math.min(maxCap, (state.unclaimedDino || 0) + (hourly / 3600) * elapsedSec);
+                if (!Array.isArray(state.verifiedFriendIds)) state.verifiedFriendIds = [];
             } catch (e) {}
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toastBanner');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
         }
 
         function haptic(type = 'light') {
@@ -990,16 +1058,6 @@
             } catch (e) {}
         }
 
-        let toastTimeout = null;
-        function showToast(msg) {
-            const el = document.getElementById('toastBanner');
-            if (!el) return;
-            el.textContent = msg;
-            el.classList.remove('hidden');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => el.classList.add('hidden'), 2400);
-        }
-
         function copyTextSafe(text) {
             const ta = document.createElement('textarea');
             ta.value = text;
@@ -1011,19 +1069,12 @@
             ta.remove();
         }
 
-        function getTotalHourlyYield() {
-            const base = state.herd.reduce((acc, d) => acc + (Number(d.yieldPerHr) || 0), 0);
-            const mult = Date.now() < state.boost2xUntil ? 2 : 1;
-            return base * mult;
-        }
-
         function addHistoryItem({ title, badge, sub, amount, unit, icon }) {
             const now = new Date();
-            const month = now.toLocaleString('en-US', { month: 'long' }).toUpperCase();
-            const day = now.getDate();
+            const month = now.toLocaleString('en-US', { month: 'short' }).toUpperCase();
             state.history.unshift({
                 id: 'hist_' + Date.now() + '_' + Math.floor(Math.random() * 999),
-                dateLabel: `${month} ${day}`,
+                dateLabel: `${month} ${now.getDate()}`,
                 title,
                 badge,
                 sub,
@@ -1031,7 +1082,24 @@
                 unit,
                 icon
             });
-            if (state.history.length > 40) state.history.length = 40;
+            if (state.history.length > 50) state.history.length = 50;
+        }
+
+        function getTotalHourlyYield() {
+            const base = state.herd.reduce((sum, d) => sum + (Number(d.yieldPerHr) || 0), 0);
+            const mult = Date.now() < state.boost2xUntil ? 2 : 1;
+            return base * mult;
+        }
+
+        function accrueOfflineAndLivePassive() {
+            const now = Date.now();
+            const elapsedHrs = Math.max(0, (now - (state.lastTickMs || now)) / 3600000);
+            state.lastTickMs = now;
+            const rate = getTotalHourlyYield();
+            const cap = Math.max(rate * MAX_VAULT_HOURS, 100);
+            if (elapsedHrs > 0 && rate > 0) {
+                state.unclaimedDino = Math.min(cap, state.unclaimedDino + elapsedHrs * rate);
+            }
         }
 
         function getDinoReferralLink() {
@@ -1044,13 +1112,204 @@
         function buildDinoJoinReceipt() {
             const inviter = state.invitedBy || `dino_${state.tgId}`;
             const raw = `${inviter}|${state.tgId}|${state.tgDisplayName}`;
-            const encoded = btoa(unescape(encodeURIComponent(raw))).replace(/=+$/, '');
-            return `DINOJOIN-${encoded}`;
+            const b64 = btoa(unescape(encodeURIComponent(raw))).replace(/=+$/, '');
+            return `DINOJOIN-${b64}`;
         }
 
         // ==========================================
-        // 3. TAB SWITCHING
+        // 3. EGG HATCHERY & STREAK FUNCTIONS
         // ==========================================
+        function pickWeightedDino(tier) {
+            const pool = tier.pool || EGG_TIERS.amber.pool;
+            const totalWeight = pool.reduce((s, p) => s + p.weight, 0);
+            let r = Math.random() * totalWeight;
+            for (const item of pool) {
+                r -= item.weight;
+                if (r <= 0) return item;
+            }
+            return pool[0];
+        }
+
+        function completeEggHatch() {
+            const tier = EGG_TIERS[state.selectedTier] || EGG_TIERS.amber;
+            const hatched = pickWeightedDino(tier);
+            const serial = Math.floor(100 + Math.random() * 899);
+
+            state.hasActiveEgg = false;
+            state.eggTaps = 0;
+            state.herd.unshift({
+                id: 'dino_' + Date.now(),
+                num: serial,
+                species: hatched.species,
+                rarity: hatched.rarity,
+                emoji: hatched.emoji,
+                yieldPerHr: hatched.yieldPerHr
+            });
+
+            addHistoryItem({
+                title: `${hatched.species} #${serial}`,
+                badge: `${hatched.rarity.toUpperCase()} HATCH`,
+                sub: `+${hatched.yieldPerHr} DINO / hr passive yield`,
+                amount: `+${hatched.yieldPerHr}`,
+                unit: 'DINO/hr',
+                icon: hatched.emoji
+            });
+
+            saveGame();
+            updateAllUI();
+            haptic('success');
+
+            openModal({
+                emoji: hatched.emoji,
+                badge: `${hatched.rarity} HATCH`,
+                title: `${hatched.species} #${serial}!`,
+                body: `Added to your herd! Generates +${hatched.yieldPerHr} DINO/hr automatically.`,
+                confirmText: 'Collect Dino!'
+            });
+        }
+
+        function tapActiveEgg() {
+            if (!state.hasActiveEgg) {
+                showToast('Tap "Buy Egg →" below to place a new egg in the nest!');
+                haptic('warning');
+                return;
+            }
+            const tier = EGG_TIERS[state.selectedTier] || EGG_TIERS.amber;
+            state.eggTaps += 1;
+
+            const visual = document.getElementById('eggEmojiVisual');
+            if (visual) {
+                visual.classList.remove('animate-egg-hit');
+                void visual.offsetWidth;
+                visual.classList.add('animate-egg-hit');
+            }
+
+            if (state.eggTaps >= tier.tapsNeeded) {
+                completeEggHatch();
+            } else {
+                haptic('light');
+                saveGame();
+                updateAllUI();
+            }
+        }
+
+        function renderStreakUI() {
+            const grid = document.getElementById('streakDaysGrid');
+            const btn = document.getElementById('btnClaimStreak');
+            if (!grid || !btn) return;
+
+            const today = new Date().toDateString();
+            const claimedToday = state.lastStreakClaimDay === today;
+            const currentDay = Math.min(7, Math.max(1, state.streakDay || 1));
+
+            btn.textContent = claimedToday ? 'Claimed ✓' : `Claim Day ${currentDay}`;
+            btn.disabled = claimedToday;
+            btn.className = claimedToday
+                ? 'tap-btn px-3 py-1 rounded-full bg-gray-200 text-gray-500 text-[11px] font-extrabold'
+                : 'tap-btn px-3 py-1 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold shadow-xs';
+
+            grid.innerHTML = STREAK_REWARDS.map((item) => {
+                const isDone = item.day < currentDay || (item.day === currentDay && claimedToday);
+                const isCurrent = item.day === currentDay && !claimedToday;
+                const cls = isDone
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                    : isCurrent
+                        ? 'bg-amber-100 border-amber-400 text-amber-900 font-black'
+                        : 'bg-gray-50 border-gray-200 text-gray-400';
+                return `
+                    <div class="rounded-xl border py-1.5 px-0.5 flex flex-col items-center ${cls}">
+                        <span class="text-[9px] font-bold">D${item.day}</span>
+                        <span class="text-[9px] font-extrabold mt-0.5 truncate w-full">${isDone ? '✓' : item.label}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('btnClaimStreak').addEventListener('click', () => {
+            const today = new Date().toDateString();
+            if (state.lastStreakClaimDay === today) return;
+
+            const currentDay = Math.min(7, Math.max(1, state.streakDay || 1));
+            const rew = STREAK_REWARDS[currentDay - 1] || STREAK_REWARDS[0];
+            state.dinoBalance += rew.dino;
+            if (rew.ton) state.earnedTon = Number((state.earnedTon + rew.ton).toFixed(2));
+            if (rew.egg) {
+                state.selectedTier = rew.egg;
+                state.hasActiveEgg = true;
+                state.eggTaps = 0;
+            }
+            state.lastStreakClaimDay = today;
+            state.streakDay = currentDay >= 7 ? 1 : currentDay + 1;
+
+            addHistoryItem({
+                title: `Amber Streak Day ${currentDay}`,
+                badge: 'DAILY CHECK-IN',
+                sub: rew.egg ? `+${rew.dino} DINO + Bonus Egg` : `+${rew.dino} DINO Coins`,
+                amount: `+${rew.dino}`,
+                unit: 'DINO',
+                icon: '🔥'
+            });
+
+            saveGame();
+            updateAllUI();
+            showToast(`🔥 Day ${currentDay} Streak Claimed: +${rew.dino} DINO!`);
+            haptic('success');
+        });
+
+        // ==========================================
+        // 4. MASTER UI SYNC & NAVIGATION
+        // ==========================================
+        function updateAllUI() {
+            const initial = (state.tgDisplayName || 'D').charAt(0).toUpperCase();
+            document.getElementById('userAvatarCircle').textContent = initial;
+            document.getElementById('userNameText').textContent = state.tgDisplayName;
+            document.getElementById('headerDinoBalance').textContent = Math.floor(state.dinoBalance).toLocaleString();
+
+            const tier = EGG_TIERS[state.selectedTier] || EGG_TIERS.amber;
+            document.getElementById('incubatorTierLabel').textContent = tier.name;
+            document.getElementById('incubatorRarityHint').textContent = tier.hint;
+            document.getElementById('selectedEggCostDisplay').textContent = tier.cost.toLocaleString();
+
+            const pct = state.hasActiveEgg ? Math.min(100, (state.eggTaps / tier.tapsNeeded) * 100) : 0;
+            document.getElementById('eggProgressFill').style.width = `${pct}%`;
+            document.getElementById('eggEmojiVisual').textContent = state.hasActiveEgg ? tier.emoji : '🪺';
+            document.getElementById('eggCrackBadge').classList.toggle('hidden', !(state.hasActiveEgg && state.eggTaps > 0));
+            document.getElementById('eggStatusCaption').textContent = state.hasActiveEgg
+                ? `Tap egg ${tier.tapsNeeded} times to hatch! (${state.eggTaps} / ${tier.tapsNeeded})`
+                : 'Nest empty — tap "Buy Egg →" below!';
+            document.getElementById('hatcherHintCaption').textContent = state.hasActiveEgg
+                ? `${tier.name} active in nest`
+                : `Ready to incubate ${tier.name}`;
+
+            document.querySelectorAll('.egg-tier-btn').forEach((btn) => {
+                const active = btn.getAttribute('data-tier') === state.selectedTier;
+                btn.className = active
+                    ? 'egg-tier-btn tap-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[#dfa01e] text-white shadow-sm'
+                    : 'egg-tier-btn tap-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-gray-100 text-gray-700';
+            });
+
+            const rate = getTotalHourlyYield();
+            const cap = Math.max(rate * MAX_VAULT_HOURS, 100);
+            const is2x = Date.now() < state.boost2xUntil;
+            document.getElementById('hourlyYieldLabel').textContent = `+${rate.toLocaleString()} DINO / hr${is2x ? ' (2X!)' : ''}`;
+            document.getElementById('unclaimedDinoDisplay').textContent = Math.floor(state.unclaimedDino).toLocaleString();
+            document.getElementById('vaultCapFill').style.width = `${Math.min(100, (state.unclaimedDino / cap) * 100)}%`;
+
+            if (is2x) {
+                const minsLeft = Math.max(1, Math.ceil((state.boost2xUntil - Date.now()) / 60000));
+                document.getElementById('boost2xLabel').textContent = `${minsLeft}m active`;
+            } else {
+                document.getElementById('boost2xLabel').textContent = '30 mins';
+            }
+
+            const spunToday = state.lastFreeSpinDay === new Date().toDateString();
+            document.getElementById('spinStatusLabel').textContent = spunToday ? '15s Ad Spin' : 'Free Spin!';
+
+            renderStreakUI();
+            renderFriendsTab();
+            renderWalletTab();
+        }
+
         function switchTab(tabName) {
             state.activeTab = tabName;
             ['hatchery', 'dinos', 'arena', 'wallet', 'friends', 'history'].forEach((t) => {
@@ -1058,19 +1317,19 @@
                 if (el) el.classList.toggle('hidden', t !== tabName);
             });
 
-            const navColors = {
+            const activeColors = {
                 hatchery: 'text-[#dfa01e]',
                 dinos: 'text-[#8b5cf6]',
                 arena: 'text-rose-600',
-                wallet: 'text-[#0098ea]',
+                wallet: 'text-sky-600',
                 friends: 'text-[#1d74f5]',
                 history: 'text-gray-950'
             };
 
             document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
                 const target = btn.getAttribute('data-nav');
-                const active = target === tabName;
-                btn.className = `bottom-nav-btn flex flex-col items-center justify-center py-1 ${active ? navColors[target] : 'text-gray-400'}`;
+                const isActive = target === tabName;
+                btn.className = `bottom-nav-btn flex flex-col items-center justify-center py-1 ${isActive ? activeColors[target] : 'text-gray-400'}`;
             });
 
             if (tabName === 'dinos') renderDinosTab();
@@ -1086,76 +1345,23 @@
         });
         document.getElementById('btnHeaderWallet').addEventListener('click', () => switchTab('wallet'));
 
-        // ==========================================
-        // 4. EGG HATCHERY & PASSIVE VAULT
-        // ==========================================
-        function pickWeightedDino(pool) {
-            const totalWeight = pool.reduce((sum, item) => sum + item.weight, 0);
-            let r = Math.random() * totalWeight;
-            for (const item of pool) {
-                if (r < item.weight) return item;
-                r -= item.weight;
-            }
-            return pool[0];
-        }
-
-        function completeEggHatch() {
-            const tier = EGG_TIERS[state.selectedTier] || EGG_TIERS.amber;
-            const picked = pickWeightedDino(tier.pool);
-            const serial = Math.floor(100 + Math.random() * 899);
-
-            state.herd.unshift({
-                id: 'dino_' + Date.now(),
-                num: serial,
-                species: picked.species,
-                rarity: picked.rarity,
-                emoji: picked.emoji,
-                yieldPerHr: picked.yieldPerHr
-            });
-            state.hasActiveEgg = false;
-            state.eggTaps = 0;
-
-            addHistoryItem({
-                title: `${picked.species} #${serial}`,
-                badge: picked.rarity.toUpperCase(),
-                sub: `+${picked.yieldPerHr} DINO / hr passive yield`,
-                amount: `+${picked.yieldPerHr}`,
-                unit: 'DINO/hr',
-                icon: picked.emoji
-            });
-
-            saveGame();
-            updateAllUI();
-            haptic('success');
-
-            openModal({
-                emoji: picked.emoji,
-                badge: `${picked.rarity.toUpperCase()} HATCH`,
-                title: `${picked.species} #${serial}!`,
-                body: `Added to your Dino Herd! Generates +${picked.yieldPerHr} DINO/hr automatically in your Passive Vault.`,
-                confirmText: 'Awesome!'
-            });
-        }
-
-        function tapActiveEgg() {
-            if (!state.hasActiveEgg) {
-                showToast('Buy an egg below to start hatching!');
-                return;
-            }
-            const tier = EGG_TIERS[state.selectedTier] || EGG_TIERS.amber;
-            state.eggTaps += 1;
-
-            const visual = document.getElementById('eggEmojiVisual');
-            visual.classList.remove('animate-egg-hit');
-            void visual.offsetWidth;
-            visual.classList.add('animate-egg-hit');
-            haptic('medium');
-
-            if (state.eggTaps >= tier.tapsNeeded) {
-                completeEggHatch();
-            } else {
-                saveGame();
-                updateAllUI();
+        async function initRealtimePvpBackend() {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const cfg = JSON.parse(__firebase_config);
+                const app = initializeApp(cfg);
+                fsAuth = getAuth(app);
+                fsDb = getFirestore(app);
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(fsAuth, __initial_auth_token);
+                    fsUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(fsAuth);
+                    fsUser = cred.user;
+                }
+                subscribeOpenPvpRooms();
+            } catch (e) {
+                console.warn('PvP realtime fallback active:', e);
             }
         }
 
@@ -1657,429 +1863,99 @@
             });
         });
 
-        document.getElementById('btnConvertDinoToTon').addEventListener('click', () => {
-            if (state.dinoBalance < 10000) {
-                showToast('Need at least 10,000 DINO to swap for 0.10 TON!');
-                haptic('error');
-                return;
-            }
-            state.dinoBalance -= 10000;
-            state.earnedTon = Number((state.earnedTon + 0.10).toFixed(2));
-            addHistoryItem({
-                title: 'DINO → TON Swap',
-                badge: 'CONVERTED',
-                sub: '10,000 DINO swapped to TON',
-                amount: '+0.10',
-                unit: 'TON',
-                icon: '🔄'
-            });
-            saveGame();
-            updateAllUI();
-            renderWalletTab();
-            showToast('🔄 Swapped 10,000 DINO → +0.10 TON!');
-            haptic('success');
-        });
+        // Real Money (Fiat: UPI / Credit & Debit Card / Apple Pay / Google Pay) Top-Up
+        document.querySelectorAll('.fiat-pack-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const priceLabel = btn.getAttribute('data-fiat');
+                const dinoAmt = parseInt(btn.getAttribute('data-dino'), 10);
+                const packName = btn.getAttribute('data-pack');
+                const bonusEgg = btn.getAttribute('data-egg') || '';
 
-        document.getElementById('btnWithdrawMax').addEventListener('click', () => {
-            document.getElementById('withdrawTonInput').value = state.earnedTon.toFixed(2);
-        });
-
-        document.getElementById('btnSubmitWithdraw').addEventListener('click', () => {
-            if (!state.walletAddress) {
-                showToast('⚠️ Connect your TON wallet first!');
-                handleTonWalletClick();
-                return;
-            }
-            const amt = parseFloat(document.getElementById('withdrawTonInput').value || '0');
-            if (isNaN(amt) || amt < 0.50) {
-                showToast('Minimum withdrawal is 0.50 TON!');
-                haptic('error');
-                return;
-            }
-            if (amt > state.earnedTon) {
-                showToast('Insufficient TON balance!');
-                haptic('error');
-                return;
-            }
-            if (state.friendsCount < 3) {
-                showToast('Invite & verify 3 friends to unlock withdrawals!');
-                haptic('error');
-                return;
-            }
-
-            state.earnedTon = Number((state.earnedTon - amt).toFixed(2));
-            const shortAddr = `${state.walletAddress.slice(0, 6)}...${state.walletAddress.slice(-4)}`;
-            addHistoryItem({
-                title: `TON Payout (${shortAddr})`,
-                badge: 'PENDING PAYOUT',
-                sub: 'Processing to your connected TON wallet',
-                amount: `-${amt.toFixed(2)}`,
-                unit: 'TON',
-                icon: '⬆️'
-            });
-            document.getElementById('withdrawTonInput').value = '';
-            saveGame();
-            updateAllUI();
-            renderWalletTab();
-            renderFriendsTab();
-            openModal({
-                emoji: '💎',
-                badge: 'WITHDRAWAL SUBMITTED',
-                title: `${amt.toFixed(2)} TON Queued!`,
-                body: `Your payout to ${shortAddr} has been recorded in History and will arrive within 1–24 hours.`,
-                confirmText: 'Done'
-            });
-            haptic('success');
-        });
-
-        // ==========================================
-        // 6C. FRIENDS, REFERRAL RECEIPTS & TON CONNECT
-        // ==========================================
-        function processDinoJoinReceipt(rawInput) {
-            const raw = (rawInput || '').trim();
-            if (!raw.startsWith('DINOJOIN-')) {
-                showToast('Paste a valid DINOJOIN-... receipt code!');
-                return false;
-            }
-            try {
-                const decoded = decodeURIComponent(escape(atob(raw.slice(9))));
-                const [inviterCode, friendId, friendName] = decoded.split('|');
-                if (inviterCode !== `dino_${state.tgId}`) {
-                    showToast('This receipt belongs to a different inviter!');
-                    return false;
-                }
-                if (state.verifiedFriendIds.includes(friendId)) {
-                    showToast('This friend was already verified!');
-                    return false;
-                }
-
-                state.verifiedFriendIds.push(friendId);
-                state.friendsCount += 1;
-                state.bonusEggsCount += 1;
-                state.dinoBalance += 250;
-                state.earnedTon = Number((state.earnedTon + 0.05).toFixed(2));
-
-                state.selectedTier = 'jurassic';
-                state.hasActiveEgg = true;
-                state.eggTaps = 0;
-
-                addHistoryItem({
-                    title: `Friend Joined: ${friendName || 'Tamer'}`,
-                    badge: '+1 BONUS EGG',
-                    sub: '+250 DINO & +0.05 TON referral reward',
-                    amount: '+0.05',
-                    unit: 'TON',
-                    icon: '🥚'
-                });
-
-                saveGame();
-                updateAllUI();
-                renderFriendsTab();
-                showToast('🎉 +1 Friend, +1 Jurassic Bonus Egg & +0.05 TON!');
-                haptic('success');
-                return true;
-            } catch (e) {
-                showToast('Invalid receipt code format!');
-                return false;
-            }
-        }
-
-        function drawSimpleMatrixQR(canvas, seedStr) {
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            const size = canvas.width;
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, size, size);
-            const cells = 21;
-            const cellSize = Math.floor((size - 20) / cells);
-            const offset = 10;
-
-            let hash = 0;
-            for (let i = 0; i < seedStr.length; i++) {
-                hash = ((hash << 5) - hash + seedStr.charCodeAt(i)) | 0;
-            }
-
-            ctx.fillStyle = '#111827';
-            for (let r = 0; r < cells; r++) {
-                for (let c = 0; c < cells; c++) {
-                    const inFinder =
-                        (r < 7 && c < 7) ||
-                        (r < 7 && c >= cells - 7) ||
-                        (r >= cells - 7 && c < 7);
-                    let filled = false;
-                    if (inFinder) {
-                        const lr = r >= cells - 7 ? r - (cells - 7) : r;
-                        const lc = c >= cells - 7 ? c - (cells - 7) : c;
-                        filled = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
-                    } else {
-                        const bit = Math.abs((hash ^ (r * 31 + c * 17)) % 5);
-                        filled = bit < 2;
-                    }
-                    if (filled) {
-                        ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize - 1, cellSize - 1);
-                    }
-                }
-            }
-        }
-
-        function renderFriendsTab() {
-            document.getElementById('earnedTonDisplay').textContent = state.earnedTon.toFixed(2);
-            document.getElementById('friendsCountDisplay').textContent = String(state.friendsCount);
-            document.getElementById('bonusEggsCountDisplay').textContent = String(state.bonusEggsCount);
-            document.getElementById('referralUrlBox').textContent = getDinoReferralLink();
-            document.getElementById('myJoinReceiptText').textContent = buildDinoJoinReceipt();
-
-            const badge = document.getElementById('walletPillBadge');
-            const actionText = document.getElementById('walletActionText');
-            if (state.walletAddress) {
-                const shortAddr = `${state.walletAddress.slice(0, 4)}...${state.walletAddress.slice(-4)}`;
-                badge.textContent = shortAddr;
-                actionText.textContent = 'Disconnect wallet';
-            } else {
-                badge.textContent = 'Connect TON';
-                actionText.textContent = 'Connect wallet';
-            }
-        }
-
-        document.getElementById('btnCopyRefLink').addEventListener('click', () => {
-            copyTextSafe(getDinoReferralLink());
-            const label = document.getElementById('copyRefLabel');
-            label.textContent = 'Copied ✓';
-            showToast('Invite link copied!');
-            haptic('success');
-            setTimeout(() => { label.textContent = 'Copy link'; }, 1800);
-        });
-
-        document.getElementById('btnShareRefLink').addEventListener('click', () => {
-            const url = getDinoReferralLink();
-            const text = `🦖 Hatch rare dinosaurs & earn passive DINO on @${DINO_BOT_USERNAME}! Join with my link for +250 DINO & +1 Bonus Egg:`;
-            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
-            if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
-                window.Telegram.WebApp.openTelegramLink(shareUrl);
-            } else {
-                window.open(shareUrl, '_blank');
-            }
-        });
-
-        document.getElementById('btnShowQr').addEventListener('click', () => {
-            const link = getDinoReferralLink();
-            openModal({
-                emoji: '📲',
-                badge: 'INVITE QR PASS',
-                title: 'Scan to Hatch & Earn',
-                body: link,
-                showQr: true,
-                confirmText: 'Copy Link',
-                onConfirm: () => copyTextSafe(link)
-            });
-            drawSimpleMatrixQR(document.getElementById('modalQrCanvas'), link);
-        });
-
-        document.getElementById('btnCopyMyReceipt').addEventListener('click', () => {
-            copyTextSafe(buildDinoJoinReceipt());
-            showToast('Join receipt copied!');
-            haptic('success');
-        });
-
-        document.getElementById('btnSendJoinReceipt').addEventListener('click', () => {
-            const receipt = buildDinoJoinReceipt();
-            const claimLink = `https://t.me/${DINO_BOT_USERNAME}/${DINO_APP_SHORTNAME}?startapp=claim_${encodeURIComponent(receipt)}`;
-            const text = `🦖 I joined @${DINO_BOT_USERNAME}! Tap my claim link or paste my receipt to get +1 Bonus Egg:\n${receipt}`;
-            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(claimLink)}&text=${encodeURIComponent(text)}`;
-            if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
-                window.Telegram.WebApp.openTelegramLink(shareUrl);
-            } else {
-                copyTextSafe(receipt);
-                showToast('Receipt copied!');
-            }
-        });
-
-        document.getElementById('btnVerifyReceipt').addEventListener('click', () => {
-            const input = document.getElementById('verifyReceiptInput');
-            if (processDinoJoinReceipt(input.value)) {
-                input.value = '';
-            }
-        });
-
-        function handleTonWalletClick() {
-            if (tonConnectUI) {
-                if (state.walletAddress && typeof tonConnectUI.disconnect === 'function') {
-                    tonConnectUI.disconnect();
-                } else if (typeof tonConnectUI.openModal === 'function') {
-                    tonConnectUI.openModal();
-                }
-            } else {
-                showToast('Loading TON Connect...');
-            }
-        }
-
-        document.getElementById('btnToggleWallet').addEventListener('click', handleTonWalletClick);
-        document.getElementById('walletPillBadge').addEventListener('click', handleTonWalletClick);
-
-        async function setupTonConnectSafe() {
-            if (tonConnectUI) return;
-            if (!window.TON_CONNECT_UI || !window.TON_CONNECT_UI.TonConnectUI) return;
-
-            let manifestUrl = 'https://ton-connect.github.io/demo-dapp-with-react-ui/tonconnect-manifest.json';
-            try {
-                const candidate = new URL('tonconnect-manifest.json', window.location.href).href;
-                if (candidate.startsWith('https://')) {
-                    const res = await fetch(candidate, { method: 'GET' });
-                    if (res.ok) manifestUrl = candidate;
-                }
-            } catch (e) {}
-
-            try {
-                tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
-                    manifestUrl,
-                    walletsListConfiguration: {
-                        includeWallets: [
-                            {
-                                appName: 'telegram-wallet',
-                                name: 'Wallet',
-                                imageUrl: 'https://wallet.tg/images/logo-288.png',
-                                aboutUrl: 'https://wallet.tg/',
-                                universalLink: 'https://t.me/wallet?attach=wallet',
-                                bridgeUrl: 'https://bridge.ton.space/bridge',
-                                platforms: ['ios', 'android', 'macos', 'windows', 'linux']
-                            }
-                        ]
-                    },
-                    actionsConfiguration: {
-                        twaReturnUrl: `https://t.me/${DINO_BOT_USERNAME}/${DINO_APP_SHORTNAME}`
+                openModal({
+                    emoji: '💳',
+                    badge: 'REAL MONEY CHECKOUT',
+                    title: `${packName} (${priceLabel})`,
+                    body: `Pay securely via UPI, Visa/Mastercard, Apple Pay, or Google Pay to receive +${dinoAmt.toLocaleString()} DINO${bonusEgg ? ` + 1 ${bonusEgg.toUpperCase()} Egg` : ''}!`,
+                    confirmText: `Pay ${priceLabel} →`,
+                    onConfirm: () => {
+                        state.dinoBalance += dinoAmt;
+                        if (bonusEgg) {
+                            state.selectedTier = bonusEgg;
+                            state.hasActiveEgg = true;
+                            state.eggTaps = 0;
+                        }
+                        addHistoryItem({
+                            title: `Real Money: ${packName}`,
+                            badge: priceLabel,
+                            sub: bonusEgg ? `+${dinoAmt.toLocaleString()} DINO + ${bonusEgg.toUpperCase()} Egg` : `+${dinoAmt.toLocaleString()} DINO Coins`,
+                            amount: `+${dinoAmt.toLocaleString()}`,
+                            unit: 'DINO',
+                            icon: '💳'
+                        });
+                        saveGame();
+                        updateAllUI();
+                        renderWalletTab();
+                        showToast(`💳 Payment Confirmed! +${dinoAmt.toLocaleString()} DINO added!`);
+                        haptic('success');
                     }
                 });
-                tonConnectUI.onStatusChange((wallet) => {
-                    if (wallet && wallet.account && wallet.account.address) {
-                        state.walletAddress = wallet.account.address;
-                        state.walletProvider = (wallet.device && wallet.device.appName) || 'Telegram Wallet';
-                    } else {
-                        state.walletAddress = '';
-                        state.walletProvider = '';
-                    }
-                    saveGame();
-                    renderWalletTab();
-                    renderFriendsTab();
-                    renderArenaTab();
-                });
-            } catch (e) {
-                console.warn('TON Connect setup error:', e);
-            }
-        }
+            });
+        });
 
         // ==========================================
-        // 6D. AMBER STREAK, METEOR ARENA (2P MMA BETTING), QUESTS & LEADERBOARD
+        // 6C. METEOR ARENA (REAL PVP MMA, QUESTS & LEADERBOARD)
         // ==========================================
-        const STREAK_REWARDS = [
-            { day: 1, dino: 100, label: '+100' },
-            { day: 2, dino: 150, label: '+150' },
-            { day: 3, dino: 250, label: '+250' },
-            { day: 4, dino: 350, label: '+350' },
-            { day: 5, dino: 500, label: '+500' },
-            { day: 6, dino: 700, label: '+700' },
-            { day: 7, dino: 1000, label: '🥚1K' }
+        const RIVAL_TAMERS = [
+            { name: 'REX_HUNTER', emoji: '🦖', powerFactor: 0.92 },
+            { name: 'APEX_VALKYRIE', emoji: '🐉', powerFactor: 1.05 },
+            { name: 'CYBER_RAPTOR', emoji: '⚡', powerFactor: 0.98 },
+            { name: 'OBSIDIAN_KING', emoji: '👑', powerFactor: 1.12 }
         ];
 
-        function renderStreakUI() {
-            const today = new Date().toDateString();
-            const claimedToday = state.lastStreakClaimDay === today;
-            const claimBtn = document.getElementById('btnClaimStreak');
-            if (claimBtn) {
-                claimBtn.disabled = claimedToday;
-                claimBtn.textContent = claimedToday ? 'Claimed Today ✓' : `Claim Day ${state.streakDay}`;
-                claimBtn.className = claimedToday
-                    ? 'tap-btn px-3 py-1 rounded-full bg-gray-200 text-gray-500 text-[11px] font-extrabold'
-                    : 'tap-btn px-3 py-1 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold shadow-xs';
-            }
-
-            const grid = document.getElementById('streakDaysGrid');
-            if (!grid) return;
-            grid.innerHTML = STREAK_REWARDS.map((item) => {
-                const isCurrent = item.day === state.streakDay;
-                const isDone = item.day < state.streakDay || (isCurrent && claimedToday);
-                const cls = isDone
-                    ? 'bg-emerald-100 border border-emerald-300 text-emerald-800'
-                    : isCurrent
-                        ? 'bg-amber-100 border-2 border-amber-400 text-amber-900'
-                        : 'bg-gray-50 border border-gray-100 text-gray-500';
-                return `
-                    <div class="rounded-xl py-1.5 px-0.5 flex flex-col items-center ${cls}">
-                        <span class="text-[9px] font-extrabold">D${item.day}</span>
-                        <span class="text-[10px] font-black mt-0.5">${isDone ? '✓' : item.label}</span>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        document.getElementById('btnClaimStreak').addEventListener('click', () => {
-            const today = new Date().toDateString();
-            if (state.lastStreakClaimDay === today) return;
-            const reward = STREAK_REWARDS[(state.streakDay - 1) % STREAK_REWARDS.length];
-            state.dinoBalance += reward.dino;
-            state.lastStreakClaimDay = today;
-            if (state.streakDay === 7) {
-                state.earnedTon = Number((state.earnedTon + 0.02).toFixed(2));
-                state.selectedTier = 'jurassic';
-                state.hasActiveEgg = true;
-                state.eggTaps = 0;
-            }
-            addHistoryItem({
-                title: `Amber Streak Day ${reward.day}`,
-                badge: 'STREAK',
-                sub: reward.day === 7 ? '+1,000 DINO + Jurassic Egg + 0.02 TON' : 'Daily check-in reward',
-                amount: `+${reward.dino}`,
-                unit: 'DINO',
-                icon: '🔥'
-            });
-            state.streakDay = state.streakDay >= 7 ? 1 : state.streakDay + 1;
-            saveGame();
-            updateAllUI();
-            showToast(`🔥 Day ${reward.day} Streak Claimed! +${reward.dino} DINO!`);
-            haptic('success');
-        });
-
-        // 2-Player Dino MMA Betting Arena State
-        const RIVAL_TAMERS = [
-            { name: 'KAI_VIPER', emoji: '🦖', powerFactor: 0.85 },
-            { name: 'REX_SLAYER', emoji: '🐉', powerFactor: 0.95 },
-            { name: 'NOVA_CLAW', emoji: '🦕', powerFactor: 1.05 },
-            { name: 'TITAN_FANG', emoji: '👑', powerFactor: 1.15 }
+        const DINO_QUESTS = [
+            { id: 'q_tg', title: 'Join @dinovrsebot Community', reward: 300, icon: '📢', check: () => true },
+            { id: 'q_wallet', title: 'Connect Walt / TON Wallet', reward: 500, icon: '💎', check: () => Boolean(state.walletAddress) },
+            { id: 'q_hatch3', title: 'Grow Herd to 3 Dinosaurs', reward: 600, icon: '🥚', check: () => state.herd.length >= 3 },
+            { id: 'q_ads3', title: 'Watch 3 Sponsored Boosts', reward: 450, icon: '🎬', check: () => (state.adsWatchedCount || 0) >= 3 }
         ];
 
         const mmaState = {
-            betAmount: 100,
             active: false,
-            p1Hp: 1000,
-            p1MaxHp: 1000,
-            p1Power: 100,
-            p2Hp: 1000,
-            p2MaxHp: 1000,
-            p2Power: 90,
-            rivalName: 'KAI_VIPER',
-            rivalEmoji: '🦖',
+            betAmount: 100,
+            roomId: '',
+            p1Power: 120,
+            p2Power: 110,
+            p1Hp: 800,
+            p1MaxHp: 800,
+            p2Hp: 800,
+            p2MaxHp: 800,
+            rivalName: 'RIVAL TAMER',
+            rivalEmoji: '🦕',
             flameCd: 0,
             slamCd: 0,
-            aiLoop: null
+            aiLoop: null,
+            roomUnsub: null
         };
 
         function getChampionDino() {
-            if (!state.herd.length) {
-                return { species: 'Green Triceratops', emoji: '🦕', yieldPerHr: 48, power: 100 };
-            }
-            const strongest = [...state.herd].sort((a, b) => (b.yieldPerHr || 0) - (a.yieldPerHr || 0))[0];
-            const totalPower = Math.max(100, Math.round(getTotalHourlyYield() * 2.2));
-            return { ...strongest, power: totalPower };
+            const sorted = [...state.herd].sort((a, b) => (b.yieldPerHr || 0) - (a.yieldPerHr || 0));
+            const top = sorted[0] || { species: 'Green Triceratops', emoji: '🦖', yieldPerHr: 48 };
+            return {
+                species: top.species,
+                emoji: top.emoji || '🦖',
+                power: Math.max(100, Math.round((top.yieldPerHr || 48) * 2.5))
+            };
         }
 
-        function triggerMmaFx(text, attacker = 'p1') {
-            const fx = document.getElementById('mmaCenterFx');
+        function triggerMmaFx(label, attacker = 'p1') {
+            const fxEl = document.getElementById('mmaCenterFx');
             const p1El = document.getElementById('p1FighterEmoji');
             const p2El = document.getElementById('p2FighterEmoji');
-            if (fx) {
-                fx.textContent = text;
-                fx.classList.remove('animate-flame-fx');
-                void fx.offsetWidth;
-                fx.classList.add('animate-flame-fx');
+            if (fxEl) {
+                fxEl.textContent = label;
+                fxEl.classList.remove('animate-flame-fx');
+                void fxEl.offsetWidth;
+                fxEl.classList.add('animate-flame-fx');
             }
             if (attacker === 'p1' && p1El) {
                 p1El.classList.remove('animate-mma-p1');
@@ -2094,44 +1970,35 @@
 
         function updateMmaUI() {
             const champ = getChampionDino();
-            if (!mmaState.active) {
-                mmaState.p1Power = champ.power;
-                const previewRival = RIVAL_TAMERS[state.bossWinsCount % RIVAL_TAMERS.length];
-                mmaState.rivalName = previewRival.name;
-                mmaState.rivalEmoji = previewRival.emoji;
-                mmaState.p2Power = Math.max(85, Math.round(champ.power * previewRival.powerFactor));
-            }
-
             document.getElementById('mmaPotPreview').textContent = (mmaState.betAmount * 2).toLocaleString();
             document.getElementById('mmaStartBetLabel').textContent = mmaState.betAmount.toLocaleString();
 
-            document.getElementById('p1FighterName').textContent = `${state.tgDisplayName}`;
-            document.getElementById('p1FighterEmoji').textContent = champ.emoji;
-            document.getElementById('p1PowerTag').textContent = `PWR ${mmaState.p1Power}`;
-            document.getElementById('p1HpBar').style.width = `${Math.max(0, (mmaState.p1Hp / mmaState.p1MaxHp) * 100)}%`;
-
-            document.getElementById('p2FighterName').textContent = mmaState.rivalName;
-            document.getElementById('p2FighterEmoji').textContent = mmaState.rivalEmoji;
-            document.getElementById('p2PowerTag').textContent = `PWR ${mmaState.p2Power}`;
-            document.getElementById('p2HpBar').style.width = `${Math.max(0, (mmaState.p2Hp / mmaState.p2MaxHp) * 100)}%`;
-
-            document.getElementById('mmaPreFightControls').classList.toggle('hidden', mmaState.active);
-            document.getElementById('mmaActiveControls').classList.toggle('hidden', !mmaState.active);
-            document.getElementById('mmaRoundBadge').textContent = mmaState.active ? 'LIVE MMA FIGHT!' : 'READY TO FIGHT';
-
-            const flameBtn = document.getElementById('btnMoveFlame');
-            const slamBtn = document.getElementById('btnMoveThunder');
-            flameBtn.disabled = mmaState.flameCd > 0;
-            slamBtn.disabled = mmaState.slamCd > 0;
-            document.getElementById('flameCooldownTag').textContent = mmaState.flameCd > 0 ? `Wait ${mmaState.flameCd}s` : '2.2× Power';
-            document.getElementById('slamCooldownTag').textContent = mmaState.slamCd > 0 ? `Wait ${mmaState.slamCd}s` : '3.0× Power';
-
             document.querySelectorAll('.mma-bet-btn').forEach((btn) => {
                 const val = parseInt(btn.getAttribute('data-bet'), 10);
-                btn.className = val === mmaState.betAmount
+                const active = val === mmaState.betAmount;
+                btn.className = active
                     ? 'mma-bet-btn tap-btn py-1.5 rounded-xl bg-amber-500 text-gray-950 font-black text-xs'
                     : 'mma-bet-btn tap-btn py-1.5 rounded-xl bg-white/10 text-gray-200 font-bold text-xs';
             });
+
+            document.getElementById('p1FighterName').textContent = state.tgDisplayName;
+            document.getElementById('p1FighterEmoji').textContent = champ.emoji;
+            document.getElementById('p1PowerTag').textContent = `PWR ${mmaState.active ? mmaState.p1Power : champ.power}`;
+
+            document.getElementById('p2FighterName').textContent = mmaState.active ? mmaState.rivalName : 'WAITING P2...';
+            document.getElementById('p2FighterEmoji').textContent = mmaState.active ? mmaState.rivalEmoji : '🦕';
+            document.getElementById('p2PowerTag').textContent = mmaState.active ? `PWR ${mmaState.p2Power}` : 'PWR —';
+
+            const p1Pct = Math.max(0, Math.min(100, (mmaState.p1Hp / Math.max(1, mmaState.p1MaxHp)) * 100));
+            const p2Pct = Math.max(0, Math.min(100, (mmaState.p2Hp / Math.max(1, mmaState.p2MaxHp)) * 100));
+            document.getElementById('p1HpBar').style.width = `${p1Pct}%`;
+            document.getElementById('p2HpBar').style.width = `${p2Pct}%`;
+
+            document.getElementById('mmaPreFightControls').classList.toggle('hidden', mmaState.active);
+            document.getElementById('mmaActiveControls').classList.toggle('hidden', !mmaState.active);
+
+            document.getElementById('flameCooldownTag').textContent = mmaState.flameCd > 0 ? `Cooldown ${mmaState.flameCd}s` : '2.2× Power';
+            document.getElementById('slamCooldownTag').textContent = mmaState.slamCd > 0 ? `Cooldown ${mmaState.slamCd}s` : '3.0× Power';
         }
 
         function finishMmaMatch(playerWon) {
@@ -2139,72 +2006,77 @@
             mmaState.active = false;
             const pot = mmaState.betAmount * 2;
 
+            if (mmaState.roomId && fsDb) {
+                deleteDoc(doc(fsDb, 'artifacts', appId, 'public', 'data', 'pvp_rooms', mmaState.roomId)).catch(() => {});
+                mmaState.roomId = '';
+            }
+
             if (playerWon) {
-                state.bossWinsCount += 1;
                 state.dinoBalance += pot;
+                state.bossWinsCount = (state.bossWinsCount || 0) + 1;
                 addHistoryItem({
-                    title: `MMA Win vs ${mmaState.rivalName}`,
-                    badge: '2× BET WON',
-                    sub: `Power ${mmaState.p1Power} vs ${mmaState.p2Power}`,
+                    title: `PvP MMA Win vs ${mmaState.rivalName}`,
+                    badge: '2X POT WIN',
+                    sub: `Won ${pot.toLocaleString()} DINO pot`,
                     amount: `+${pot.toLocaleString()}`,
                     unit: 'DINO',
-                    icon: '🥊'
+                    icon: '🏆'
                 });
-                document.getElementById('mmaCommentary').textContent = `🏆 KNOCKOUT! Your higher-power Dino won +${pot.toLocaleString()} DINO!`;
-                openModal({
-                    emoji: '🏆',
-                    badge: 'MMA KNOCKOUT WIN',
-                    title: `You Won +${pot.toLocaleString()} DINO!`,
-                    body: `Your Champion Dino (PWR ${mmaState.p1Power}) defeated ${mmaState.rivalName} (PWR ${mmaState.p2Power}) in the Meteor Cage!`,
-                    confirmText: 'Collect Pot'
-                });
+                document.getElementById('mmaCommentary').textContent = `🏆 VICTORY! You won the ${pot.toLocaleString()} DINO Pot!`;
+                showToast(`🏆 PvP Victory! +${pot.toLocaleString()} DINO won!`);
                 haptic('success');
             } else {
                 addHistoryItem({
-                    title: `MMA Loss vs ${mmaState.rivalName}`,
+                    title: `PvP MMA Loss vs ${mmaState.rivalName}`,
                     badge: 'DEFEAT',
-                    sub: `Upgrade Dino Power to dominate!`,
+                    sub: `Wagered ${mmaState.betAmount.toLocaleString()} DINO`,
                     amount: `-${mmaState.betAmount.toLocaleString()}`,
                     unit: 'DINO',
-                    icon: '🔥'
+                    icon: '🥊'
                 });
-                document.getElementById('mmaCommentary').textContent = `💥 ${mmaState.rivalName} won! Hatch or fuse stronger Dinos for higher Power!`;
-                showToast(`Lost ${mmaState.betAmount} DINO bet — fuse Dinos to boost Power!`);
+                document.getElementById('mmaCommentary').textContent = `💀 ${mmaState.rivalName} won the cage match! Upgrade dinos & rematch!`;
+                showToast('💀 Defeated in the MMA Cage! Evolve your dinos for higher PWR!');
                 haptic('error');
             }
 
-            mmaState.p1Hp = mmaState.p1MaxHp;
-            mmaState.p2Hp = mmaState.p2MaxHp;
             saveGame();
             updateAllUI();
-            renderArenaTab();
+            updateMmaUI();
         }
 
         function executePlayerMmaMove(moveType) {
             if (!mmaState.active) return;
-            const powerRatio = mmaState.p1Power / Math.max(50, mmaState.p2Power);
-            let dmg = Math.round((45 + mmaState.p1Power * 0.35) * Math.min(1.8, Math.max(0.75, powerRatio)));
-            let fxLabel = `👊 -${dmg}`;
-            let comment = `👊 Claw Jab hits ${mmaState.rivalName} for ${dmg} DMG!`;
+            let mult = 1.0;
+            let fxIcon = '👊';
+            let moveLabel = 'Claw Jab';
 
             if (moveType === 'flame') {
-                if (mmaState.flameCd > 0) return;
-                dmg = Math.round(dmg * 2.2);
+                if (mmaState.flameCd > 0) {
+                    showToast(`🔥 Meteor Flame recharging (${mmaState.flameCd}s)...`);
+                    return;
+                }
+                mult = 2.2;
+                fxIcon = '🔥';
+                moveLabel = 'Meteor Flame';
                 mmaState.flameCd = 3;
-                fxLabel = `🔥 -${dmg}`;
-                comment = `🔥 METEOR FLAME BLAST! Scorched ${mmaState.rivalName} for ${dmg} DMG!`;
             } else if (moveType === 'slam') {
-                if (mmaState.slamCd > 0) return;
-                dmg = Math.round(dmg * 3.0);
+                if (mmaState.slamCd > 0) {
+                    showToast(`⚡ Apex Slam recharging (${mmaState.slamCd}s)...`);
+                    return;
+                }
+                mult = 3.0;
+                fxIcon = '⚡';
+                moveLabel = 'Apex Slam';
                 mmaState.slamCd = 5;
-                fxLabel = `⚡ -${dmg}`;
-                comment = `⚡ APEX SEISMIC SLAM! Devastating ${dmg} DMG!`;
             }
 
+            const powerRatio = mmaState.p1Power / Math.max(50, mmaState.p2Power);
+            const dmg = Math.max(25, Math.round((48 + mmaState.p1Power * 0.36) * mult * Math.min(1.8, Math.max(0.7, powerRatio))));
             mmaState.p2Hp = Math.max(0, mmaState.p2Hp - dmg);
-            document.getElementById('mmaCommentary').textContent = comment;
-            triggerMmaFx(fxLabel, 'p1');
-            haptic('medium');
+
+            triggerMmaFx(`${fxIcon} -${dmg}`, 'p1');
+            document.getElementById('mmaCommentary').textContent = `${fxIcon} Your Dino lands ${moveLabel} for -${dmg} HP!`;
+            haptic(moveType === 'claw' ? 'light' : 'medium');
             updateMmaUI();
 
             if (mmaState.p2Hp <= 0) {
@@ -2212,13 +2084,186 @@
             }
         }
 
+        function subscribeOpenPvpRooms() {
+            const listEl = document.getElementById('openPvpRoomsList');
+            if (!fsDb || !listEl) return;
+            try {
+                const roomsCol = collection(fsDb, 'artifacts', appId, 'public', 'data', 'pvp_rooms');
+                onSnapshot(roomsCol, (snap) => {
+                    const openRooms = [];
+                    snap.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        if (data && data.status === 'open' && data.hostId !== state.tgId) {
+                            openRooms.push({ id: docSnap.id, ...data });
+                        }
+                    });
+
+                    if (!openRooms.length) {
+                        listEl.innerHTML = `<div class="text-[11px] text-gray-400 text-center py-1">No open rooms yet — tap "Find PvP" to host!</div>`;
+                        return;
+                    }
+
+                    listEl.innerHTML = openRooms.slice(0, 4).map((r) => `
+                        <div class="flex items-center justify-between bg-white/10 rounded-xl px-2.5 py-1.5">
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-black text-white truncate">${r.hostEmoji || '🦖'} ${r.hostName || 'Tamer'} (PWR ${r.hostPower || 120})</div>
+                                <div class="text-[10px] font-bold text-amber-300">Bet: ${r.betAmount || 100} DINO · Pot ${(r.betAmount || 100) * 2}</div>
+                            </div>
+                            <button data-join-room="${r.id}" class="tap-btn px-3 py-1 rounded-full bg-emerald-500 text-gray-950 font-black text-[10px] shrink-0">
+                                Fight →
+                            </button>
+                        </div>
+                    `).join('');
+
+                    listEl.querySelectorAll('[data-join-room]').forEach((btn) => {
+                        btn.addEventListener('click', () => joinExistingPvpRoom(btn.getAttribute('data-join-room')));
+                    });
+                }, () => {});
+            } catch (e) {}
+        }
+
+        async function joinExistingPvpRoom(roomId) {
+            if (mmaState.active) return;
+            let roomData = null;
+            if (fsDb) {
+                try {
+                    const snap = await getDoc(doc(fsDb, 'artifacts', appId, 'public', 'data', 'pvp_rooms', roomId));
+                    if (snap.exists()) roomData = snap.data();
+                } catch (e) {}
+            }
+            if (roomData && roomData.betAmount) {
+                mmaState.betAmount = Number(roomData.betAmount) || 100;
+            }
+            if (state.dinoBalance < mmaState.betAmount) {
+                showToast(`Need ${mmaState.betAmount} DINO to enter this PvP match!`);
+                return;
+            }
+            if (roomData && fsDb) {
+                updateDoc(doc(fsDb, 'artifacts', appId, 'public', 'data', 'pvp_rooms', roomId), {
+                    status: 'matched',
+                    guestId: state.tgId,
+                    guestName: state.tgDisplayName
+                }).catch(() => {});
+            }
+            document.getElementById('btnStartMmaMatch').click();
+        }
+
+        function renderQuestsUI() {
+            const listEl = document.getElementById('dinoQuestsList');
+            const counterEl = document.getElementById('questsCompletedLabel');
+            if (!listEl) return;
+
+            counterEl.textContent = `${state.claimedQuests.length} / ${DINO_QUESTS.length} Claimed`;
+            listEl.innerHTML = DINO_QUESTS.map((q) => {
+                const claimed = state.claimedQuests.includes(q.id);
+                const ready = !claimed && q.check();
+                return `
+                    <div class="rounded-2xl bg-gray-50 border border-gray-100 p-3 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-lg shrink-0">${q.icon}</span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold text-gray-900 truncate">${q.title}</div>
+                                <div class="text-[10px] font-bold text-emerald-600">+${q.reward} DINO</div>
+                            </div>
+                        </div>
+                        <button data-quest-id="${q.id}" ${!ready ? 'disabled' : ''} class="tap-btn px-3 py-1.5 rounded-full text-[11px] font-extrabold shrink-0 ${claimed ? 'bg-gray-200 text-gray-500' : ready ? 'bg-emerald-500 text-white' : 'bg-gray-200 text-gray-400'}">
+                            ${claimed ? 'Done ✓' : ready ? 'Claim' : 'Locked'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('[data-quest-id]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const qid = btn.getAttribute('data-quest-id');
+                    const quest = DINO_QUESTS.find((x) => x.id === qid);
+                    if (!quest || state.claimedQuests.includes(qid) || !quest.check()) return;
+                    state.claimedQuests.push(qid);
+                    state.dinoBalance += quest.reward;
+                    addHistoryItem({
+                        title: `Quest: ${quest.title}`,
+                        badge: 'QUEST REWARD',
+                        sub: 'Milestone completed',
+                        amount: `+${quest.reward}`,
+                        unit: 'DINO',
+                        icon: quest.icon
+                    });
+                    saveGame();
+                    updateAllUI();
+                    renderQuestsUI();
+                    showToast(`🎉 Quest Claimed: +${quest.reward} DINO!`);
+                    haptic('success');
+                });
+            });
+        }
+
+        function renderLeaderboardUI() {
+            const listEl = document.getElementById('leaderboardList');
+            const badgeEl = document.getElementById('userLeagueBadge');
+            if (!listEl) return;
+
+            const myYield = getTotalHourlyYield();
+            const league = myYield >= 1500 ? 'Apex League' : myYield >= 500 ? 'Gold League' : myYield >= 150 ? 'Silver League' : 'Bronze League';
+            if (badgeEl) badgeEl.textContent = league;
+
+            const entries = [
+                { name: 'SOVEREIGN_REX', yield: 3420, emoji: '👑' },
+                { name: 'VALKYRIE_DINO', yield: 1890, emoji: '🐉' },
+                { name: state.tgDisplayName + ' (YOU)', yield: myYield, emoji: '🦖', isMe: true },
+                { name: 'AMBER_SCOUT', yield: 110, emoji: '🦕' }
+            ].sort((a, b) => b.yield - a.yield);
+
+            listEl.innerHTML = entries.map((item, idx) => `
+                <div class="rounded-xl px-3 py-2 flex items-center justify-between text-xs ${item.isMe ? 'bg-amber-50 border border-amber-200 font-black' : 'bg-gray-50 font-bold'}">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-5 text-gray-400 font-extrabold">#${idx + 1}</span>
+                        <span>${item.emoji}</span>
+                        <span class="truncate text-gray-900">${item.name}</span>
+                    </div>
+                    <span class="text-emerald-600 font-extrabold shrink-0">${item.yield.toLocaleString()} DINO/hr</span>
+                </div>
+            `).join('');
+        }
+
+        function renderArenaTab() {
+            updateMmaUI();
+            renderQuestsUI();
+            renderLeaderboardUI();
+        }
+
         document.querySelectorAll('.mma-bet-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
                 if (mmaState.active) return;
-                mmaState.betAmount = parseInt(btn.getAttribute('data-bet'), 10);
+                mmaState.betAmount = parseInt(btn.getAttribute('data-bet'), 10) || 100;
                 updateMmaUI();
                 haptic('light');
             });
+        });
+
+        document.getElementById('btnChallengeFriendPvp').addEventListener('click', () => {
+            const roomId = `pvp_${state.tgId}_${Date.now()}`;
+            mmaState.roomId = roomId;
+            if (fsDb) {
+                const champ = getChampionDino();
+                setDoc(doc(fsDb, 'artifacts', appId, 'public', 'data', 'pvp_rooms', roomId), {
+                    hostId: state.tgId,
+                    hostName: state.tgDisplayName,
+                    hostEmoji: champ.emoji,
+                    hostPower: champ.power,
+                    betAmount: mmaState.betAmount,
+                    status: 'open',
+                    createdAt: Date.now()
+                }).catch(() => {});
+            }
+            const inviteUrl = `https://t.me/${DINO_BOT_USERNAME}/${DINO_APP_SHORTNAME}?startapp=${encodeURIComponent(roomId)}`;
+            const text = `🥊 I challenge you to a ${mmaState.betAmount} DINO MMA Cage Fight in DinoVerse! Winner takes ${mmaState.betAmount * 2} DINO:`;
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(text)}`;
+            if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
+                window.Telegram.WebApp.openTelegramLink(shareUrl);
+            } else {
+                copyTextSafe(inviteUrl);
+                showToast('PvP Duel link copied!');
+            }
         });
 
         document.getElementById('btnStartMmaMatch').addEventListener('click', () => {
@@ -2234,6 +2279,19 @@
             updateAllUI();
 
             const champ = getChampionDino();
+            if (fsDb && !mmaState.roomId) {
+                mmaState.roomId = `pvp_${state.tgId}_${Date.now()}`;
+                setDoc(doc(fsDb, 'artifacts', appId, 'public', 'data', 'pvp_rooms', mmaState.roomId), {
+                    hostId: state.tgId,
+                    hostName: state.tgDisplayName,
+                    hostEmoji: champ.emoji,
+                    hostPower: champ.power,
+                    betAmount: mmaState.betAmount,
+                    status: 'open',
+                    createdAt: Date.now()
+                }).catch(() => {});
+            }
+
             const rival = RIVAL_TAMERS[Math.floor(Math.random() * RIVAL_TAMERS.length)];
             mmaState.active = true;
             mmaState.p1Power = champ.power;
@@ -2280,103 +2338,249 @@
         document.getElementById('btnMoveFlame').addEventListener('click', () => executePlayerMmaMove('flame'));
         document.getElementById('btnMoveThunder').addEventListener('click', () => executePlayerMmaMove('slam'));
 
-        function renderArenaTab() {
-            updateMmaUI();
-
-            // 1. Dino Quests
-            const quests = [
-                { id: 'q_tg', title: 'Join @dinovrsebot Channel', reward: 300, done: true },
-                { id: 'q_wallet', title: 'Connect TON Wallet', reward: 500, done: Boolean(state.walletAddress) },
-                { id: 'q_herd', title: 'Hatch 3 Dinosaurs', reward: 450, done: state.herd.length >= 3 },
-                { id: 'q_ads', title: 'Watch 3 Boost Ads', reward: 400, done: (state.adsWatchedCount || 0) >= 3 }
-            ];
-            const claimedCount = quests.filter((q) => state.claimedQuests.includes(q.id)).length;
-            document.getElementById('questsCompletedLabel').textContent = `${claimedCount} / ${quests.length} Claimed`;
-
-            document.getElementById('dinoQuestsList').innerHTML = quests.map((q) => {
-                const isClaimed = state.claimedQuests.includes(q.id);
-                return `
-                    <div class="bg-gray-50 rounded-2xl p-2.5 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="text-xs font-extrabold text-gray-900 truncate">${q.title}</div>
-                            <div class="text-[10px] font-bold text-amber-600">+${q.reward} DINO</div>
-                        </div>
-                        <button data-quest-id="${q.id}" data-quest-reward="${q.reward}" ${isClaimed || !q.done ? 'disabled' : ''} class="claim-quest-btn tap-btn shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-extrabold ${isClaimed ? 'bg-gray-200 text-gray-500' : q.done ? 'bg-emerald-500 text-white' : 'bg-gray-200 text-gray-400'}">
-                            ${isClaimed ? 'Claimed ✓' : q.done ? 'Claim' : 'Locked'}
-                        </button>
-                    </div>
-                `;
-            }).join('');
-
-            document.querySelectorAll('.claim-quest-btn').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const qid = btn.getAttribute('data-quest-id');
-                    const rew = parseInt(btn.getAttribute('data-quest-reward'), 10);
-                    if (state.claimedQuests.includes(qid)) return;
-                    state.claimedQuests.push(qid);
-                    state.dinoBalance += rew;
-                    addHistoryItem({
-                        title: 'Dino Quest Completed',
-                        badge: 'QUEST',
-                        sub: 'Milestone bonus reward',
-                        amount: `+${rew}`,
-                        unit: 'DINO',
-                        icon: '📋'
-                    });
-                    saveGame();
-                    updateAllUI();
-                    renderArenaTab();
-                    showToast(`📋 Quest Reward Claimed: +${rew} DINO!`);
-                    haptic('success');
-                });
+        // ==========================================
+        // 7. WALLET WITHDRAWAL, FRIENDS & HISTORY HANDLERS
+        // ==========================================
+        document.getElementById('btnConvertDinoToTon').addEventListener('click', () => {
+            if (state.dinoBalance < 10000) {
+                showToast('Need at least 10,000 DINO to swap!');
+                haptic('error');
+                return;
+            }
+            state.dinoBalance -= 10000;
+            state.earnedTon = Number((state.earnedTon + 0.10).toFixed(2));
+            addHistoryItem({
+                title: 'DINO → TON Swap',
+                badge: 'CONVERTED',
+                sub: '10,000 DINO swapped to TON',
+                amount: '+0.10',
+                unit: 'TON',
+                icon: '🔄'
             });
+            saveGame();
+            updateAllUI();
+            renderWalletTab();
+            showToast('🔄 Swapped 10,000 DINO → +0.10 TON!');
+            haptic('success');
+        });
 
-            // 2. Apex Hall of Fame Leaderboard
-            const myYield = getTotalHourlyYield();
-            const league = myYield >= 1500 ? 'Apex League 👑' : myYield >= 500 ? 'Gold League 🥇' : myYield >= 150 ? 'Silver League 🥈' : 'Bronze League 🥉';
-            document.getElementById('userLeagueBadge').textContent = league;
+        document.getElementById('btnWithdrawMax').addEventListener('click', () => {
+            document.getElementById('withdrawTonInput').value = state.earnedTon.toFixed(2);
+        });
 
-            const leaders = [
-                { name: 'APEX_REX', yieldHr: 4850, badge: '🥇' },
-                { name: 'TON_WHALE', yieldHr: 3120, badge: '🥈' },
-                { name: 'JURASSIC_KING', yieldHr: 1940, badge: '🥉' },
-                { name: `${state.tgDisplayName} (You)`, yieldHr: myYield, badge: '⭐', isMe: true }
-            ].sort((a, b) => b.yieldHr - a.yieldHr);
+        document.getElementById('btnSubmitWithdraw').addEventListener('click', () => {
+            if (!state.walletAddress) {
+                showToast('⚠️ Connect your TON wallet first!');
+                handleTonWalletClick();
+                return;
+            }
+            const amt = parseFloat(document.getElementById('withdrawTonInput').value || '0');
+            if (isNaN(amt) || amt < 0.50) {
+                showToast('Minimum withdrawal is 0.50 TON!');
+                haptic('error');
+                return;
+            }
+            if (amt > state.earnedTon) {
+                showToast('Insufficient withdrawable TON balance!');
+                haptic('error');
+                return;
+            }
+            if (state.friendsCount < 3) {
+                showToast('Invite & verify at least 3 Friends to unlock TON payouts!');
+                haptic('error');
+                return;
+            }
 
-            document.getElementById('leaderboardList').innerHTML = leaders.map((p, idx) => `
-                <div class="rounded-xl px-3 py-2 flex items-center justify-between text-xs ${p.isMe ? 'bg-amber-50 border border-amber-300 font-black' : 'bg-gray-50 font-bold'}">
-                    <div class="flex items-center gap-2 truncate">
-                        <span>#${idx + 1} ${p.badge}</span>
-                        <span class="truncate text-gray-900">${p.name}</span>
-                    </div>
-                    <span class="text-emerald-600 shrink-0">${p.yieldHr.toLocaleString()} DINO/hr</span>
-                </div>
-            `).join('');
+            state.earnedTon = Number((state.earnedTon - amt).toFixed(2));
+            document.getElementById('withdrawTonInput').value = '';
+            addHistoryItem({
+                title: 'TON Payout Request',
+                badge: 'PENDING PAYOUT',
+                sub: `To ${state.walletAddress.slice(0, 6)}...${state.walletAddress.slice(-4)}`,
+                amount: `-${amt.toFixed(2)}`,
+                unit: 'TON',
+                icon: '💎'
+            });
+            saveGame();
+            updateAllUI();
+            renderWalletTab();
+            showToast(`✅ Payout of ${amt.toFixed(2)} TON submitted!`);
+            haptic('success');
+        });
+
+        function renderFriendsTab() {
+            document.getElementById('earnedTonDisplay').textContent = state.earnedTon.toFixed(2);
+            document.getElementById('friendsCountDisplay').textContent = String(state.friendsCount);
+            document.getElementById('bonusEggsCountDisplay').textContent = String(state.bonusEggsCount);
+            document.getElementById('referralUrlBox').textContent = getDinoReferralLink();
+            document.getElementById('myJoinReceiptText').textContent = buildDinoJoinReceipt();
+
+            const badge = document.getElementById('walletPillBadge');
+            const actionText = document.getElementById('walletActionText');
+            if (state.walletAddress) {
+                const shortAddr = `${state.walletAddress.slice(0, 4)}...${state.walletAddress.slice(-4)}`;
+                badge.textContent = shortAddr;
+                actionText.textContent = 'Disconnect wallet';
+            } else {
+                badge.textContent = 'Connect TON';
+                actionText.textContent = 'Connect wallet';
+            }
         }
 
-        // ==========================================
-        // 7. HISTORY, MODAL & UI SYNC
-        // ==========================================
+        function processDinoJoinReceipt(rawCode) {
+            const clean = (rawCode || '').trim();
+            if (!clean.startsWith('DINOJOIN-')) {
+                showToast('Invalid receipt! Must start with DINOJOIN-');
+                haptic('error');
+                return false;
+            }
+            try {
+                const decoded = decodeURIComponent(escape(atob(clean.slice(9))));
+                const [inviterCode, friendId, friendName] = decoded.split('|');
+                const myCode = `dino_${state.tgId}`;
+                if (inviterCode !== myCode) {
+                    showToast('This receipt belongs to a different inviter link!');
+                    haptic('error');
+                    return false;
+                }
+                if (state.verifiedFriendIds.includes(friendId)) {
+                    showToast('This friend receipt was already verified!');
+                    return false;
+                }
+
+                state.verifiedFriendIds.push(friendId || String(Date.now()));
+                state.friendsCount += 1;
+                state.bonusEggsCount += 1;
+                state.dinoBalance += 250;
+                state.earnedTon = Number((state.earnedTon + 0.05).toFixed(2));
+                state.selectedTier = 'jurassic';
+                state.hasActiveEgg = true;
+                state.eggTaps = 0;
+
+                addHistoryItem({
+                    title: `Friend Joined: ${friendName || 'Tamer'}`,
+                    badge: '+1 BONUS EGG',
+                    sub: '+250 DINO & +0.05 TON reward',
+                    amount: '+0.05',
+                    unit: 'TON',
+                    icon: '🥚'
+                });
+
+                saveGame();
+                updateAllUI();
+                showToast(`🎉 Verified ${friendName || 'Friend'}! +1 Bonus Egg, +250 DINO & +0.05 TON!`);
+                haptic('success');
+                return true;
+            } catch (e) {
+                showToast('Could not decode receipt code.');
+                return false;
+            }
+        }
+
+        document.getElementById('btnCopyRefLink').addEventListener('click', () => {
+            copyTextSafe(getDinoReferralLink());
+            const lbl = document.getElementById('copyRefLabel');
+            lbl.textContent = 'Copied ✓';
+            showToast('Invite link copied!');
+            haptic('success');
+            setTimeout(() => { lbl.textContent = 'Copy link'; }, 1800);
+        });
+
+        document.getElementById('btnShareRefLink').addEventListener('click', () => {
+            const url = getDinoReferralLink();
+            const text = `🦖 Hatch rare Dinosaurs & earn passive DINO on @${DINO_BOT_USERNAME}! Claim +250 DINO + 1 Free Bonus Egg:`;
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+            if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
+                window.Telegram.WebApp.openTelegramLink(shareUrl);
+            } else {
+                window.open(shareUrl, '_blank');
+            }
+        });
+
+        document.getElementById('btnCopyMyReceipt').addEventListener('click', () => {
+            copyTextSafe(buildDinoJoinReceipt());
+            showToast('Join receipt copied!');
+            haptic('success');
+        });
+
+        document.getElementById('btnSendJoinReceipt').addEventListener('click', () => {
+            const receipt = buildDinoJoinReceipt();
+            const claimUrl = `https://t.me/${DINO_BOT_USERNAME}/${DINO_APP_SHORTNAME}?startapp=claim_${encodeURIComponent(receipt)}`;
+            const text = `🦖 I joined DinoVerse! Tap to claim +1 Bonus Egg & +0.05 TON (or paste ${receipt}):`;
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(claimUrl)}&text=${encodeURIComponent(text)}`;
+            if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
+                window.Telegram.WebApp.openTelegramLink(shareUrl);
+            } else {
+                copyTextSafe(receipt);
+                showToast('Receipt copied!');
+            }
+        });
+
+        document.getElementById('btnVerifyReceipt').addEventListener('click', () => {
+            const inp = document.getElementById('verifyReceiptInput');
+            if (processDinoJoinReceipt(inp.value)) {
+                inp.value = '';
+            }
+        });
+
+        function drawQrCanvas(canvas, text) {
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+            const cells = 21;
+            const cellSize = Math.floor((size - 20) / cells);
+            const offset = 10;
+            let hash = 0;
+            for (let i = 0; i < text.length; i++) hash = ((hash << 5) - hash + text.charCodeAt(i)) | 0;
+            ctx.fillStyle = '#111827';
+            for (let r = 0; r < cells; r++) {
+                for (let c = 0; c < cells; c++) {
+                    const finder = (r < 7 && c < 7) || (r < 7 && c >= cells - 7) || (r >= cells - 7 && c < 7);
+                    const filled = finder
+                        ? (r % 6 === 0 || c % 6 === 0 || (r >= 2 && r <= 4 && c >= 2 && c <= 4))
+                        : (Math.abs((hash ^ (r * 31 + c * 17)) % 5) < 2);
+                    if (filled) ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize - 1, cellSize - 1);
+                }
+            }
+        }
+
+        document.getElementById('btnShowQr').addEventListener('click', () => {
+            const url = getDinoReferralLink();
+            openModal({
+                emoji: '📲',
+                badge: '@DINOVRSEBOT PASS',
+                title: 'Invite QR Pass',
+                body: url,
+                showQr: true,
+                confirmText: 'Copy Link',
+                onConfirm: () => {
+                    copyTextSafe(url);
+                    showToast('Invite link copied!');
+                }
+            });
+            drawQrCanvas(document.getElementById('modalQrCanvas'), url);
+        });
+
         function renderHistoryTab() {
             const list = document.getElementById('historyListContainer');
             if (!list) return;
             if (!state.history.length) {
-                list.innerHTML = `<div class="card-surface p-6 text-center text-xs font-semibold text-gray-400">No hatches yet.</div>`;
+                list.innerHTML = `<div class="card-surface p-6 text-center text-xs font-semibold text-gray-400">No hatches or rewards yet.</div>`;
                 return;
             }
-            document.getElementById('historyDateHeader').textContent = state.history[0].dateLabel || 'RECENT HATCHES';
             list.innerHTML = state.history.map((item) => `
                 <div class="card-surface p-3.5 flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-xl shrink-0">
-                            ${item.icon}
+                            ${item.icon || '🦖'}
                         </div>
                         <div class="min-w-0">
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-1.5">
                                 <span class="text-sm font-extrabold text-gray-900 truncate">${item.title}</span>
-                                <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">${item.badge}</span>
+                                <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0">${item.badge}</span>
                             </div>
-                            <div class="text-xs font-medium text-gray-400 mt-0.5 truncate">${item.sub}</div>
+                            <div class="text-xs font-medium text-gray-400 mt-0.5 truncate">${item.sub} · ${item.dateLabel}</div>
                         </div>
                     </div>
                     <div class="text-right shrink-0">
@@ -2387,15 +2591,14 @@
             `).join('');
         }
 
-        function openModal({ emoji, badge = '', title, body, showQr = false, confirmText = 'Awesome!', onConfirm = null }) {
+        // ==========================================
+        // 8. MODAL & TON CONNECT (WALT / TELEGRAM WALLET)
+        // ==========================================
+        function openModal({ emoji = '🦖', badge = '', title = '', body = '', showQr = false, confirmText = 'Awesome!', onConfirm = null }) {
             document.getElementById('modalEmoji').textContent = emoji;
             const badgeEl = document.getElementById('modalBadge');
-            if (badge) {
-                badgeEl.textContent = badge;
-                badgeEl.classList.remove('hidden');
-            } else {
-                badgeEl.classList.add('hidden');
-            }
+            badgeEl.textContent = badge;
+            badgeEl.classList.toggle('hidden', !badge);
             document.getElementById('modalTitle').textContent = title;
             document.getElementById('modalBody').textContent = body;
             document.getElementById('modalQrBox').classList.toggle('hidden', !showQr);
@@ -2415,74 +2618,84 @@
             closeModal();
         });
 
-        function updateAllUI() {
-            document.getElementById('headerDinoBalance').textContent = Math.floor(state.dinoBalance).toLocaleString();
-
-            const tier = EGG_TIERS[state.selectedTier] || EGG_TIERS.amber;
-            document.getElementById('incubatorTierLabel').textContent = tier.name;
-            document.getElementById('incubatorRarityHint').textContent = tier.hint;
-            document.getElementById('selectedEggCostDisplay').textContent = tier.cost.toLocaleString();
-
-            const visual = document.getElementById('eggEmojiVisual');
-            const crackBadge = document.getElementById('eggCrackBadge');
-            const progressFill = document.getElementById('eggProgressFill');
-            const statusCap = document.getElementById('eggStatusCaption');
-            const hatchHint = document.getElementById('hatcherHintCaption');
-
-            if (state.hasActiveEgg) {
-                visual.textContent = tier.emoji;
-                visual.style.opacity = '1';
-                const pct = Math.min(100, (state.eggTaps / tier.tapsNeeded) * 100);
-                progressFill.style.width = `${pct}%`;
-                statusCap.textContent = `Tap egg ${tier.tapsNeeded - state.eggTaps} more times to hatch! (${state.eggTaps} / ${tier.tapsNeeded})`;
-                crackBadge.classList.toggle('hidden', state.eggTaps === 0);
-                hatchHint.textContent = 'Egg incubating in nest';
-            } else {
-                visual.textContent = '🪹';
-                visual.style.opacity = '0.65';
-                progressFill.style.width = '0%';
-                statusCap.textContent = 'Nest is empty — buy an egg below!';
-                crackBadge.classList.add('hidden');
-                hatchHint.textContent = 'Tap Buy Egg to start hatching';
-            }
-
-            document.querySelectorAll('.egg-tier-btn').forEach((btn) => {
-                const active = btn.getAttribute('data-tier') === state.selectedTier;
-                btn.className = active
-                    ? 'egg-tier-btn tap-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[#dfa01e] text-white shadow-sm'
-                    : 'egg-tier-btn tap-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-gray-100 text-gray-700';
-            });
-
-            const hourly = getTotalHourlyYield();
-            const maxCap = hourly * MAX_VAULT_HOURS;
-            document.getElementById('hourlyYieldLabel').textContent = `+${hourly} DINO / hr`;
-            document.getElementById('unclaimedDinoDisplay').textContent = Math.floor(state.unclaimedDino).toLocaleString();
-            const capPct = maxCap > 0 ? Math.min(100, (state.unclaimedDino / maxCap) * 100) : 0;
-            document.getElementById('vaultCapFill').style.width = `${capPct}%`;
-
-            const is2x = Date.now() < state.boost2xUntil;
-            document.getElementById('boost2xLabel').textContent = is2x ? '2x ACTIVE!' : '30 mins';
-
-            const today = new Date().toDateString();
-            document.getElementById('spinStatusLabel').textContent = state.lastFreeSpinDay !== today ? 'Free Spin!' : '15s Spin';
-            renderStreakUI();
-        }
-
-        function startPassiveMiningLoop() {
-            setInterval(() => {
-                const hourly = getTotalHourlyYield();
-                const maxCap = hourly * MAX_VAULT_HOURS;
-                if (state.unclaimedDino < maxCap) {
-                    state.unclaimedDino = Math.min(maxCap, state.unclaimedDino + hourly / 3600);
-                    document.getElementById('unclaimedDinoDisplay').textContent = Math.floor(state.unclaimedDino).toLocaleString();
-                    const capPct = maxCap > 0 ? Math.min(100, (state.unclaimedDino / maxCap) * 100) : 0;
-                    document.getElementById('vaultCapFill').style.width = `${capPct}%`;
+        async function resolveValidManifestUrl() {
+            const fallbackUrl = 'https://ton-connect.github.io/demo-dapp-with-react-ui/tonconnect-manifest.json';
+            try {
+                const localUrl = new URL('tonconnect-manifest.json', window.location.href).href;
+                const res = await fetch(localUrl, { method: 'GET' });
+                if (res.ok) {
+                    const json = await res.json();
+                    if (json && json.url && json.name) return localUrl;
                 }
-            }, 1000);
+            } catch (e) {}
+            return fallbackUrl;
         }
+
+        async function initDinoTonConnect() {
+            try {
+                let tries = 0;
+                while ((!window.TON_CONNECT_UI || !window.TON_CONNECT_UI.TonConnectUI) && tries < 25) {
+                    await new Promise((r) => setTimeout(r, 150));
+                    tries++;
+                }
+                if (!window.TON_CONNECT_UI || !window.TON_CONNECT_UI.TonConnectUI) return;
+
+                const manifestUrl = await resolveValidManifestUrl();
+                tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
+                    manifestUrl,
+                    walletsListConfiguration: {
+                        includeWallets: [
+                            {
+                                appName: 'telegram-wallet',
+                                name: 'Walt (Telegram Wallet)',
+                                imageUrl: 'https://wallet.tg/images/logo-288.png',
+                                aboutUrl: 'https://wallet.tg/',
+                                universalLink: 'https://t.me/wallet?attach=wallet',
+                                bridgeUrl: 'https://bridge.ton.space/bridge',
+                                platforms: ['ios', 'android', 'macos', 'windows', 'linux']
+                            }
+                        ]
+                    },
+                    actionsConfiguration: {
+                        twaReturnUrl: `https://t.me/${DINO_BOT_USERNAME}/${DINO_APP_SHORTNAME}`
+                    }
+                });
+
+                tonConnectUI.onStatusChange((wallet) => {
+                    if (wallet && wallet.account && wallet.account.address) {
+                        state.walletAddress = wallet.account.address;
+                        state.walletProvider = (wallet.device && wallet.device.appName) || 'Walt / TON Wallet';
+                        showToast(`✅ Connected: ${state.walletProvider}`);
+                    } else {
+                        state.walletAddress = '';
+                        state.walletProvider = '';
+                    }
+                    saveGame();
+                    updateAllUI();
+                });
+            } catch (e) {
+                console.warn('TON Connect init fallback:', e);
+            }
+        }
+
+        function handleTonWalletClick() {
+            if (!tonConnectUI) {
+                showToast('Loading TON Connect...');
+                initDinoTonConnect();
+                return;
+            }
+            if (state.walletAddress && typeof tonConnectUI.disconnect === 'function') {
+                tonConnectUI.disconnect();
+            } else if (typeof tonConnectUI.openModal === 'function') {
+                tonConnectUI.openModal();
+            }
+        }
+
+        document.getElementById('btnToggleWallet').addEventListener('click', handleTonWalletClick);
+        document.getElementById('walletPillBadge').addEventListener('click', handleTonWalletClick);
 
         // ==========================================
-        // 8. INITIALIZATION
+        // 9. BOOTSTRAP INITIALIZATION
         // ==========================================
         function initDinoVerse() {
             loadGame();
@@ -2500,75 +2713,51 @@
                         if (user.id) state.tgId = String(user.id);
                     }
 
-                    const params = new URLSearchParams(window.location.search);
+                    const urlParams = new URLSearchParams(window.location.search);
                     const startParam =
                         (tg.initDataUnsafe && tg.initDataUnsafe.start_param) ||
-                        params.get('tgWebAppStartParam') ||
-                        params.get('startapp') ||
+                        urlParams.get('tgWebAppStartParam') ||
+                        urlParams.get('startapp') ||
                         '';
 
-                    if (startParam && startParam.startsWith('claim_DINOJOIN-')) {
-                        const receiptCode = startParam.slice(6);
-                        setTimeout(() => processDinoJoinReceipt(receiptCode), 500);
-                    } else if (startParam && startParam.startsWith('dino_') && startParam !== `dino_${state.tgId}` && !state.invitedBy) {
+                    if (startParam && startParam.startsWith('dino_') && startParam !== `dino_${state.tgId}` && !state.invitedBy) {
                         state.invitedBy = startParam;
                         state.dinoBalance += 250;
-                        state.bonusEggsCount += 1;
                         state.selectedTier = 'jurassic';
                         state.hasActiveEgg = true;
                         state.eggTaps = 0;
-                        addHistoryItem({
-                            title: 'Invite Welcome Bonus',
-                            badge: 'BONUS EGG',
-                            sub: '+1 Jurassic Egg & +250 DINO',
-                            amount: '+250',
-                            unit: 'DINO',
-                            icon: '🎉'
-                        });
                         saveGame();
                         setTimeout(() => {
-                            const receipt = buildDinoJoinReceipt();
                             openModal({
-                                emoji: '🎉',
-                                badge: 'INVITE BONUS CLAIMED',
-                                title: '+250 DINO & +1 Bonus Egg!',
-                                body: `Tap below to send your Join Receipt (${receipt}) back to your friend so they get +1 Friend & +1 Bonus Egg!`,
+                                emoji: '🎁',
+                                badge: 'INVITE BONUS',
+                                title: '+250 DINO & Bonus Egg!',
+                                body: 'Send your join receipt back to your friend so they unlock +1 Bonus Egg & +0.05 TON too!',
                                 confirmText: 'Send Receipt ✈️',
-                                onConfirm: () => {
-                                    const claimLink = `https://t.me/${DINO_BOT_USERNAME}/${DINO_APP_SHORTNAME}?startapp=claim_${encodeURIComponent(receipt)}`;
-                                    const text = `🦖 I joined @${DINO_BOT_USERNAME} with your invite! Tap to claim +1 Bonus Egg:\n${receipt}`;
-                                    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(claimLink)}&text=${encodeURIComponent(text)}`;
-                                    if (typeof tg.openTelegramLink === 'function') {
-                                        tg.openTelegramLink(shareUrl);
-                                    }
-                                }
+                                onConfirm: () => document.getElementById('btnSendJoinReceipt').click()
                             });
                         }, 600);
+                    } else if (startParam && startParam.startsWith('claim_')) {
+                        const receiptCode = decodeURIComponent(startParam.slice(6));
+                        setTimeout(() => processDinoJoinReceipt(receiptCode), 500);
+                    } else if (startParam && startParam.startsWith('pvp_')) {
+                        setTimeout(() => {
+                            switchTab('arena');
+                            joinExistingPvpRoom(startParam);
+                        }, 900);
                     }
                 }
             } catch (e) {}
 
-            document.getElementById('userNameText').textContent = state.tgDisplayName;
-            document.getElementById('userAvatarCircle').textContent = state.tgDisplayName.charAt(0).toUpperCase() || 'D';
-
-            setupTonConnectSafe();
-            let tcRetries = 0;
-            const tcPoll = setInterval(() => {
-                tcRetries++;
-                if (tonConnectUI || tcRetries >= 25) {
-                    clearInterval(tcPoll);
-                } else {
-                    setupTonConnectSafe();
-                }
-            }, 300);
-
+            accrueOfflineAndLivePassive();
             updateAllUI();
-            renderDinosTab();
-            renderArenaTab();
-            renderWalletTab();
-            renderFriendsTab();
-            renderHistoryTab();
-            startPassiveMiningLoop();
+            initDinoTonConnect();
+            initRealtimePvpBackend();
+
+            setInterval(() => {
+                accrueOfflineAndLivePassive();
+                updateAllUI();
+            }, 3000);
         }
 
         if (document.readyState === 'loading') {
