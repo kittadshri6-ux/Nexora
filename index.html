@@ -672,14 +672,6 @@
                     </div>
                 </div>
 
-                <!-- Interactive Running Dino Canvas -->
-                <div class="relative rounded-2xl overflow-hidden border border-amber-400/30 bg-slate-950">
-                    <canvas id="dinoRunnerCanvas" class="w-full h-44 block"></canvas>
-                    <div id="runnerHintOverlay" class="absolute bottom-2 inset-x-0 text-center text-[10px] font-extrabold text-amber-200/90 pointer-events-none">
-                        🦘 Jump over Rocks · 🔥 Blast Crates &amp; Bats with Flame!
-                    </div>
-                </div>
-
                 <!-- Pre-Run Start Button -->
                 <div id="runnerStartControls" class="flex flex-col gap-2">
                     <button id="btnStartDinoRun" class="tap-btn w-full py-3.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-gray-950 font-black text-sm shadow-md">
@@ -1463,7 +1455,124 @@
             switchTab('wallet');
             showToast('💎 Top up via Walt (TON) or Telegram Stars to unlock Apex Eggs!');
         });
-// ... existing code ... -->
+
+        document.getElementById('btnCollectPassive').addEventListener('click', () => {
+            updatePassiveAccumulation();
+            const amt = Math.floor(state.unclaimedPassiveDino);
+            if (amt <= 0) {
+                showToast('Vault is still filling up — check back soon!');
+                return;
+            }
+            state.dinoBalance += amt;
+            state.unclaimedPassiveDino = 0;
+            addHistoryItem({
+                title: 'Passive Dino Vault',
+                badge: 'HARVEST',
+                sub: 'Collected 4h vault yield',
+                amount: `+${amt.toLocaleString()}`,
+                unit: 'DINO',
+                icon: '🌿'
+            });
+            saveGame();
+            updateAllUI();
+            showToast(`🌿 Harvested +${amt.toLocaleString()} DINO!`);
+            haptic('success');
+        });
+
+        document.getElementById('btnClaimStreak').addEventListener('click', () => {
+            const todayStr = new Date().toISOString().slice(0, 10);
+            if (state.lastStreakDate === todayStr) return;
+            const reward = STREAK_REWARDS[(state.streakDay - 1) % STREAK_REWARDS.length];
+            if (reward.dino) state.dinoBalance += reward.dino;
+            if (reward.ton) state.tonBalance = Number((state.tonBalance + reward.ton).toFixed(2));
+            if (reward.egg) placeEggInNest(reward.egg);
+
+            state.lastStreakDate = todayStr;
+            addHistoryItem({
+                title: `Amber Streak (${reward.label})`,
+                badge: 'STREAK',
+                sub: `Daily check-in reward (${reward.rewardText})`,
+                amount: reward.dino ? `+${reward.dino}` : reward.rewardText,
+                unit: reward.dino ? 'DINO' : 'BONUS',
+                icon: '🔥'
+            });
+            state.streakDay = state.streakDay >= 7 ? 1 : state.streakDay + 1;
+            saveGame();
+            updateAllUI();
+            showToast(`🔥 ${reward.label} Streak Claimed!`);
+            haptic('success');
+        });
+
+        document.getElementById('btnBoostWarm').addEventListener('click', () => startSponsoredBoost('warm', '🔥 Warming Incubator (+4 Taps)'));
+        document.getElementById('btnBoost2x').addEventListener('click', () => startSponsoredBoost('2x', '🌿 Activating 2x Passive Yield (30m)'));
+        document.getElementById('btnBoostDaily').addEventListener('click', () => startSponsoredBoost('daily', '🎁 Unlocking +200 DINO Daily Gift'));
+        document.getElementById('btnSpinWheel').addEventListener('click', () => startSponsoredBoost('spin', '🎰 Spinning Lucky Dino Wheel'));
+
+        document.getElementById('btnAdContinue').addEventListener('click', () => {
+            document.getElementById('adCountdownModal').classList.add('hidden');
+            if (pendingBoostType) {
+                const type = pendingBoostType;
+                pendingBoostType = null;
+                applyBoostReward(type);
+            }
+        });
+
+        document.querySelectorAll('.dino-filter-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.dinoFilter = btn.getAttribute('data-filter');
+                renderDinosTab();
+                haptic('light');
+            });
+        });
+
+        document.getElementById('btnFuseCommon').addEventListener('click', () => {
+            const commons = state.dinos.filter((d) => d.rarity === 'Common');
+            if (commons.length < 2 || state.dinoBalance < 200) {
+                showToast('Need 2 Common Dinos + 200 DINO to fuse!');
+                return;
+            }
+            state.dinoBalance -= 200;
+            let removed = 0;
+            state.dinos = state.dinos.filter((d) => {
+                if (d.rarity === 'Common' && removed < 2) {
+                    removed++;
+                    return false;
+                }
+                return true;
+            });
+            const serial = `#${String(state.dinos.length + 1).padStart(3, '0')}`;
+            state.dinos.unshift({ id: 'd_fuse_' + Date.now(), species: 'Velociraptor', rarity: 'Rare', yieldPerHr: 140, emoji: '🦖', serial });
+            addHistoryItem({ title: `Fused Velociraptor ${serial}`, badge: 'EVOLVED', sub: 'Merged 2 Common Dinos', amount: '+140', unit: 'DINO/hr', icon: '🧬' });
+            saveGame();
+            updateAllUI();
+            showToast('🧬 Evolved into Rare Velociraptor (+140 DINO/hr)!');
+            haptic('success');
+        });
+
+        document.getElementById('btnFuseRare').addEventListener('click', () => {
+            const rares = state.dinos.filter((d) => d.rarity === 'Rare');
+            if (rares.length < 2 || state.dinoBalance < 600) {
+                showToast('Need 2 Rare Dinos + 600 DINO to fuse!');
+                return;
+            }
+            state.dinoBalance -= 600;
+            let removed = 0;
+            state.dinos = state.dinos.filter((d) => {
+                if (d.rarity === 'Rare' && removed < 2) {
+                    removed++;
+                    return false;
+                }
+                return true;
+            });
+            const serial = `#${String(state.dinos.length + 1).padStart(3, '0')}`;
+            state.dinos.unshift({ id: 'd_fuse_' + Date.now(), species: 'Celestial Rex', rarity: 'Mythic', yieldPerHr: 520, emoji: '🐉', serial });
+            addHistoryItem({ title: `Fused Celestial Rex ${serial}`, badge: 'MYTHIC NFT', sub: 'Merged 2 Rare Dinos', amount: '+520', unit: 'DINO/hr', icon: '👑' });
+            saveGame();
+            updateAllUI();
+            showToast('👑 Evolved into Mythic Celestial Rex (+520 DINO/hr)!');
+            haptic('success');
+        });
+
         // ==========================================
         // 6. DINO FLAME RUNNER (EASY / HARD / COMPLEX MODES), QUESTS & LEADERBOARD
         // ==========================================
@@ -2142,13 +2251,21 @@
                     hard: 'runner-mode-btn tap-btn py-1.5 rounded-lg bg-amber-500 text-gray-950 font-black text-[11px]',
                     complex: 'runner-mode-btn tap-btn py-1.5 rounded-lg bg-rose-500 text-white font-black text-[11px]'
                 };
+                const modeHints = {
+                    easy: '🟢 Easy: Jump Lava Rocks · 🔥 Flame Wooden Crates (10× Max)',
+                    hard: '🟠 Hard: Faster! Dodge Lava Pits & Blast Swooping Bats (15× Max)',
+                    complex: '🔴 Complex: Extreme Speed! Double Rocks & 2-Hit Totems (25× Max)'
+                };
                 document.querySelectorAll('.runner-mode-btn').forEach((b) => {
                     const m = b.getAttribute('data-mode');
                     b.className = m === runnerState.mode
                         ? activeClasses[m]
                         : 'runner-mode-btn tap-btn py-1.5 rounded-lg text-gray-300 font-bold text-[11px]';
                 });
+                const hintEl = document.getElementById('runnerHintOverlay');
+                if (hintEl) hintEl.textContent = modeHints[runnerState.mode] || modeHints.easy;
                 renderRunnerStepTrack();
+                drawDinoRunnerCanvas(0);
                 haptic('light');
             });
         });
