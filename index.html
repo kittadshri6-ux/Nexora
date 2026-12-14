@@ -397,10 +397,10 @@
             <!-- Deposit / Withdraw Mode Switcher -->
             <div class="grid grid-cols-2 gap-2 bg-gray-200/80 p-1.5 rounded-2xl">
                 <button id="btnModeDeposit" class="tap-btn py-2.5 rounded-xl bg-white text-gray-950 font-extrabold text-xs shadow-xs">
-                    ⬇️ Deposit TON
+                    ⬇️ Deposit (TON / ⭐)
                 </button>
                 <button id="btnModeWithdraw" class="tap-btn py-2.5 rounded-xl text-gray-600 font-bold text-xs">
-                    ⬆️ Withdraw TON
+                    ⬆️ Withdraw (TON / ⭐)
                 </button>
             </div>
 
@@ -473,24 +473,32 @@
                         <span class="text-[10px] font-bold text-emerald-600">+3,500 DINO</span>
                     </button>
                     <button data-stars="1000" data-dino="16000" class="stars-pack-btn tap-btn card-surface p-3 flex flex-col items-center text-center border border-purple-200">
-                        <span class="text-lg">💫</span>
+                        <span class="text-lg">👑</span>
                         <span class="text-xs font-black text-gray-900 mt-0.5">1,000 Stars</span>
-                        <span class="text-[10px] font-bold text-purple-700">+16K DINO</span>
+                        <span class="text-[10px] font-bold text-purple-700">+16,000 DINO</span>
                     </button>
-                </div>
-
-                <div class="rounded-2xl bg-sky-50 border border-sky-200 px-3.5 py-2.5 text-[11px] font-semibold text-sky-900">
-                    🔒 DINO coins are credited automatically <strong>only after</strong> your Walt (TON) transaction or Telegram Stars payment is confirmed.
                 </div>
             </div>
 
-            <!-- SECTION B: WITHDRAW TON & DINO CONVERTER -->
+            <!-- SECTION B: WITHDRAW TON & TELEGRAM STARS -->
             <div id="walletWithdrawSection" class="hidden flex flex-col gap-3">
-                <!-- Convert DINO -> TON -->
+                <!-- Payout Method Selector: Walt TON vs Telegram Stars -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btnWithdrawMethodTon" class="tap-btn py-2.5 px-3 rounded-2xl bg-sky-50 border-2 border-sky-400 text-sky-900 font-extrabold text-xs flex items-center justify-center gap-1.5">
+                        <span>💎</span>
+                        <span>Walt (TON)</span>
+                    </button>
+                    <button id="btnWithdrawMethodStars" class="tap-btn py-2.5 px-3 rounded-2xl bg-white border-2 border-gray-200 text-gray-700 font-bold text-xs flex items-center justify-center gap-1.5">
+                        <span>⭐</span>
+                        <span>Telegram Stars</span>
+                    </button>
+                </div>
+
+                <!-- Convert DINO -> TON or Stars -->
                 <div class="card-surface p-4 flex items-center justify-between gap-3">
                     <div>
-                        <div class="text-xs font-extrabold text-gray-900">Convert DINO → TON</div>
-                        <div class="text-[11px] font-medium text-gray-500 mt-0.5">Rate: 10,000 DINO = 0.10 TON</div>
+                        <div id="swapCardTitle" class="text-xs font-extrabold text-gray-900">Convert DINO → TON</div>
+                        <div id="swapCardSub" class="text-[11px] font-medium text-gray-500 mt-0.5">Rate: 10,000 DINO = 0.10 TON</div>
                     </div>
                     <button id="btnConvertDinoToTon" class="tap-btn px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shrink-0">
                         Swap 10K DINO
@@ -501,11 +509,11 @@
                 <div class="card-surface p-4 flex flex-col gap-2 text-xs">
                     <div class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">PAYOUT CHECKLIST</div>
                     <div class="flex items-center justify-between">
-                        <span class="font-semibold text-gray-600">1. Connected TON Wallet</span>
+                        <span id="reqMethodLabel" class="font-semibold text-gray-600">1. Connected TON Wallet</span>
                         <span id="reqWalletCheck" class="font-extrabold text-rose-500">Not Connected</span>
                     </div>
                     <div class="flex items-center justify-between">
-                        <span class="font-semibold text-gray-600">2. Minimum 0.50 TON Balance</span>
+                        <span id="reqMinBalanceLabel" class="font-semibold text-gray-600">2. Minimum 0.50 TON Balance</span>
                         <span id="reqTonCheck" class="font-extrabold text-rose-500">0.00 / 0.50 TON</span>
                     </div>
                     <div class="flex items-center justify-between">
@@ -517,12 +525,12 @@
                 <!-- Withdraw Amount Input & Submit -->
                 <div class="card-surface p-4 flex flex-col gap-3">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-gray-700">Withdraw Amount (TON)</span>
+                        <span id="withdrawInputTitle" class="text-xs font-bold text-gray-700">Withdraw Amount (TON)</span>
                         <button id="btnWithdrawMax" class="text-xs font-extrabold text-sky-600">MAX</button>
                     </div>
                     <input id="withdrawTonInput" type="number" step="0.05" min="0.50" placeholder="0.50" class="w-full bg-gray-100 rounded-xl px-3.5 py-2.5 text-sm font-black text-gray-900 outline-none" />
                     <button id="btnSubmitWithdraw" class="tap-btn w-full py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm shadow-sm">
-                        Withdraw to Connected Wallet →
+                        Withdraw to Walt (TON) →
                     </button>
                 </div>
             </div>
@@ -812,6 +820,7 @@
         // ==========================================
         const DINO_BOT_USERNAME = 'dinovrsebot';
         const CREATOR_TON_WALLET = 'UQD4v9_ReplaceWithYourPersonalTONWalletAddress_9xK';
+        const BACKEND_API_URL = 'https://your-nodejs-backend-url.onrender.com';
         const STORAGE_KEY = 'dinoverse_tma_save_v2';
 
         const EGG_TIERS = {
@@ -886,6 +895,9 @@
             dinoFilter: 'all',
             walletAddress: '',
             walletMode: 'deposit',
+            withdrawMethod: 'ton', // 'ton' | 'stars'
+            starsWithdrawBalance: 0,
+            serverSyncedDinoCredits: 0,
             friendsCount: 0,
             bonusEggsCount: 0,
             referredBy: '',
@@ -1285,10 +1297,43 @@
                 ? 'tap-btn py-2.5 rounded-xl bg-white text-gray-950 font-extrabold text-xs shadow-xs'
                 : 'tap-btn py-2.5 rounded-xl text-gray-600 font-bold text-xs';
 
-            document.getElementById('reqWalletCheck').textContent = connected ? 'Connected ✓' : 'Not Connected';
-            document.getElementById('reqWalletCheck').className = connected ? 'font-extrabold text-emerald-600' : 'font-extrabold text-rose-500';
-            document.getElementById('reqTonCheck').textContent = `${state.tonBalance.toFixed(2)} / 0.50 TON`;
-            document.getElementById('reqTonCheck').className = state.tonBalance >= 0.5 ? 'font-extrabold text-emerald-600' : 'font-extrabold text-rose-500';
+            const isTonWd = state.withdrawMethod !== 'stars';
+            document.getElementById('btnWithdrawMethodTon').className = isTonWd
+                ? 'tap-btn py-2.5 px-3 rounded-2xl bg-sky-50 border-2 border-sky-400 text-sky-900 font-extrabold text-xs flex items-center justify-center gap-1.5'
+                : 'tap-btn py-2.5 px-3 rounded-2xl bg-white border-2 border-gray-200 text-gray-700 font-bold text-xs flex items-center justify-center gap-1.5';
+            document.getElementById('btnWithdrawMethodStars').className = !isTonWd
+                ? 'tap-btn py-2.5 px-3 rounded-2xl bg-amber-50 border-2 border-amber-400 text-amber-900 font-extrabold text-xs flex items-center justify-center gap-1.5'
+                : 'tap-btn py-2.5 px-3 rounded-2xl bg-white border-2 border-gray-200 text-gray-700 font-bold text-xs flex items-center justify-center gap-1.5';
+
+            if (isTonWd) {
+                document.getElementById('swapCardTitle').textContent = 'Convert DINO → TON';
+                document.getElementById('swapCardSub').textContent = 'Rate: 10,000 DINO = 0.10 TON';
+                document.getElementById('reqMethodLabel').textContent = '1. Connected Walt (TON Wallet)';
+                document.getElementById('reqWalletCheck').textContent = connected ? 'Connected ✓' : 'Not Connected';
+                document.getElementById('reqWalletCheck').className = connected ? 'font-extrabold text-emerald-600' : 'font-extrabold text-rose-500';
+                document.getElementById('reqMinBalanceLabel').textContent = '2. Minimum 0.50 TON Balance';
+                document.getElementById('reqTonCheck').textContent = `${state.tonBalance.toFixed(2)} / 0.50 TON`;
+                document.getElementById('reqTonCheck').className = state.tonBalance >= 0.5 ? 'font-extrabold text-emerald-600' : 'font-extrabold text-rose-500';
+                document.getElementById('withdrawInputTitle').textContent = 'Withdraw Amount (TON)';
+                document.getElementById('withdrawTonInput').placeholder = '0.50';
+                document.getElementById('withdrawTonInput').step = '0.05';
+                document.getElementById('btnSubmitWithdraw').textContent = 'Withdraw to Walt (TON) →';
+            } else {
+                const starsBal = Number(state.starsWithdrawBalance || 0);
+                document.getElementById('swapCardTitle').textContent = 'Convert DINO → Telegram Stars';
+                document.getElementById('swapCardSub').textContent = `Rate: 10,000 DINO = 100 ⭐ (Bal: ${starsBal} ⭐)`;
+                document.getElementById('reqMethodLabel').textContent = '1. Telegram Account ID';
+                document.getElementById('reqWalletCheck').textContent = `ID #${state.tgId} ✓`;
+                document.getElementById('reqWalletCheck').className = 'font-extrabold text-emerald-600';
+                document.getElementById('reqMinBalanceLabel').textContent = '2. Minimum 50 ⭐ Balance';
+                document.getElementById('reqTonCheck').textContent = `${starsBal} / 50 ⭐`;
+                document.getElementById('reqTonCheck').className = starsBal >= 50 ? 'font-extrabold text-emerald-600' : 'font-extrabold text-rose-500';
+                document.getElementById('withdrawInputTitle').textContent = 'Withdraw Amount (Telegram Stars ⭐)';
+                document.getElementById('withdrawTonInput').placeholder = '50';
+                document.getElementById('withdrawTonInput').step = '10';
+                document.getElementById('btnSubmitWithdraw').textContent = 'Withdraw Telegram Stars (⭐) →';
+            }
+
             document.getElementById('reqFriendsCheck').textContent = `${state.friendsCount} / 3 Friends`;
             document.getElementById('reqFriendsCheck').className = state.friendsCount >= 3 ? 'font-extrabold text-emerald-600' : 'font-extrabold text-rose-500';
         }
@@ -2390,35 +2435,63 @@
             state.walletMode = 'withdraw';
             renderWalletTab();
         });
+        document.getElementById('btnWithdrawMethodTon').addEventListener('click', () => {
+            state.withdrawMethod = 'ton';
+            document.getElementById('withdrawTonInput').value = '';
+            renderWalletTab();
+        });
+        document.getElementById('btnWithdrawMethodStars').addEventListener('click', () => {
+            state.withdrawMethod = 'stars';
+            document.getElementById('withdrawTonInput').value = '';
+            renderWalletTab();
+        });
 
         document.querySelectorAll('.deposit-pack-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
                 if (!state.walletAddress) {
-                    showToast('⚠️ Connect Walt (TON Wallet) first!');
+                    showToast('⚠️ Connect your Walt (TON wallet) first!');
                     handleTonWalletClick();
                     return;
                 }
-                const tonAmt = parseFloat(btn.getAttribute('data-ton'));
+                if (!tonConnectUI || typeof tonConnectUI.sendTransaction !== 'function') {
+                    showToast('⚠️ TON Connect wallet is not ready yet.');
+                    return;
+                }
+                const tonAmt = Number(btn.getAttribute('data-ton'));
                 const dinoAmt = Number(btn.getAttribute('data-dino'));
                 const packName = btn.getAttribute('data-pack');
                 const giveMythic = btn.getAttribute('data-mythic') === '1';
 
-                if (!tonConnectUI || typeof tonConnectUI.sendTransaction !== 'function') {
-                    showToast('Walt (TON Connect) is initializing — try again.');
-                    return;
-                }
-
-                // Only credit DINO after Walt returns a confirmed transaction BOC
+                const nanoTon = String(Math.round(tonAmt * 1e9));
                 tonConnectUI.sendTransaction({
                     validUntil: Math.floor(Date.now() / 1000) + 300,
-                    messages: [{
-                        address: CREATOR_TON_WALLET,
-                        amount: String(Math.round(tonAmt * 1e9))
-                    }]
-                }).then((txResult) => {
+                    messages: [{ address: CREATOR_TON_WALLET, amount: nanoTon }]
+                }).then(async (txResult) => {
                     if (!txResult || !txResult.boc) {
                         showToast('⚠️ Payment not confirmed — DINO not credited.');
                         return;
+                    }
+                    if (BACKEND_API_URL && !BACKEND_API_URL.includes('your-nodejs-backend-url')) {
+                        try {
+                            const tg = window.Telegram && window.Telegram.WebApp;
+                            const verifyRes = await fetch(`${BACKEND_API_URL}/api/verify-ton-payment`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    userId: state.tgId,
+                                    tonAmount: tonAmt,
+                                    dinoAmount: dinoAmt,
+                                    boc: txResult.boc,
+                                    initData: (tg && tg.initData) || ''
+                                })
+                            });
+                            const verifyData = await verifyRes.json();
+                            if (!verifyData.ok || !verifyData.verified) {
+                                showToast('⚠️ Server could not verify TON payment.');
+                                return;
+                            }
+                            state.serverSyncedDinoCredits = Number(verifyData.totalServerCreditedDino || state.serverSyncedDinoCredits);
+                        } catch (e) {}
                     }
                     state.dinoBalance += dinoAmt;
                     if (giveMythic) placeEggInNest('apex');
@@ -2456,18 +2529,67 @@
             haptic('success');
         }
 
+        async function syncServerCredits() {
+            if (!BACKEND_API_URL || BACKEND_API_URL.includes('your-nodejs-backend-url')) return;
+            try {
+                const res = await fetch(`${BACKEND_API_URL}/api/user/${encodeURIComponent(state.tgId)}`);
+                const data = await res.json();
+                if (data && data.ok) {
+                    const serverTotal = Number(data.totalServerCreditedDino) || 0;
+                    const delta = serverTotal - (Number(state.serverSyncedDinoCredits) || 0);
+                    if (delta > 0) {
+                        state.serverSyncedDinoCredits = serverTotal;
+                        state.dinoBalance += delta;
+                        addHistoryItem({
+                            title: 'Verified Server Top-Up',
+                            badge: 'VERIFIED',
+                            sub: 'Confirmed by @dinovrsebot server',
+                            amount: `+${delta.toLocaleString()}`,
+                            unit: 'DINO',
+                            icon: '✅'
+                        });
+                        saveGame();
+                        updateAllUI();
+                        showToast(`✅ +${delta.toLocaleString()} Verified DINO Credited!`);
+                    }
+                }
+            } catch (e) {}
+        }
+
         document.querySelectorAll('.stars-pack-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', async () => {
                 const stars = Number(btn.getAttribute('data-stars'));
                 const dinoAmt = Number(btn.getAttribute('data-dino'));
                 const tg = window.Telegram && window.Telegram.WebApp;
-                const invoiceSlug = btn.getAttribute('data-invoice-url') || '';
+                let invoiceUrl = btn.getAttribute('data-invoice-url') || '';
 
-                // If native Telegram Stars invoice URL is configured, credit strictly on status === 'paid'
-                if (tg && typeof tg.openInvoice === 'function' && invoiceSlug) {
-                    tg.openInvoice(invoiceSlug, (status) => {
+                // Request a fresh Telegram Stars invoice link from Node.js backend
+                if (!invoiceUrl && BACKEND_API_URL && !BACKEND_API_URL.includes('your-nodejs-backend-url')) {
+                    try {
+                        showToast('⏳ Creating Telegram Stars invoice...');
+                        const res = await fetch(`${BACKEND_API_URL}/api/create-stars-invoice`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                userId: state.tgId,
+                                stars,
+                                initData: (tg && tg.initData) || ''
+                            })
+                        });
+                        const data = await res.json();
+                        if (data && data.ok && data.invoiceUrl) {
+                            invoiceUrl = data.invoiceUrl;
+                        }
+                    } catch (e) {}
+                }
+
+                // Open native Telegram Stars checkout & credit strictly when status === 'paid'
+                if (tg && typeof tg.openInvoice === 'function' && invoiceUrl) {
+                    tg.openInvoice(invoiceUrl, (status) => {
                         if (status === 'paid') {
+                            state.serverSyncedDinoCredits = (Number(state.serverSyncedDinoCredits) || 0) + dinoAmt;
                             creditStarsPurchase(stars, dinoAmt, 'XTR-' + Date.now());
+                            setTimeout(syncServerCredits, 1500);
                         } else {
                             showToast(`❌ Stars payment ${status || 'cancelled'} — DINO not credited.`);
                         }
@@ -2475,13 +2597,13 @@
                     return;
                 }
 
-                // Otherwise open @dinovrsebot Stars payment invoice & verify payment receipt before crediting
+                // Fallback prompt if backend URL hasn't been deployed yet
                 openModal({
                     emoji: '⭐',
                     badge: 'TELEGRAM STARS PAYMENT',
                     title: `Pay ${stars} ⭐ for +${dinoAmt.toLocaleString()} DINO`,
-                    body: `DINO is credited ONLY after your ${stars} Telegram Stars payment is completed in @${DINO_BOT_USERNAME}.`,
-                    confirmText: `Pay ${stars} ⭐ in Bot`,
+                    body: `Set BACKEND_API_URL in index.html to your deployed Node.js server URL so @${DINO_BOT_USERNAME} opens the instant Stars checkout popup.`,
+                    confirmText: `Open @${DINO_BOT_USERNAME}`,
                     onConfirm: () => {
                         const payLink = `https://t.me/${DINO_BOT_USERNAME}?start=buy_stars_${stars}`;
                         if (tg && typeof tg.openTelegramLink === 'function') {
@@ -2489,7 +2611,6 @@
                         } else {
                             window.open(payLink, '_blank');
                         }
-                        showToast(`⏳ Complete ${stars} ⭐ payment in @${DINO_BOT_USERNAME} to credit DINO.`);
                     }
                 });
             });
@@ -2497,145 +2618,121 @@
 
         document.getElementById('btnConvertDinoToTon').addEventListener('click', () => {
             if (state.dinoBalance < 10000) {
-                showToast('Need at least 10,000 DINO to swap for 0.10 TON!');
+                showToast('Need at least 10,000 DINO to swap!');
                 return;
             }
             state.dinoBalance -= 10000;
-            state.tonBalance = Number((state.tonBalance + 0.10).toFixed(2));
-            addHistoryItem({
-                title: 'DINO → TON Swap',
-                badge: 'CONVERTED',
-                sub: '10,000 DINO swapped',
-                amount: '+0.10',
-                unit: 'TON',
-                icon: '🔄'
-            });
+            if (state.withdrawMethod === 'stars') {
+                state.starsWithdrawBalance = (Number(state.starsWithdrawBalance) || 0) + 100;
+                addHistoryItem({
+                    title: 'DINO → Stars Swap',
+                    badge: 'CONVERTED',
+                    sub: '10,000 DINO swapped',
+                    amount: '+100 ⭐',
+                    unit: 'STARS',
+                    icon: '⭐'
+                });
+                showToast('⭐ Swapped 10,000 DINO → +100 Telegram Stars!');
+            } else {
+                state.tonBalance = Number((state.tonBalance + 0.10).toFixed(2));
+                addHistoryItem({
+                    title: 'DINO → TON Swap',
+                    badge: 'CONVERTED',
+                    sub: '10,000 DINO swapped',
+                    amount: '+0.10',
+                    unit: 'TON',
+                    icon: '🔄'
+                });
+                showToast('🔄 Swapped 10,000 DINO → +0.10 TON!');
+            }
             saveGame();
             updateAllUI();
-            showToast('🔄 Swapped 10,000 DINO → +0.10 TON!');
         });
 
         document.getElementById('btnWithdrawMax').addEventListener('click', () => {
-            document.getElementById('withdrawTonInput').value = state.tonBalance.toFixed(2);
+            if (state.withdrawMethod === 'stars') {
+                document.getElementById('withdrawTonInput').value = String(Number(state.starsWithdrawBalance) || 0);
+            } else {
+                document.getElementById('withdrawTonInput').value = state.tonBalance.toFixed(2);
+            }
         });
 
-        document.getElementById('btnSubmitWithdraw').addEventListener('click', () => {
+        document.getElementById('btnSubmitWithdraw').addEventListener('click', async () => {
             const amt = parseFloat(document.getElementById('withdrawTonInput').value) || 0;
-            if (!state.walletAddress) {
-                showToast('⚠️ Connect your TON wallet first!');
+            const isStars = state.withdrawMethod === 'stars';
+
+            if (!isStars && !state.walletAddress) {
+                showToast('⚠️ Connect your Walt (TON wallet) first!');
                 handleTonWalletClick();
                 return;
             }
-            if (amt < 0.50 || amt > state.tonBalance) {
-                showToast('Minimum withdrawal is 0.50 TON within your balance!');
-                return;
-            }
-            if (state.friendsCount < 3) {
-                showToast('Invite & verify 3 friends to unlock TON withdrawals!');
-                return;
-            }
-            state.tonBalance = Number((state.tonBalance - amt).toFixed(2));
-            addHistoryItem({
-                title: 'TON Payout Request',
-                badge: 'PROCESSING',
-                sub: `To ${state.walletAddress.slice(0, 6)}...${state.walletAddress.slice(-4)}`,
-                amount: `-${amt.toFixed(2)}`,
-                unit: 'TON',
-                icon: '⬆️'
-            });
-            saveGame();
-            updateAllUI();
-            showToast(`✅ Withdrawal of ${amt.toFixed(2)} TON submitted!`);
-        });
-
-        document.getElementById('btnCopyRefLink').addEventListener('click', () => {
-            copyTextSafe(getReferralUrl());
-            document.getElementById('copyRefLabel').textContent = 'Copied ✓';
-            showToast('Referral link copied!');
-            setTimeout(() => { document.getElementById('copyRefLabel').textContent = 'Copy link'; }, 1800);
-        });
-
-        document.getElementById('btnShareRefLink').addEventListener('click', () => {
-            const url = getReferralUrl();
-            const text = '🦖 Hatch rare dinosaurs & earn TON in @dinovrsebot! Join now:';
-            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
-            if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
-                window.Telegram.WebApp.openTelegramLink(shareUrl);
+            if (isStars) {
+                const starsBal = Number(state.starsWithdrawBalance) || 0;
+                if (amt < 50 || amt > starsBal) {
+                    showToast('Minimum withdrawal is 50 ⭐ within your Stars balance!');
+                    return;
+                }
             } else {
-                window.open(shareUrl, '_blank');
-            }
-        });
-
-        document.getElementById('btnShowQr').addEventListener('click', () => {
-            const url = getReferralUrl();
-            openModal({
-                emoji: '📲',
-                badge: 'INVITE QR',
-                title: 'Scan to Join DinoVerse',
-                body: url,
-                showQr: true,
-                confirmText: 'Copy Link',
-                onConfirm: () => copyTextSafe(url)
-            });
-            const canvas = document.getElementById('modalQrCanvas');
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, 160, 160);
-            ctx.fillStyle = '#111827';
-            for (let r = 0; r < 16; r++) {
-                for (let c = 0; c < 16; c++) {
-                    if (((r * 7 + c * 13 + url.length) % 3) === 0) {
-                        ctx.fillRect(16 + c * 8, 16 + r * 8, 7, 7);
-                    }
+                if (amt < 0.50 || amt > state.tonBalance) {
+                    showToast('Minimum withdrawal is 0.50 TON within your balance!');
+                    return;
                 }
             }
-        });
+            if (state.friendsCount < 3) {
+                showToast('Invite & verify 3 friends to unlock withdrawals!');
+                return;
+            }
 
-        document.getElementById('btnCopyMyReceipt').addEventListener('click', () => {
-            copyTextSafe(getMyJoinReceipt());
-            showToast('Join receipt copied!');
-        });
+            // Send withdrawal request to Node.js backend if configured
+            if (BACKEND_API_URL && !BACKEND_API_URL.includes('your-nodejs-backend-url')) {
+                try {
+                    const tg = window.Telegram && window.Telegram.WebApp;
+                    const res = await fetch(`${BACKEND_API_URL}/api/withdraw-request`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            userId: state.tgId,
+                            method: isStars ? 'STARS' : 'TON',
+                            amount: amt,
+                            destination: isStars ? `tg_${state.tgId}` : state.walletAddress,
+                            initData: (tg && tg.initData) || ''
+                        })
+                    });
+                    const data = await res.json();
+                    if (!data.ok) {
+                        showToast(`⚠️ ${data.error || 'Withdrawal request failed'}`);
+                        return;
+                    }
+                } catch (e) {}
+            }
 
-        document.getElementById('btnSendJoinReceipt').addEventListener('click', () => {
-            const receipt = getMyJoinReceipt();
-            const msg = `🦖 I joined DinoVerse! Verify my receipt for +1 Bonus Egg:\n${receipt}`;
-            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(getReferralUrl())}&text=${encodeURIComponent(msg)}`;
-            if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
-                window.Telegram.WebApp.openTelegramLink(shareUrl);
+            if (isStars) {
+                state.starsWithdrawBalance = Math.max(0, (Number(state.starsWithdrawBalance) || 0) - Math.floor(amt));
+                addHistoryItem({
+                    title: 'Telegram Stars Payout',
+                    badge: 'PROCESSING',
+                    sub: `To @${state.tgDisplayName} (ID #${state.tgId})`,
+                    amount: `-${Math.floor(amt)} ⭐`,
+                    unit: 'STARS',
+                    icon: '⭐'
+                });
+                showToast(`⭐ Withdrawal of ${Math.floor(amt)} Telegram Stars submitted!`);
             } else {
-                copyTextSafe(receipt);
-                showToast('Receipt copied to clipboard!');
+                state.tonBalance = Number((state.tonBalance - amt).toFixed(2));
+                addHistoryItem({
+                    title: 'Walt (TON) Payout',
+                    badge: 'PROCESSING',
+                    sub: `To ${state.walletAddress.slice(0, 6)}...${state.walletAddress.slice(-4)}`,
+                    amount: `-${amt.toFixed(2)}`,
+                    unit: 'TON',
+                    icon: '💎'
+                });
+                showToast(`💎 Withdrawal of ${amt.toFixed(2)} TON submitted!`);
             }
-        });
 
-        document.getElementById('btnVerifyReceipt').addEventListener('click', () => {
-            const input = document.getElementById('verifyReceiptInput');
-            const code = input.value.trim();
-            if (!code.startsWith('DINOJOIN-')) {
-                showToast('Enter a valid DINOJOIN-... receipt code!');
-                return;
-            }
-            if (state.verifiedReceipts.includes(code)) {
-                showToast('This receipt has already been verified!');
-                return;
-            }
-            state.verifiedReceipts.push(code);
-            state.friendsCount += 1;
-            state.bonusEggsCount += 1;
-            state.dinoBalance += 250;
-            state.tonBalance = Number((state.tonBalance + 0.05).toFixed(2));
-            input.value = '';
-            addHistoryItem({
-                title: 'Verified Friend Join',
-                badge: 'REFERRAL',
-                sub: '+1 Bonus Egg & +0.05 TON',
-                amount: '+250',
-                unit: 'DINO',
-                icon: '👥'
-            });
+            document.getElementById('withdrawTonInput').value = '';
             saveGame();
             updateAllUI();
-            showToast('🎉 Friend Verified! +1 Egg, +250 DINO & +0.05 TON!');
             haptic('success');
         });
 
@@ -2680,9 +2777,11 @@
 
             initDinoTonConnect();
             updateAllUI();
+            syncServerCredits();
             setInterval(() => {
                 updateAllUI();
             }, 5000);
+            setInterval(syncServerCredits, 15000);
         }
 
         window.addEventListener('load', initDinoVerse);
