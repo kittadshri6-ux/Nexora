@@ -820,7 +820,7 @@
         // ==========================================
         const DINO_BOT_USERNAME = 'dinovrsebot';
         const CREATOR_TON_WALLET = 'UQCNOqLPCPJG75TThdCpM7IqzOxJgJ5l6HmKD2u_07EwaddE';
-        const BACKEND_API_URL = 'https://your-nodejs-backend-url.onrender.com';
+        const BACKEND_API_URL = 'https://https://nexora-backend-rosy.vercel.app';
         const STORAGE_KEY = 'dinoverse_tma_save_v2';
 
         const EGG_TIERS = {
@@ -2401,7 +2401,7 @@
                     clearInterval(timer);
                     try {
                         tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
-                            manifestUrl: 'https://ton-connect.github.io/dinoverse/tonconnect-manifest.json',
+                            manifestUrl: 'https://kittadshri6-ux.github.io/Nexora/tonconnect-manifest.json',
                             actionsConfiguration: {
                                 twaReturnUrl: `https://t.me/${DINO_BOT_USERNAME}`
                             }
@@ -2471,7 +2471,7 @@
                         showToast('⚠️ Payment not confirmed — DINO not credited.');
                         return;
                     }
-                    if (BACKEND_API_URL && !BACKEND_API_URL.includes('https://nexora-backend-rosy.vercel.app')) {
+                    if (BACKEND_API_URL && !BACKEND_API_URL.includes('your-nodejs-backend-url')) {
                         try {
                             const tg = window.Telegram && window.Telegram.WebApp;
                             const verifyRes = await fetch(`${BACKEND_API_URL}/api/verify-ton-payment`, {
@@ -2778,6 +2778,16 @@
             initDinoTonConnect();
             updateAllUI();
             syncServerCredits();
+
+            // Register user with backend so @dinovrsebot sends 1-hour play reminders
+            if (BACKEND_API_URL && !BACKEND_API_URL.includes('your-nodejs-backend-url')) {
+                fetch(`${BACKEND_API_URL}/api/register-reminder`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: state.tgId, firstName: state.tgDisplayName })
+                }).catch(() => {});
+            }
+
             setInterval(() => {
                 updateAllUI();
             }, 5000);
