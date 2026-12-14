@@ -2471,7 +2471,7 @@
                         showToast('⚠️ Payment not confirmed — DINO not credited.');
                         return;
                     }
-                    if (BACKEND_API_URL && !BACKEND_API_URL.includes('https://common-falcons-hang.loca.lt')) {
+                    if (BACKEND_API_URL && !BACKEND_API_URL.includes('https://nexora-backend-rosy.vercel.app')) {
                         try {
                             const tg = window.Telegram && window.Telegram.WebApp;
                             const verifyRes = await fetch(`${BACKEND_API_URL}/api/verify-ton-payment`, {
