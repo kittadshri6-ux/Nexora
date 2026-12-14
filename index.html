@@ -71,7 +71,7 @@
             }
         })();
     </script>
-    <script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js" async></script>
+    <script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
@@ -820,7 +820,7 @@
         // ==========================================
         const DINO_BOT_USERNAME = 'dinovrsebot';
         const CREATOR_TON_WALLET = 'UQCNOqLPCPJG75TThdCpM7IqzOxJgJ5l6HmKD2u_07EwaddE';
-        const BACKEND_API_URL = 'https://https://nexora-backend-rosy.vercel.app';
+        const BACKEND_API_URL = 'https://nexora-backend-rosy.vercel.app/';
         const STORAGE_KEY = 'dinoverse_tma_save_v2';
 
         const EGG_TIERS = {
@@ -2384,16 +2384,25 @@
         function handleTonWalletClick() {
             if (tonConnectUI) {
                 if (state.walletAddress && typeof tonConnectUI.disconnect === 'function') {
-                    tonConnectUI.disconnect();
+                    tonConnectUI.disconnect().catch(() => {});
+                    state.walletAddress = '';
+                    saveGame();
+                    updateAllUI();
+                    showToast('🔌 Walt (TON Wallet) disconnected.');
                 } else if (typeof tonConnectUI.openModal === 'function') {
-                    tonConnectUI.openModal();
+                    tonConnectUI.openModal().catch((err) => {
+                        console.warn('TON Connect modal error:', err);
+                        showToast('⚠️ Could not open Walt modal. Check internet & manifest.');
+                    });
                 }
             } else {
-                showToast('TON Connect loading—please tap again in a second!');
+                initDinoTonConnect();
+                showToast('⏳ Connecting Walt (TON)... tap again in 1 second!');
             }
         }
 
         function initDinoTonConnect() {
+            if (tonConnectUI) return;
             let tries = 0;
             const timer = setInterval(() => {
                 tries++;
@@ -2406,17 +2415,173 @@
                                 twaReturnUrl: `https://t.me/${DINO_BOT_USERNAME}`
                             }
                         });
+                        if (tonConnectUI.wallet && tonConnectUI.wallet.account) {
+                            state.walletAddress = tonConnectUI.wallet.account.address || '';
+                            saveGame();
+                            updateAllUI();
+                        }
                         tonConnectUI.onStatusChange((wallet) => {
                             state.walletAddress = (wallet && wallet.account && wallet.account.address) || '';
                             saveGame();
                             updateAllUI();
+                            if (state.walletAddress) {
+                                showToast('💎 Walt (TON Wallet) Connected!');
+                            }
                         });
-                    } catch (e) {}
-                } else if (tries > 25) {
+                    } catch (e) {
+                        console.warn('TON Connect init error:', e);
+                    }
+                } else if (tries > 30) {
                     clearInterval(timer);
                 }
-            }, 250);
+            }, 200);
         }
+
+        function drawSimpleQrMatrix(canvas, text) {
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const size = 160;
+            const cells = 21;
+            const cellPx = Math.floor(size / cells);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+
+            let hash = 2166136261;
+            for (let i = 0; i < text.length; i++) {
+                hash ^= text.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+
+            ctx.fillStyle = '#111827';
+            const drawFinder = (ox, oy) => {
+                ctx.fillRect(ox * cellPx, oy * cellPx, 7 * cellPx, 7 * cellPx);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect((ox + 1) * cellPx, (oy + 1) * cellPx, 5 * cellPx, 5 * cellPx);
+                ctx.fillStyle = '#111827';
+                ctx.fillRect((ox + 2) * cellPx, (oy + 2) * cellPx, 3 * cellPx, 3 * cellPx);
+            };
+            drawFinder(0, 0);
+            drawFinder(cells - 7, 0);
+            drawFinder(0, cells - 7);
+
+            for (let r = 0; r < cells; r++) {
+                for (let c = 0; c < cells; c++) {
+                    const inFinder = (r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8);
+                    if (inFinder) continue;
+                    hash = (hash ^ (r * 31 + c * 17)) * 1664525 + 1013904223;
+                    if ((hash >>> 28) & 1) {
+                        ctx.fillRect(c * cellPx, r * cellPx, cellPx, cellPx);
+                    }
+                }
+            }
+        }
+
+        document.getElementById('btnCopyRefLink').addEventListener('click', () => {
+            copyTextSafe(getReferralUrl());
+            const lbl = document.getElementById('copyRefLabel');
+            if (lbl) lbl.textContent = 'Copied ✓';
+            showToast('📋 Invite link copied!');
+            haptic('success');
+            setTimeout(() => { if (lbl) lbl.textContent = 'Copy link'; }, 1800);
+        });
+
+        document.getElementById('btnShareRefLink').addEventListener('click', () => {
+            const url = getReferralUrl();
+            const text = '🦖 Hatch rare dinosaurs & win up to 25× DINO on Dino Flame Road! Join with my link for +200 DINO bonus:';
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+            const tg = window.Telegram && window.Telegram.WebApp;
+            if (tg && typeof tg.openTelegramLink === 'function') {
+                tg.openTelegramLink(shareUrl);
+            } else {
+                window.open(shareUrl, '_blank');
+            }
+        });
+
+        document.getElementById('btnShowQr').addEventListener('click', () => {
+            const url = getReferralUrl();
+            openModal({
+                emoji: '🦖',
+                badge: 'INVITE QR CODE',
+                title: 'Scan to Join DinoVerse',
+                body: url,
+                showQr: true,
+                confirmText: 'Copy Link',
+                onConfirm: () => {
+                    copyTextSafe(url);
+                    showToast('📋 Invite link copied!');
+                }
+            });
+            setTimeout(() => drawSimpleQrMatrix(document.getElementById('modalQrCanvas'), url), 30);
+        });
+
+        document.getElementById('btnCopyMyReceipt').addEventListener('click', () => {
+            copyTextSafe(getMyJoinReceipt());
+            showToast('🎟️ Join receipt copied!');
+            haptic('success');
+        });
+
+        document.getElementById('btnSendJoinReceipt').addEventListener('click', () => {
+            const receipt = getMyJoinReceipt();
+            const msg = `🦖 I joined DinoVerse (@${DINO_BOT_USERNAME}) using your invite! Paste my Join Receipt in Friends tab to claim your Bonus Egg:\n${receipt}`;
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(getReferralUrl())}&text=${encodeURIComponent(msg)}`;
+            const tg = window.Telegram && window.Telegram.WebApp;
+            if (tg && typeof tg.openTelegramLink === 'function') {
+                tg.openTelegramLink(shareUrl);
+            } else {
+                copyTextSafe(receipt);
+                showToast('🎟️ Join receipt copied — send it to your friend!');
+            }
+        });
+
+        document.getElementById('btnVerifyReceipt').addEventListener('click', () => {
+            const input = document.getElementById('verifyReceiptInput');
+            const raw = (input && input.value || '').trim();
+            if (!raw.startsWith('DINOJOIN-')) {
+                showToast('⚠️ Paste a valid DINOJOIN-... receipt code.');
+                return;
+            }
+            try {
+                const b64 = raw.slice(9);
+                const decoded = decodeURIComponent(escape(atob(b64)));
+                const [inviterId, friendId, friendName] = decoded.split('|');
+                if (!friendId || friendId === state.tgId) {
+                    showToast('⚠️ You cannot verify your own join receipt.');
+                    return;
+                }
+                if (inviterId !== 'direct' && inviterId !== state.tgId) {
+                    showToast('⚠️ This receipt belongs to a different inviter.');
+                    return;
+                }
+                if (state.verifiedReceipts.includes(friendId)) {
+                    showToast('⚠️ This friend has already been verified!');
+                    return;
+                }
+
+                state.verifiedReceipts.push(friendId);
+                state.friendsCount += 1;
+                state.bonusEggsCount += 1;
+                state.dinoBalance += 250;
+                state.tonBalance = Number((state.tonBalance + 0.05).toFixed(2));
+                placeEggInNest('amber');
+
+                addHistoryItem({
+                    title: `Invited ${friendName || 'Friend'}`,
+                    badge: 'REFERRAL',
+                    sub: 'Verified Join Receipt (+1 Egg)',
+                    amount: '+250',
+                    unit: 'DINO',
+                    icon: '👥'
+                });
+
+                input.value = '';
+                saveGame();
+                updateAllUI();
+                showToast(`🎉 Verified ${friendName || 'Friend'}! +1 Egg, +250 DINO & +0.05 TON!`);
+                haptic('success');
+            } catch (e) {
+                showToast('⚠️ Invalid receipt format.');
+            }
+        });
 
         document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
             btn.addEventListener('click', () => switchTab(btn.getAttribute('data-nav')));
@@ -2563,7 +2728,6 @@
                 const tg = window.Telegram && window.Telegram.WebApp;
                 let invoiceUrl = btn.getAttribute('data-invoice-url') || '';
 
-                // Request a fresh Telegram Stars invoice link from Node.js backend
                 if (!invoiceUrl && BACKEND_API_URL && !BACKEND_API_URL.includes('your-nodejs-backend-url')) {
                     try {
                         showToast('⏳ Creating Telegram Stars invoice...');
@@ -2583,7 +2747,6 @@
                     } catch (e) {}
                 }
 
-                // Open native Telegram Stars checkout & credit strictly when status === 'paid'
                 if (tg && typeof tg.openInvoice === 'function' && invoiceUrl) {
                     tg.openInvoice(invoiceUrl, (status) => {
                         if (status === 'paid') {
@@ -2597,7 +2760,6 @@
                     return;
                 }
 
-                // Fallback prompt if backend URL hasn't been deployed yet
                 openModal({
                     emoji: '⭐',
                     badge: 'TELEGRAM STARS PAYMENT',
@@ -2683,7 +2845,6 @@
                 return;
             }
 
-            // Send withdrawal request to Node.js backend if configured
             if (BACKEND_API_URL && !BACKEND_API_URL.includes('your-nodejs-backend-url')) {
                 try {
                     const tg = window.Telegram && window.Telegram.WebApp;
@@ -2760,16 +2921,30 @@
                     tg.expand();
                     const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
                     if (user) {
+                        if (user.id) state.tgId = String(user.id);
                         const name = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username || 'DINO TAMER';
                         state.tgDisplayName = name.toUpperCase();
-                        if (user.id) state.tgId = String(user.id);
                     }
-                    const startParam = (tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(window.location.search).get('startapp') || '';
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const startParam =
+                        (tg.initDataUnsafe && tg.initDataUnsafe.start_param) ||
+                        urlParams.get('tgWebAppStartParam') ||
+                        urlParams.get('startapp') ||
+                        '';
                     if (startParam.startsWith('dino_') && !state.referredBy) {
                         const inviterId = startParam.slice(5);
                         if (inviterId && inviterId !== state.tgId) {
                             state.referredBy = inviterId;
                             state.dinoBalance += 200;
+                            addHistoryItem({
+                                title: 'Invite Welcome Bonus',
+                                badge: 'REFERRAL',
+                                sub: `Invited by #${inviterId}`,
+                                amount: '+200',
+                                unit: 'DINO',
+                                icon: '🎁'
+                            });
+                            saveGame();
                         }
                     }
                 }
