@@ -1349,18 +1349,81 @@
             canvas.width = canvas.offsetWidth || 340;
             canvas.height = canvas.offsetHeight || 176;
 
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const w = canvas.width;
+            const h = canvas.height;
+            const groundY = h - 32;
+            const scrollOffset = runnerState.frameCount * (RUNNER_MODES[runnerState.mode]?.speedBase || 4.4);
 
-            const groundY = canvas.height - 32;
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(0, groundY, canvas.width, 32);
+            // 1. Rich Volcanic Night-to-Amber Sky Gradient
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+            skyGrad.addColorStop(0, '#070b19');
+            skyGrad.addColorStop(0.55, '#17153b');
+            skyGrad.addColorStop(1, '#3b1d2a');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, w, groundY);
+
+            // 2. Twinkling Stars & Glowing Full Moon
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+            for (let i = 0; i < 18; i++) {
+                const sx = ((i * 73 + Math.floor(scrollOffset * 0.12)) % w + w) % w;
+                const sy = 12 + ((i * 29) % Math.max(20, groundY - 58));
+                ctx.fillRect(sx, sy, (i % 3 === 0) ? 2 : 1.5, (i % 3 === 0) ? 2 : 1.5);
+            }
+            ctx.beginPath();
+            ctx.arc(w - 46, 30, 14, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.22)';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(w - 46, 30, 9, 0, Math.PI * 2);
+            ctx.fillStyle = '#fef08a';
+            ctx.fill();
+
+            // 3. Parallax Distant Volcanoes & Jurassic Ridges
+            ctx.fillStyle = '#1e1b4b';
+            for (let m = -1; m < 4; m++) {
+                const mx = ((m * 140 - (scrollOffset * 0.35) % 140));
+                ctx.beginPath();
+                ctx.moveTo(mx, groundY);
+                ctx.lineTo(mx + 55, groundY - 52);
+                ctx.lineTo(mx + 78, groundY - 52);
+                ctx.lineTo(mx + 135, groundY);
+                ctx.closePath();
+                ctx.fill();
+
+                // Lava glow at volcano peak
+                ctx.fillStyle = '#f97316';
+                ctx.fillRect(mx + 61, groundY - 53, 11, 3);
+                ctx.fillStyle = '#1e1b4b';
+            }
+
+            // 4. Scrolling Ground Track & Lava Cracks
+            ctx.fillStyle = '#111827';
+            ctx.fillRect(0, groundY, w, 32);
             ctx.fillStyle = '#f59e0b';
-            ctx.fillRect(0, groundY, canvas.width, 3);
+            ctx.fillRect(0, groundY, w, 3);
 
+            ctx.fillStyle = '#334155';
+            for (let t = -1; t < Math.ceil(w / 28) + 2; t++) {
+                const tx = (t * 28) - (scrollOffset % 28);
+                ctx.fillRect(tx, groundY + 9, 14, 4);
+                ctx.fillRect(tx + 8, groundY + 19, 10, 3);
+            }
+
+            // 5. Draw Dino Facing RIGHT Toward Obstacles (Mirrored Horizontally)
+            const dinoX = 46;
+            const dinoDrawY = groundY - 6 - runnerState.dinoY;
+            const runBob = (runnerState.running && runnerState.dinoY === 0)
+                ? Math.sin(runnerState.frameCount * 0.45) * 2
+                : 0;
+
+            ctx.save();
+            ctx.translate(dinoX + 16, dinoDrawY + runBob);
+            ctx.scale(-1, 1); // Flip emoji horizontally so 🦖 faces right!
             ctx.font = '34px serif';
-            ctx.fillText('🦖', 42, groundY - 6 - runnerState.dinoY);
+            ctx.fillText('🦖', -16, 0);
+            ctx.restore();
 
+            // 6. Draw Fireballs & Obstacles
             runnerState.flames.forEach((f) => {
                 ctx.font = '22px serif';
                 ctx.fillText('🔥', f.x, groundY - 12);
