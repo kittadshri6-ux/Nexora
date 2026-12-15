@@ -949,6 +949,41 @@
                 }
             } catch (e) {}
 
+            // Sanitize all numeric fields so corrupted/old localStorage can NEVER produce NaN
+            const safeNum = (val, fallback) => (typeof val === 'number' && Number.isFinite(val)) ? val : fallback;
+            state.dinoBalance = safeNum(Number(state.dinoBalance), 150);
+            state.earnedTon = safeNum(Number(state.earnedTon), 0);
+            state.eggTaps = safeNum(Number(state.eggTaps), 0);
+            state.unclaimedDino = safeNum(Number(state.unclaimedDino), 12);
+            state.lastTickMs = safeNum(Number(state.lastTickMs), Date.now());
+            state.boost2xUntil = safeNum(Number(state.boost2xUntil), 0);
+            state.streakDay = safeNum(Number(state.streakDay), 0);
+            state.friendsCount = safeNum(Number(state.friendsCount), 0);
+            state.bonusEggs = safeNum(Number(state.bonusEggs), 0);
+            state.runnerBet = safeNum(Number(state.runnerBet), 100);
+            if (!EGG_TIERS[state.selectedTier]) state.selectedTier = 'amber';
+            if (!RUNNER_MODES[state.runnerMode]) state.runnerMode = 'easy';
+            if (!Array.isArray(state.dinos) || state.dinos.length === 0) {
+                state.dinos = [{
+                    id: 'starter_1',
+                    species: 'Compy Hatchling',
+                    emoji: '🦖',
+                    rarity: 'Common',
+                    yieldPerHour: 48,
+                    power: 120,
+                    hatchedAt: 'Starter Nest'
+                }];
+            } else {
+                state.dinos = state.dinos.map((d) => ({
+                    ...d,
+                    yieldPerHour: safeNum(Number(d.yieldPerHour), 48),
+                    power: safeNum(Number(d.power), 120)
+                }));
+            }
+            if (!Array.isArray(state.history)) state.history = [];
+            if (!Array.isArray(state.claimedQuests)) state.claimedQuests = [];
+            if (!Array.isArray(state.verifiedReceipts)) state.verifiedReceipts = [];
+
             try {
                 const urlParams = new URLSearchParams(window.location.search);
                 const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
