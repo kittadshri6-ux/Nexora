@@ -1741,12 +1741,7 @@
         }
 
         function getManifestUrl() {
-            if (window.location.protocol === 'https:' && window.location.hostname.includes('github.io')) {
-                const pathParts = window.location.pathname.split('/').filter(Boolean);
-                const repoPrefix = pathParts.length > 0 ? `/${pathParts[0]}` : '';
-                return `${window.location.origin}${repoPrefix}/tonconnect-manifest.json`;
-            }
-            return 'https://kittadshri6-ux.github.io/Nexora/tonconnect-manifest.json';
+            return `${BACKEND_API_URL}/tonconnect-manifest.json`;
         }
 
         function initDinoTonConnect() {
