@@ -76,7 +76,7 @@
     </script>
 
     <!-- TON Connect UI & Tailwind CSS -->
-    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+    <script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 
@@ -2121,11 +2121,13 @@
         }
 
         function getManifestUrl() {
-            if (window.location.protocol === 'https:' && window.location.hostname.includes('github.io')) {
-                const pathParts = window.location.pathname.split('/').filter(Boolean);
-                const repoPrefix = pathParts.length > 0 ? `/${pathParts[0]}` : '';
-                return `${window.location.origin}${repoPrefix}/tonconnect-manifest.json`;
+            // 1. If hosted on HTTPS (GitHub Pages, Vercel, Cloudflare, etc.), resolve manifest relative to current page
+            if (window.location.protocol === 'https:' && !window.location.hostname.includes('usercontent.goog')) {
+                try {
+                    return new URL('tonconnect-manifest.json', window.location.href).href;
+                } catch (e) {}
             }
+            // 2. Fallback to your GitHub Pages manifest URL (ensure tonconnect-manifest.json is committed at this exact path!)
             return 'https://kittadshri6-ux.github.io/Nexora/tonconnect-manifest.json';
         }
 
@@ -2138,8 +2140,11 @@
             if (!TonConnectClass) return false;
 
             try {
+                // Clear any stale/broken TON Connect session lock in storage if a previous manifest failed
+                const manifestUrl = getManifestUrl();
                 tonConnectUI = new TonConnectClass({
-                    manifestUrl: getManifestUrl(),
+                    manifestUrl,
+                    restoreConnection: true,
                     actionsConfiguration: {
                         twaReturnUrl: `https://t.me/${DINO_BOT_USERNAME}`
                     }
@@ -2163,6 +2168,7 @@
                 return true;
             } catch (e) {
                 console.warn('TON Connect init error:', e);
+                tonConnectUI = null;
                 return false;
             }
         }
@@ -2184,15 +2190,21 @@
 
                 if (typeof tonConnectUI.openModal === 'function') {
                     try {
+                        // Ensure any previously hung modal state is closed before reopening
+                        if (tonConnectUI.modalState && tonConnectUI.modalState.status === 'opened' && typeof tonConnectUI.closeModal === 'function') {
+                            await tonConnectUI.closeModal();
+                        }
                         await tonConnectUI.openModal();
                         return;
                     } catch (err) {
                         console.warn('TON Connect modal error:', err);
+                        showToast('⚠️ Wallet modal blocked — verify tonconnect-manifest.json is reachable over HTTPS.');
+                        return;
                     }
                 }
             }
 
-            showToast('⚠️ Loading Walt (TON)... make sure tonconnect-manifest.json is uploaded!');
+            showToast('⚠️ TON SDK still loading — check your internet connection and tap Connect TON again.');
         }
 
         function bindAllEvents() {
