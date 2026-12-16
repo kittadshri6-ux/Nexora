@@ -8,6 +8,7 @@
     <!-- Monetag Rewarded Interstitial SDK (Zone 12470724) -->
     <script src='//libtl.com/sdk.js' data-zone='12470724' data-sdk='show_12470724'></script>
 
+    <!-- Suppress noisy CloudStorage console errors on older Telegram clients -->
     <script>
         (function () {
             const origConsoleError = console.error;
@@ -19,6 +20,8 @@
             };
         })();
     </script>
+
+    <!-- Telegram WebApp SDK & CloudStorage Polyfill -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script>
         (function () {
@@ -71,11 +74,15 @@
             }
         })();
     </script>
+
+    <!-- TON Connect UI & Tailwind CSS -->
     <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
     <style>
-        * {
+        /* Global Reset & Touch Ergonomics */
+        *, *::before, *::after {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
@@ -482,7 +489,6 @@
 
             <!-- SECTION B: WITHDRAW TON & TELEGRAM STARS -->
             <div id="walletWithdrawSection" class="hidden flex flex-col gap-3">
-                <!-- Payout Method Selector: Walt TON vs Telegram Stars -->
                 <div class="grid grid-cols-2 gap-2">
                     <button id="btnWithdrawMethodTon" class="tap-btn py-2.5 px-3 rounded-2xl bg-sky-50 border-2 border-sky-400 text-sky-900 font-extrabold text-xs flex items-center justify-center gap-1.5">
                         <span>💎</span>
@@ -494,7 +500,7 @@
                     </button>
                 </div>
 
-                <!-- Convert DINO -> TON or Stars -->
+                <!-- Convert DINO -> TON -->
                 <div class="card-surface p-4 flex items-center justify-between gap-3">
                     <div>
                         <div id="swapCardTitle" class="text-xs font-extrabold text-gray-900">Convert DINO → TON</div>
@@ -636,14 +642,22 @@
         <!-- ========================================== -->
         <main id="tab-arena" class="hidden flex flex-col gap-4">
             <!-- Chicken Road Style Running Dino Multiplier Game -->
-            <div class="card-surface p-4 border-2 border-amber-200 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 text-white flex flex-col gap-3 shadow-lg">
-                <div class="w-full flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider">
-                    <span class="text-amber-400">🔥 DINO FLAME ROAD · MULTIPLIER RUN</span>
-                    <span id="runnerMultiplierBadge" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-2.5 py-0.5 rounded-full">1.00×</span>
+            <div class="card-surface p-4 border-2 border-amber-400/40 bg-gradient-to-b from-[#0b1120] via-[#17122b] to-[#0b1120] text-white flex flex-col gap-3 shadow-xl">
+                <div class="w-full flex items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-wider">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-amber-400 truncate">🔥 DINO FLAME ROAD</span>
+                        <button id="btnScrollHallOfFame" class="tap-btn bg-white/10 hover:bg-white/20 text-amber-200 px-2 py-0.5 rounded-full text-[9px] shrink-0">
+                            🏆 Top 250
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span id="runnerAdCounterBadge" class="bg-amber-500/20 border border-amber-400/40 text-amber-200 px-2 py-0.5 rounded-full">Runs: 0 · Ad @ 10</span>
+                        <span id="runnerMultiplierBadge" class="bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 px-2.5 py-0.5 rounded-full">1.00×</span>
+                    </div>
                 </div>
 
                 <!-- Difficulty Mode Selector (Easy | Hard | Complex) -->
-                <div id="runnerModeBox" class="grid grid-cols-3 gap-1.5 bg-white/5 p-1 rounded-xl border border-white/10">
+                <div id="runnerModeBox" class="grid grid-cols-3 gap-1.5 bg-white/5 p-1 rounded-xl border border-white/10 backdrop-blur-xs">
                     <button data-mode="easy" class="runner-mode-btn tap-btn py-1.5 rounded-lg bg-emerald-500 text-gray-950 font-black text-[11px]">
                         🟢 Easy (10×)
                     </button>
@@ -655,7 +669,7 @@
                     </button>
                 </div>
 
-                <!-- Multiplier Road Step Track (Chicken Road Style) -->
+                <!-- Multiplier Road Step Track -->
                 <div id="runnerStepTrack" class="grid grid-cols-6 gap-1 text-center"></div>
 
                 <!-- Bet Amount Selector -->
@@ -672,32 +686,40 @@
                     </div>
                 </div>
 
-                <!-- Interactive Running Dino Canvas -->
-                <div class="relative rounded-2xl overflow-hidden border border-amber-400/30 bg-slate-950">
-                    <canvas id="dinoRunnerCanvas" class="w-full h-44 block"></canvas>
-                    <div id="runnerHintOverlay" class="absolute bottom-2 inset-x-0 text-center text-[10px] font-extrabold text-amber-200/90 pointer-events-none">
-                        🦘 Jump Rocks/Lava · 🔥 Blast Crates, Bats &amp; Totems (2x Flame)!
+                <!-- Interactive Running Dino Canvas with Volcanic Parallax Background -->
+                <div class="relative rounded-2xl overflow-hidden border border-amber-400/40 bg-[#070b14] shadow-inner">
+                    <canvas id="dinoRunnerCanvas" class="w-full h-48 block cursor-pointer"></canvas>
+                    <div class="absolute top-2 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
+                        <span id="runnerCanvasStepHud" class="bg-black/55 backdrop-blur-xs border border-white/15 text-[10px] font-extrabold text-amber-200 px-2.5 py-0.5 rounded-full">
+                            STEP 0 / 6 · READY
+                        </span>
+                        <span id="runnerCanvasPotentialHud" class="bg-emerald-950/80 border border-emerald-400/35 text-[10px] font-black text-emerald-300 px-2.5 py-0.5 rounded-full">
+                            POTENTIAL: 100 DINO
+                        </span>
+                    </div>
+                    <div id="runnerHintOverlay" class="absolute bottom-1.5 inset-x-0 text-center text-[10px] font-extrabold text-amber-100/90 drop-shadow pointer-events-none">
+                        🦘 Tap Canvas/Jump over Rocks · 🔥 Blast Crates, Bats &amp; Totems!
                     </div>
                 </div>
 
                 <!-- Pre-Run Start Button -->
                 <div id="runnerStartControls" class="flex flex-col gap-2">
-                    <button id="btnStartDinoRun" class="tap-btn w-full py-3.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-gray-950 font-black text-sm shadow-md">
+                    <button id="btnStartDinoRun" class="tap-btn w-full py-3.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-orange-600 hover:from-amber-300 hover:to-orange-500 text-gray-950 font-black text-sm shadow-lg shadow-amber-500/20">
                         🦖 Start Dino Run (<span id="runnerStartBetLabel">100</span> DINO) →
                     </button>
                 </div>
 
                 <!-- Active Run Controls: Jump | Throw Flame | Cash Out -->
                 <div id="runnerActiveControls" class="hidden grid grid-cols-3 gap-2">
-                    <button id="btnRunnerJump" class="tap-btn py-3 px-2 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white flex flex-col items-center shadow-sm">
+                    <button id="btnRunnerJump" class="tap-btn py-3 px-2 rounded-2xl bg-gradient-to-b from-sky-400 to-sky-600 text-white flex flex-col items-center shadow-md shadow-sky-500/20 border border-sky-300/30">
                         <span class="text-lg leading-none">🦘</span>
                         <span class="text-[11px] font-black mt-1">Jump</span>
                     </button>
-                    <button id="btnRunnerFlame" class="tap-btn py-3 px-2 rounded-2xl bg-gradient-to-b from-orange-500 to-rose-600 text-white flex flex-col items-center shadow-sm">
+                    <button id="btnRunnerFlame" class="tap-btn py-3 px-2 rounded-2xl bg-gradient-to-b from-orange-500 to-rose-600 text-white flex flex-col items-center shadow-md shadow-rose-500/20 border border-orange-300/30">
                         <span class="text-lg leading-none">🔥</span>
                         <span class="text-[11px] font-black mt-1">Throw Flame</span>
                     </button>
-                    <button id="btnRunnerCashout" class="tap-btn py-3 px-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 flex flex-col items-center shadow-sm">
+                    <button id="btnRunnerCashout" class="tap-btn py-3 px-2 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-gray-950 flex flex-col items-center shadow-md shadow-emerald-500/20 border border-emerald-200/40">
                         <span class="text-lg leading-none">💰</span>
                         <span id="runnerCashoutLabel" class="text-[11px] font-black mt-1">Cash 100</span>
                     </button>
@@ -713,13 +735,35 @@
                 <div id="dinoQuestsList" class="flex flex-col gap-2"></div>
             </div>
 
-            <!-- Apex Hall of Fame (Global Leaderboard & Leagues) -->
-            <div class="card-surface p-4 flex flex-col gap-2.5">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-gray-900">🏆 Apex Hall of Fame</span>
-                    <span id="userLeagueBadge" class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">Bronze League</span>
+            <!-- Apex Hall of Fame (250-User Global Leaderboard & Leagues) -->
+            <div id="hallOfFameCard" class="card-surface p-4 flex flex-col gap-3 border border-amber-100">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-black text-gray-900">🏆 Apex Hall of Fame (Top 250)</span>
+                        <div class="text-[10px] font-semibold text-gray-500 mt-0.5">
+                            Your Global Rank: <strong id="userGlobalRankLabel" class="text-amber-600">#250</strong> of 250
+                        </div>
+                    </div>
+                    <span id="userLeagueBadge" class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full shrink-0">Bronze Hatchling</span>
                 </div>
-                <div id="leaderboardList" class="flex flex-col gap-1.5"></div>
+
+                <!-- Search User in Top 250 -->
+                <div class="relative">
+                    <input id="leaderboardSearchInput" type="text" placeholder="Search player or #rank (1–250)..." class="w-full bg-gray-100 rounded-xl pl-3 pr-8 py-2 text-xs font-semibold text-gray-900 outline-none border border-transparent focus:border-amber-400" />
+                    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 pointer-events-none">🔍</span>
+                </div>
+
+                <!-- Range & League Filter Pills -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pill-scroll">
+                    <button data-lbrange="top10" class="lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-amber-500 text-white">Top 10</button>
+                    <button data-lbrange="1-50" class="lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700">#1–50</button>
+                    <button data-lbrange="51-150" class="lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700">#51–150</button>
+                    <button data-lbrange="151-250" class="lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700">#151–250</button>
+                    <button data-lbrange="me" class="lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">My Rank</button>
+                </div>
+
+                <!-- Scrollable 250-User Leaderboard Container -->
+                <div id="leaderboardList" class="flex flex-col gap-1.5 max-h-80 overflow-y-auto pr-0.5"></div>
             </div>
         </main>
 
@@ -819,11 +863,10 @@
         // 1. BOT & GAME STATE CONFIGURATION
         // ==========================================
         const DINO_BOT_USERNAME = 'dinovrsebot';
-        const CREATOR_TON_WALLET = 'UQCNOqLPCPJG75TThdCpM7IqzOxJgJ5l6HmKD2u_07EwaddE';
+        const CREATOR_TON_WALLET = 'UQD4v9_ReplaceWithYourPersonalTONWalletAddress_9xK';
         const BACKEND_API_URL = 'https://nexora-backend-rosy.vercel.app';
-        const WITHDRAW_DEPOSIT_USD = 0.76;
-        const WITHDRAW_DEPOSIT_TON = 0.95; // ~$0.76 USD equivalent in TON
         const STORAGE_KEY = 'dinoverse_tma_save_v2';
+        const RUNNER_AD_INTERVAL = 10; // Trigger ad after every 10 completed runs
 
         const EGG_TIERS = {
             amber: {
@@ -873,9 +916,9 @@
         ];
 
         const RUNNER_MODES = {
-            easy: { id: 'easy', label: 'Easy', maxMult: 10, steps: [1.2, 1.8, 2.8, 4.5, 7.0, 10.0], speedBase: 3.6, spawnEvery: 82 },
-            hard: { id: 'hard', label: 'Hard', maxMult: 15, steps: [1.5, 2.5, 4.2, 7.0, 10.5, 15.0], speedBase: 4.1, spawnEvery: 72 },
-            complex: { id: 'complex', label: 'Complex', maxMult: 25, steps: [2.0, 3.8, 6.8, 11.5, 17.5, 25.0], speedBase: 4.5, spawnEvery: 64 }
+            easy: { id: 'easy', label: 'Easy', maxMult: 10, steps: [1.2, 1.8, 2.8, 4.5, 7.0, 10.0], speedBase: 4.4, obstacleGap: 250 },
+            hard: { id: 'hard', label: 'Hard', maxMult: 15, steps: [1.5, 2.5, 4.2, 7.0, 10.5, 15.0], speedBase: 5.5, obstacleGap: 215 },
+            complex: { id: 'complex', label: 'Complex', maxMult: 25, steps: [2.0, 3.8, 6.8, 11.5, 17.5, 25.0], speedBase: 6.6, obstacleGap: 185 }
         };
 
         let state = {
@@ -902,6 +945,7 @@
             claimedQuests: [],
             walletAddress: '',
             serverSyncedDino: 0,
+            runnerGamesPlayed: 0,
             history: [
                 { id: 'h_init', title: 'Starter Nest Granted', badge: 'WELCOME', sub: '1 Compy Hatchling + 150 DINO', amount: '+150', unit: 'DINO', icon: '🥚', time: 'Just now' }
             ]
@@ -911,13 +955,50 @@
         let activeDinoFilter = 'all';
         let activeWalletMode = 'deposit';
         let activeWithdrawMethod = 'TON';
+        let activeLeaderboardRange = 'top10';
+        let leaderboardSearchQuery = '';
         let tonConnectUI = null;
 
-        // ==========================================
-        // 2. HELPERS, STORAGE & UI UPDATES
-        // ==========================================
-        function saveGame() {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        // Deterministic 249 rival players so combined with the current player = 250 ranked users
+        const HALL_OF_FAME_RIVALS = (() => {
+            const prefixes = [
+                'REX', 'SPINO', 'RAPTOR', 'TRICERA', 'AMBER', 'VOLCANO', 'APEX', 'METEOR',
+                'JURASSIC', 'FOSSIL', 'LAVA', 'CLAW', 'FANG', 'TITAN', 'DRACO', 'PYRO',
+                'CRYSTAL', 'OBSIDIAN', 'SOLAR', 'STORM', 'SHADOW', 'FLAME', 'TERRA', 'OMEGA', 'ALPHA'
+            ];
+            const suffixes = [
+                'KING', 'QUEEN', 'HUNTER', 'TON', 'LORD', 'SLAYER', 'PRO', 'WHALE',
+                'TAMER', 'MASTER', 'BEAST', 'SPARK', 'RUSH', 'VAULT', 'PRIME', 'NOVA',
+                'STRIKE', 'BLAZE', 'CROWN', 'HERO'
+            ];
+            const avatars = ['👑', '🐉', '🦖', '🦕', '🔥', '💎', '🌋', '⚡'];
+            const list = [];
+            let seed = 982451;
+            for (let i = 0; i < 249; i++) {
+                seed = (seed * 1664525 + 1013904223) >>> 0;
+                const p = prefixes[i % prefixes.length];
+                const s = suffixes[(i * 7 + (seed % 11)) % suffixes.length];
+                const tag = String(10 + (seed % 90));
+                // Smooth exponential-like curve from ~245,000 DINO down to ~120 DINO
+                const ratio = (249 - i) / 249;
+                const dinoScore = Math.max(120, Math.round(120 + Math.pow(ratio, 2.35) * 245000 + (seed % 95)));
+                list.push({
+                    id: `rival_${i}`,
+                    name: `${p}_${s}_${tag}`,
+                    dino: dinoScore,
+                    icon: avatars[i % avatars.length],
+                    isMe: false
+                });
+            }
+            return list;
+        })();
+
+        function getLeagueForRank(rank) {
+            if (rank <= 10) return { name: 'Apex Legend', badge: 'bg-amber-100 text-amber-900 border border-amber-300' };
+            if (rank <= 50) return { name: 'Mythic Diamond', badge: 'bg-purple-100 text-purple-800' };
+            if (rank <= 125) return { name: 'Jurassic Gold', badge: 'bg-yellow-100 text-yellow-800' };
+            if (rank <= 200) return { name: 'Amber Silver', badge: 'bg-sky-100 text-sky-800' };
+            return { name: 'Bronze Hatchling', badge: 'bg-orange-100 text-orange-800' };
         }
 
         function loadGame() {
@@ -927,6 +1008,12 @@
                     const parsed = JSON.parse(raw);
                     state = Object.assign({}, state, parsed);
                 }
+            } catch (e) {}
+        }
+
+        function saveGame() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             } catch (e) {}
         }
 
@@ -1073,6 +1160,10 @@
             }
         }
 
+        /**
+         * Displays the 15-second Monetag Sponsored Interstitial Modal
+         * and executes `onComplete` once the countdown completes.
+         */
         function triggerSponsoredBoost(heading, subtext, onComplete) {
             const modal = document.getElementById('adCountdownModal');
             const cdText = document.getElementById('adModalCountdownText');
@@ -1086,6 +1177,7 @@
             hint.classList.remove('hidden');
             modal.classList.remove('hidden');
 
+            // Trigger Monetag Zone 12470724 SDK safely
             try {
                 if (typeof window.show_12470724 === 'function') {
                     window.show_12470724().catch(() => {});
@@ -1266,18 +1358,80 @@
 
             const lbList = document.getElementById('leaderboardList');
             if (lbList) {
-                const leaders = [
-                    { name: 'REX_KING_TON', dino: 148500, icon: '👑' },
-                    { name: 'JURASSIC_QUEEN', dino: 94200, icon: '🐉' },
-                    { name: state.tgDisplayName, dino: state.dinoBalance, icon: '🦖', isMe: true }
-                ].sort((a, b) => b.dino - a.dino);
+                const all250 = [
+                    ...HALL_OF_FAME_RIVALS,
+                    {
+                        id: 'me',
+                        name: state.tgDisplayName || 'DINO TAMER',
+                        dino: Math.floor(state.dinoBalance),
+                        icon: '🦖',
+                        isMe: true
+                    }
+                ]
+                    .sort((a, b) => b.dino - a.dino)
+                    .slice(0, 250)
+                    .map((entry, idx) => ({
+                        ...entry,
+                        rank: idx + 1,
+                        league: getLeagueForRank(idx + 1)
+                    }));
 
-                lbList.innerHTML = leaders.map((l, i) => `
-                    <div class="flex items-center justify-between px-3 py-2 rounded-xl text-xs ${l.isMe ? 'bg-amber-50 border border-amber-200 font-black' : 'bg-gray-50 font-bold'}">
-                        <span>#${i + 1} ${l.icon} ${l.name}</span>
-                        <span class="text-amber-700">${Math.floor(l.dino).toLocaleString()} DINO</span>
-                    </div>
-                `).join('');
+                const myEntry = all250.find((u) => u.isMe) || all250[all250.length - 1];
+                const rankLabel = document.getElementById('userGlobalRankLabel');
+                const leagueBadge = document.getElementById('userLeagueBadge');
+                if (rankLabel && myEntry) rankLabel.textContent = `#${myEntry.rank}`;
+                if (leagueBadge && myEntry) {
+                    leagueBadge.textContent = myEntry.league.name;
+                    leagueBadge.className = `text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0 ${myEntry.league.badge}`;
+                }
+
+                const q = leaderboardSearchQuery.trim().toLowerCase();
+                let visibleRows = all250;
+
+                if (q) {
+                    const cleanRank = q.startsWith('#') ? q.slice(1) : q;
+                    visibleRows = all250.filter(
+                        (u) => u.name.toLowerCase().includes(q) || String(u.rank) === cleanRank
+                    );
+                } else if (activeLeaderboardRange === 'top10') {
+                    visibleRows = all250.slice(0, 10);
+                } else if (activeLeaderboardRange === '1-50') {
+                    visibleRows = all250.slice(0, 50);
+                } else if (activeLeaderboardRange === '51-150') {
+                    visibleRows = all250.slice(50, 150);
+                } else if (activeLeaderboardRange === '151-250') {
+                    visibleRows = all250.slice(150, 250);
+                } else if (activeLeaderboardRange === 'me' && myEntry) {
+                    const start = Math.max(0, myEntry.rank - 8);
+                    const end = Math.min(250, myEntry.rank + 7);
+                    visibleRows = all250.slice(start, end);
+                }
+
+                if (visibleRows.length === 0) {
+                    lbList.innerHTML = `<div class="py-5 text-center text-xs font-bold text-gray-400">No player found in Top 250 matching "${leaderboardSearchQuery}"</div>`;
+                } else {
+                    lbList.innerHTML = visibleRows.map((l) => {
+                        const medal = l.rank === 1 ? '🥇' : l.rank === 2 ? '🥈' : l.rank === 3 ? '🥉' : `#${l.rank}`;
+                        const rowCls = l.isMe
+                            ? 'bg-amber-50 border-2 border-amber-400 font-black shadow-xs'
+                            : l.rank <= 3
+                            ? 'bg-gradient-to-r from-amber-50/70 to-gray-50 border border-amber-200/60 font-extrabold'
+                            : 'bg-gray-50 font-bold';
+                        return `
+                            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs ${rowCls}">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-9 shrink-0 text-[11px] font-black ${l.rank <= 3 ? 'text-amber-600' : 'text-gray-500'}">${medal}</span>
+                                    <span class="text-sm shrink-0">${l.icon}</span>
+                                    <div class="min-w-0">
+                                        <div class="truncate text-gray-900">${l.name} ${l.isMe ? '<span class="text-[9px] bg-amber-500 text-white px-1.5 py-0.2 rounded-full ml-1">YOU</span>' : ''}</div>
+                                        <div class="text-[9px] font-semibold text-gray-400">${l.league.name}</div>
+                                    </div>
+                                </div>
+                                <span class="text-amber-700 font-black shrink-0">${l.dino.toLocaleString()} DINO</span>
+                            </div>
+                        `;
+                    }).join('');
+                }
             }
         }
 
@@ -1317,7 +1471,7 @@
             obstacles: [],
             flames: [],
             embers: [],
-            scrollOffset: 0,
+            bgScroll: 0,
             frameCount: 0,
             rafId: null
         };
@@ -1328,18 +1482,37 @@
                 ? modeCfg.steps[Math.min(runnerState.stepIndex - 1, modeCfg.steps.length - 1)]
                 : 1.0;
 
+            const played = Number(state.runnerGamesPlayed) || 0;
+            const nextAdTarget = (Math.floor(played / RUNNER_AD_INTERVAL) + 1) * RUNNER_AD_INTERVAL;
+            const counterBadge = document.getElementById('runnerAdCounterBadge');
+            if (counterBadge) {
+                counterBadge.textContent = `Runs: ${played} · Ad @ ${nextAdTarget}`;
+            }
+
+            const payoutNow = Math.floor(runnerState.bet * currentMult);
             document.getElementById('runnerMultiplierBadge').textContent = `${currentMult.toFixed(2)}×`;
             document.getElementById('runnerMaxMultLabel').textContent = `${modeCfg.maxMult}×`;
             document.getElementById('runnerMaxWinPreview').textContent = Math.floor(runnerState.bet * modeCfg.maxMult).toLocaleString();
             document.getElementById('runnerStartBetLabel').textContent = runnerState.bet.toLocaleString();
-            document.getElementById('runnerCashoutLabel').textContent = `Cash ${Math.floor(runnerState.bet * currentMult)}`;
+            document.getElementById('runnerCashoutLabel').textContent = `Cash ${payoutNow}`;
+
+            const stepHud = document.getElementById('runnerCanvasStepHud');
+            const potHud = document.getElementById('runnerCanvasPotentialHud');
+            if (stepHud) {
+                stepHud.textContent = runnerState.running
+                    ? `STEP ${runnerState.stepIndex} / ${modeCfg.steps.length} · RUNNING`
+                    : `STEP 0 / ${modeCfg.steps.length} · READY`;
+            }
+            if (potHud) {
+                potHud.textContent = `POTENTIAL: ${payoutNow.toLocaleString()} DINO`;
+            }
 
             const track = document.getElementById('runnerStepTrack');
             if (track) {
                 track.innerHTML = modeCfg.steps.map((m, idx) => {
                     const reached = runnerState.running && idx < runnerState.stepIndex;
                     const cls = reached
-                        ? 'bg-emerald-500 text-gray-950 font-black'
+                        ? 'bg-emerald-500 text-gray-950 font-black shadow-xs'
                         : 'bg-white/10 text-gray-300 font-bold';
                     return `<div class="py-1 rounded-lg text-[10px] ${cls}">${m}×</div>`;
                 }).join('');
@@ -1350,141 +1523,199 @@
             const canvas = document.getElementById('dinoRunnerCanvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
-            canvas.width = canvas.offsetWidth || 340;
-            canvas.height = canvas.offsetHeight || 176;
+            const w = canvas.offsetWidth || 340;
+            const h = canvas.offsetHeight || 192;
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w;
+                canvas.height = h;
+            }
 
-            const w = canvas.width;
-            const h = canvas.height;
-            const groundY = h - 32;
-            const scroll = runnerState.scrollOffset || 0;
+            const groundY = h - 34;
 
-            // 1. Volcanic Night Sky Gradient
+            // 1. Prehistoric Volcanic Twilight Sky Gradient
             const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
-            skyGrad.addColorStop(0, '#070b19');
-            skyGrad.addColorStop(0.55, '#171336');
-            skyGrad.addColorStop(1, '#3b1528');
+            skyGrad.addColorStop(0, '#090d1f');
+            skyGrad.addColorStop(0.55, '#1e163b');
+            skyGrad.addColorStop(1, '#4c1d24');
             ctx.fillStyle = skyGrad;
             ctx.fillRect(0, 0, w, groundY);
 
             // 2. Twinkling Stars & Glowing Full Moon
             ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-            const stars = [[26, 22], [74, 14], [122, 28], [176, 16], [230, 24], [285, 15], [320, 30]];
-            stars.forEach(([sx, sy], idx) => {
-                const px = ((sx - scroll * 0.12) % w + w) % w;
-                ctx.fillRect(px, sy, idx % 2 === 0 ? 2 : 1.5, idx % 2 === 0 ? 2 : 1.5);
-            });
+            for (let s = 0; s < 18; s++) {
+                const sx = ((s * 67 + Math.floor(runnerState.bgScroll * 0.1)) % w);
+                const sy = 14 + ((s * 29) % 58);
+                const sz = (s % 3 === 0) ? 2 : 1.2;
+                ctx.fillRect(sx, sy, sz, sz);
+            }
 
-            const moonX = w - 52;
-            const moonGlow = ctx.createRadialGradient(moonX, 34, 4, moonX, 34, 28);
+            const moonX = w - 58;
+            const moonY = 38;
+            const moonGlow = ctx.createRadialGradient(moonX, moonY, 4, moonX, moonY, 34);
             moonGlow.addColorStop(0, 'rgba(253, 224, 71, 0.95)');
-            moonGlow.addColorStop(0.45, 'rgba(251, 191, 36, 0.35)');
-            moonGlow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+            moonGlow.addColorStop(0.45, 'rgba(251, 146, 60, 0.25)');
+            moonGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
             ctx.fillStyle = moonGlow;
             ctx.beginPath();
-            ctx.arc(moonX, 34, 28, 0, Math.PI * 2);
+            ctx.arc(moonX, moonY, 34, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.fillStyle = '#fef08a';
             ctx.beginPath();
-            ctx.arc(moonX, 34, 12, 0, Math.PI * 2);
+            ctx.arc(moonX, moonY, 13, 0, Math.PI * 2);
             ctx.fill();
 
-            // 3. Parallax Volcanic Mountain Range with Lava Peak
-            for (let i = -1; i < 4; i++) {
-                const peakX = i * 140 - (scroll * 0.35) % 140;
-                ctx.fillStyle = '#1e1633';
+            // 3. Parallax Distant Volcanoes with Glowing Lava Veins
+            const vShift = (runnerState.bgScroll * 0.35) % 260;
+            for (let vx = -vShift; vx < w + 260; vx += 260) {
+                // Volcano mountain silhouette
+                ctx.fillStyle = '#171128';
                 ctx.beginPath();
-                ctx.moveTo(peakX, groundY);
-                ctx.lineTo(peakX + 68, groundY - 62);
-                ctx.lineTo(peakX + 145, groundY);
+                ctx.moveTo(vx, groundY);
+                ctx.lineTo(vx + 72, groundY - 76);
+                ctx.lineTo(vx + 96, groundY - 76);
+                ctx.lineTo(vx + 172, groundY);
                 ctx.closePath();
                 ctx.fill();
 
-                // Lava crater glow at peak
+                // Crater lava glow
                 ctx.fillStyle = '#f97316';
                 ctx.beginPath();
-                ctx.moveTo(peakX + 61, groundY - 56);
-                ctx.lineTo(peakX + 68, groundY - 62);
-                ctx.lineTo(peakX + 76, groundY - 55);
+                ctx.moveTo(vx + 74, groundY - 76);
+                ctx.lineTo(vx + 94, groundY - 76);
+                ctx.lineTo(vx + 88, groundY - 56);
+                ctx.lineTo(vx + 82, groundY - 64);
+                ctx.lineTo(vx + 78, groundY - 52);
                 ctx.closePath();
                 ctx.fill();
             }
 
-            // 4. Floating Lava Embers
-            ctx.fillStyle = 'rgba(251, 146, 60, 0.85)';
-            for (let e = 0; e < 7; e++) {
-                const ex = ((e * 58 - scroll * 0.8) % w + w) % w;
-                const ey = groundY - 18 - ((e * 19 + Math.floor(scroll * 0.4)) % 65);
+            // 4. Mid-Ground Prehistoric Jungle Ridge & Ferns
+            const jShift = (runnerState.bgScroll * 0.85) % 140;
+            ctx.fillStyle = '#0f172a';
+            for (let jx = -jShift; jx < w + 140; jx += 140) {
                 ctx.beginPath();
-                ctx.arc(ex, ey, 1.8, 0, Math.PI * 2);
+                ctx.moveTo(jx, groundY);
+                ctx.quadraticCurveTo(jx + 35, groundY - 26, jx + 70, groundY - 12);
+                ctx.quadraticCurveTo(jx + 105, groundY - 30, jx + 140, groundY);
+                ctx.closePath();
                 ctx.fill();
+
+                // Silhouetted palm/fern frond
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(jx + 42, groundY);
+                ctx.lineTo(jx + 40, groundY - 28);
+                ctx.stroke();
             }
 
-            // 5. Obsidian Ground & Animated Lava Rim
-            ctx.fillStyle = '#111827';
-            ctx.fillRect(0, groundY, w, 32);
-
-            const rimGrad = ctx.createLinearGradient(0, groundY, w, groundY);
-            rimGrad.addColorStop(0, '#f59e0b');
-            rimGrad.addColorStop(0.5, '#ef4444');
-            rimGrad.addColorStop(1, '#f59e0b');
-            ctx.fillStyle = rimGrad;
-            ctx.fillRect(0, groundY, w, 3.5);
-
-            // Scrolling stone tiles on ground
-            ctx.fillStyle = '#1f2937';
-            for (let t = -1; t < Math.ceil(w / 28) + 2; t++) {
-                const tx = t * 28 - (scroll % 28);
-                ctx.fillRect(tx, groundY + 9, 18, 5);
-                ctx.fillRect(tx + 8, groundY + 19, 16, 4);
+            // 5. Floating Ember Particles
+            if (runnerState.embers.length < 14) {
+                runnerState.embers.push({
+                    x: Math.random() * w,
+                    y: groundY - Math.random() * 80,
+                    vx: -0.6 - Math.random() * 0.8,
+                    vy: -0.3 - Math.random() * 0.5,
+                    alpha: 0.4 + Math.random() * 0.6
+                });
             }
-
-            // 6. Dinosaur Facing RIGHT Toward Obstacles (Mirrored Horizontally)
-            const dinoX = 48;
-            const bounce = runnerState.running && runnerState.dinoY === 0
-                ? Math.abs(Math.sin(runnerState.frameCount * 0.28)) * 3
-                : 0;
-            const dinoBaseY = groundY - 5 - runnerState.dinoY - bounce;
-
-            ctx.save();
-            ctx.translate(dinoX + 16, dinoBaseY);
-            ctx.scale(-1, 1); // Flip emoji so Dino faces right toward obstacles!
-            ctx.font = '34px serif';
-            ctx.fillText('🦖', -18, 0);
-            ctx.restore();
-
-            // 7. Fireballs Launched Forward
-            runnerState.flames.forEach((f) => {
-                ctx.font = '22px serif';
-                ctx.fillText('🔥', f.x, groundY - 12 - (f.y || 0));
+            runnerState.embers.forEach((em) => {
+                em.x += em.vx;
+                em.y += em.vy;
+                if (em.x < 0) em.x = w;
+                if (em.y < 10) em.y = groundY - 8;
+                ctx.fillStyle = `rgba(251, 146, 60, ${em.alpha.toFixed(2)})`;
+                ctx.beginPath();
+                ctx.arc(em.x, em.y, 1.6, 0, Math.PI * 2);
+                ctx.fill();
             });
 
-            // 8. Complex Tactical Obstacles (Rock, Crate, Flying Bat, Armored Totem)
+            // 6. Basalt Stone & Glowing Magma Track Ground
+            const groundGrad = ctx.createLinearGradient(0, groundY, 0, h);
+            groundGrad.addColorStop(0, '#292524');
+            groundGrad.addColorStop(1, '#0c0a09');
+            ctx.fillStyle = groundGrad;
+            ctx.fillRect(0, groundY, w, h - groundY);
+
+            // Glowing magma top rim
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(0, groundY, w, 3);
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.45)';
+            ctx.fillRect(0, groundY + 3, w, 2);
+
+            // Scrolling stone tiles & magma cracks
+            const tileShift = (runnerState.bgScroll * 2.4) % 48;
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
+            ctx.lineWidth = 1.5;
+            for (let tx = -tileShift; tx < w + 48; tx += 48) {
+                ctx.beginPath();
+                ctx.moveTo(tx + 12, groundY + 9);
+                ctx.lineTo(tx + 28, groundY + 18);
+                ctx.lineTo(tx + 20, groundY + 27);
+                ctx.stroke();
+            }
+
+            // 7. Dino Sprite — Flipped Horizontally to Face Right Toward Incoming Obstacles!
+            const dinoX = 56;
+            const bobOffset = runnerState.running && runnerState.dinoY === 0
+                ? Math.abs(Math.sin(runnerState.frameCount * 0.35)) * 3
+                : 0;
+            const dinoDrawY = groundY - 5 - runnerState.dinoY - bobOffset;
+
+            // Ground shadow under Dino
+            const shadowScale = Math.max(0.45, 1 - runnerState.dinoY / 110);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            ctx.beginPath();
+            ctx.ellipse(dinoX, groundY + 2, 16 * shadowScale, 4 * shadowScale, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.translate(dinoX, dinoDrawY);
+            ctx.scale(-1, 1); // Mirror left-facing '🦖' emoji so Dino faces right toward obstacles
+            ctx.font = '36px serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText('🦖', 0, 0);
+            ctx.restore();
+
+            // 8. Incoming Obstacles (Facing Left Toward the Dino)
             runnerState.obstacles.forEach((o) => {
-                ctx.font = '25px serif';
+                ctx.save();
+                ctx.font = '28px serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'alphabetic';
                 if (o.type === 'bat') {
-                    // Flying obstacle at head height (stay grounded to pass under or blast mid-air)
-                    const hover = Math.sin(runnerState.frameCount * 0.2 + o.x * 0.05) * 4;
-                    ctx.fillText('🦇', o.x, groundY - 38 + hover);
+                    const flap = Math.sin(runnerState.frameCount * 0.3) * 6;
+                    ctx.fillText('🦇', o.x, groundY - 34 + flap);
                 } else if (o.type === 'totem') {
-                    // Armored Totem: requires 2 flame hits or a high jump
-                    ctx.fillText('🗿', o.x, groundY - 6);
-                    if ((o.hp || 2) > 1) {
-                        ctx.fillStyle = '#fbbf24';
-                        ctx.font = 'bold 9px Inter, sans-serif';
-                        ctx.fillText('2HP', o.x + 3, groundY - 30);
-                    }
+                    ctx.fillText('🗿', o.x, groundY - 5);
                 } else if (o.type === 'crate') {
-                    ctx.fillText('📦', o.x, groundY - 6);
+                    ctx.fillText('📦', o.x, groundY - 5);
                 } else {
-                    ctx.fillText('🌋', o.x, groundY - 6);
+                    ctx.fillText('🌋', o.x, groundY - 5);
                 }
+                ctx.restore();
+            });
+
+            // 9. Forward Fireballs Shot by Dino
+            runnerState.flames.forEach((f) => {
+                ctx.save();
+                ctx.translate(f.x, groundY - 14 - (f.y || 0));
+                ctx.rotate(Math.PI * 0.5);
+                ctx.font = '22px serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🔥', 0, 0);
+                ctx.restore();
             });
         }
 
-        function stopDinoRun(won, payout = 0) {
-            runnerState.running = false;
-            cancelAnimationFrame(runnerState.rafId);
+        /**
+         * Finalizes run payout, logs history, and resets runner state
+         * either immediately or after the 10-run milestone ad finishes.
+         */
+        function finishRunnerCleanup(won, payout = 0) {
             document.getElementById('runnerActiveControls').classList.add('hidden');
             document.getElementById('runnerStartControls').classList.remove('hidden');
 
@@ -1493,7 +1724,7 @@
                 addHistoryItem({
                     title: 'Dino Flame Road Cashout',
                     badge: 'RUNNER WIN',
-                    sub: `${RUNNER_MODES[runnerState.mode].label} Mode`,
+                    sub: `${RUNNER_MODES[runnerState.mode].label} Mode (Run #${state.runnerGamesPlayed})`,
                     amount: `+${payout}`,
                     unit: 'DINO',
                     icon: '🔥'
@@ -1504,42 +1735,40 @@
                 showToast(`💰 Cashed out +${payout.toLocaleString()} DINO!`);
             } else {
                 haptic('error');
-                showToast('💥 Hit an obstacle! Try again on Dino Flame Road.');
+                showToast(`💥 Hit an obstacle! (Run #${state.runnerGamesPlayed})`);
             }
+
             runnerState.stepIndex = 0;
             runnerState.obstacles = [];
             runnerState.flames = [];
             runnerState.dinoY = 0;
             updateRunnerUI();
             drawRunnerIdleFrame();
-
-            // 15-second sponsored ad after completing one runner game
-            setTimeout(() => {
-                triggerSponsoredBoost(
-                    'Dino Flame Road Complete!',
-                    'Watch this 15s sponsored break to continue playing Dino Flame Road.',
-                    () => {
-                        showToast('🔥 Ready for your next Dino Flame Road run!');
-                    }
-                );
-            }, 450);
         }
 
-        function spawnComplexObstacle(canvasW) {
-            const types = ['rock', 'crate', 'bat', 'totem'];
-            // Weighted selection: more bats & armored totems in Hard/Complex modes
-            const weights = runnerState.mode === 'complex'
-                ? ['rock', 'crate', 'bat', 'totem', 'totem', 'bat']
-                : runnerState.mode === 'hard'
-                ? ['rock', 'crate', 'bat', 'totem']
-                : ['rock', 'crate', 'bat', 'rock', 'crate'];
-            const chosen = weights[Math.floor(Math.random() * weights.length)] || types[0];
-            return {
-                x: (canvasW || 340) + 28,
-                type: chosen,
-                hp: chosen === 'totem' ? 2 : 1,
-                passed: false
-            };
+        /**
+         * Ends the active Dino Flame Road run, increments `runnerGamesPlayed`,
+         * and triggers the 15s Monetag sponsored ad modal every 10 runs.
+         */
+        function stopDinoRun(won, payout = 0) {
+            if (!runnerState.running) return;
+            runnerState.running = false;
+            cancelAnimationFrame(runnerState.rafId);
+
+            state.runnerGamesPlayed = (Number(state.runnerGamesPlayed) || 0) + 1;
+            saveGame();
+            updateRunnerUI();
+
+            if (state.runnerGamesPlayed % RUNNER_AD_INTERVAL === 0) {
+                triggerSponsoredBoost(
+                    '10-Run Milestone Ad',
+                    `You completed ${state.runnerGamesPlayed} Dino runs! Sponsored timer before continuing.`,
+                    () => finishRunnerCleanup(won, payout)
+                );
+                return;
+            }
+
+            finishRunnerCleanup(won, payout);
         }
 
         function startDinoRun() {
@@ -1556,7 +1785,7 @@
             runnerState.stepIndex = 1;
             runnerState.dinoY = 0;
             runnerState.dinoVy = 0;
-            runnerState.obstacles = [{ x: 310, type: 'rock', hp: 1, passed: false }];
+            runnerState.obstacles = [{ x: 320, type: 'rock', passed: false }];
             runnerState.flames = [];
             runnerState.frameCount = 0;
 
@@ -1564,10 +1793,12 @@
             document.getElementById('runnerActiveControls').classList.remove('hidden');
             updateRunnerUI();
 
+            const obstaclePool = ['rock', 'crate', 'bat', 'totem'];
+
             const loop = () => {
                 if (!runnerState.running) return;
                 runnerState.frameCount++;
-                runnerState.scrollOffset += modeCfg.speedBase;
+                runnerState.bgScroll += modeCfg.speedBase * 0.5;
 
                 if (runnerState.dinoY > 0 || runnerState.dinoVy !== 0) {
                     runnerState.dinoY += runnerState.dinoVy;
@@ -1578,53 +1809,48 @@
                     }
                 }
 
-                const canvas = document.getElementById('dinoRunnerCanvas');
-                const canvasW = (canvas && canvas.width) || 340;
-
-                if (runnerState.frameCount % modeCfg.spawnEvery === 0) {
-                    runnerState.obstacles.push(spawnComplexObstacle(canvasW));
+                if (runnerState.frameCount % 66 === 0) {
+                    const nextType = obstaclePool[Math.floor(Math.random() * obstaclePool.length)];
+                    runnerState.obstacles.push({
+                        x: 380,
+                        type: nextType,
+                        passed: false
+                    });
                 }
 
-                runnerState.flames.forEach((f) => { f.x += 8.5; });
-                runnerState.flames = runnerState.flames.filter((f) => f.x < canvasW + 30);
+                runnerState.flames.forEach((f) => { f.x += 9.5; });
+                runnerState.flames = runnerState.flames.filter((f) => f.x < 400);
 
                 for (let i = runnerState.obstacles.length - 1; i >= 0; i--) {
                     const obs = runnerState.obstacles[i];
                     obs.x -= modeCfg.speedBase;
 
-                    // Check fireball hit on destructible obstacles (crate, totem, bat)
-                    const hitFlameIdx = runnerState.flames.findIndex((f) => {
-                        const xClose = Math.abs(f.x - obs.x) < 24;
-                        const yMatch = obs.type === 'bat' ? (f.y || 0) >= 20 : (f.y || 0) < 25;
-                        return xClose && yMatch;
-                    });
-
-                    if (hitFlameIdx !== -1 && (obs.type === 'crate' || obs.type === 'totem' || obs.type === 'bat')) {
-                        runnerState.flames.splice(hitFlameIdx, 1);
-                        obs.hp = (obs.hp || 1) - 1;
-                        if (obs.hp <= 0) {
-                            runnerState.obstacles.splice(i, 1);
-                            runnerState.stepIndex = Math.min(modeCfg.steps.length, runnerState.stepIndex + 1);
-                            updateRunnerUI();
-                            haptic('light');
-                        }
+                    // Blastable obstacles: crates, bats, and totems can be destroyed with Throw Flame!
+                    const blastable = obs.type === 'crate' || obs.type === 'bat' || obs.type === 'totem';
+                    const blasted = blastable && runnerState.flames.some((f) => Math.abs(f.x - obs.x) < 26);
+                    if (blasted) {
+                        runnerState.obstacles.splice(i, 1);
+                        runnerState.stepIndex = Math.min(modeCfg.steps.length, runnerState.stepIndex + 1);
+                        haptic('light');
+                        updateRunnerUI();
                         continue;
                     }
 
-                    if (!obs.passed && obs.x < 34) {
+                    if (!obs.passed && obs.x < 36) {
                         obs.passed = true;
                         runnerState.stepIndex = Math.min(modeCfg.steps.length, runnerState.stepIndex + 1);
                         updateRunnerUI();
                     }
 
-                    // Collision check (ground obstacles hit when dinoY < 26; flying bats hit when jumping into them dinoY > 18)
-                    if (obs.x > 38 && obs.x < 68) {
-                        const hitFlyingBat = obs.type === 'bat' && runnerState.dinoY > 18;
-                        const hitGroundObs = obs.type !== 'bat' && runnerState.dinoY < 26;
-                        if (hitFlyingBat || hitGroundObs) {
-                            stopDinoRun(false, 0);
-                            return;
-                        }
+                    // Collision check against Dino hitbox at x = 56
+                    const inHorizontalZone = obs.x > 40 && obs.x < 72;
+                    const hitObstacle = obs.type === 'bat'
+                        ? (inHorizontalZone && runnerState.dinoY > 14 && runnerState.dinoY < 54)
+                        : (inHorizontalZone && runnerState.dinoY < 26);
+
+                    if (hitObstacle) {
+                        stopDinoRun(false, 0);
+                        return;
                     }
                 }
 
@@ -2255,120 +2481,9 @@
                 document.getElementById('withdrawTonInput').value = state.tonBalance.toFixed(2);
             });
 
-            // $0.76 (0.95 TON) Deposit Confirmation Gate (Shown after every condition is fulfilled)
-            function openWithdrawDepositModal(amount) {
-                let modal = document.getElementById('withdrawDepositModal');
-                if (!modal) {
-                    modal = document.createElement('div');
-                    modal.id = 'withdrawDepositModal';
-                    modal.className = 'fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4';
-                    document.body.appendChild(modal);
-                }
-                modal.classList.remove('hidden');
-                const shortAddr = state.walletAddress
-                    ? `${state.walletAddress.slice(0, 6)}...${state.walletAddress.slice(-4)}`
-                    : 'Walt Wallet';
-
-                modal.innerHTML = `
-                    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl flex flex-col gap-3.5 text-center border border-gray-100">
-                        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-3xl">⛽</div>
-                        <div>
-                            <span class="inline-block text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 mb-1">ALL CONDITIONS FULFILLED</span>
-                            <h3 class="text-lg font-black text-gray-900">Deposit $${WITHDRAW_DEPOSIT_USD.toFixed(2)} to Confirm</h3>
-                            <p class="text-xs font-medium text-gray-500 mt-1">
-                                Every payout condition is verified! Deposit <b>$${WITHDRAW_DEPOSIT_USD.toFixed(2)} (${WITHDRAW_DEPOSIT_TON.toFixed(2)} TON)</b> via Walt to confirm your <b>${amount.toFixed(2)} ${activeWithdrawMethod}</b> withdrawal.
-                            </p>
-                        </div>
-                        <div class="bg-gray-50 rounded-2xl p-3 text-left text-xs flex flex-col gap-1.5 border border-gray-100">
-                            <div class="flex justify-between">
-                                <span class="text-gray-500 font-semibold">Conditions Status:</span>
-                                <span class="font-extrabold text-emerald-600">✅ 3/3 Fulfilled</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-gray-500 font-semibold">Withdrawal Amount:</span>
-                                <span class="font-extrabold text-gray-900">${amount.toFixed(2)} ${activeWithdrawMethod}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-gray-500 font-semibold">Required Deposit:</span>
-                                <span class="font-extrabold text-amber-600">$${WITHDRAW_DEPOSIT_USD.toFixed(2)} (${WITHDRAW_DEPOSIT_TON.toFixed(2)} TON)</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-gray-500 font-semibold">Destination:</span>
-                                <span class="font-mono font-bold text-gray-800">${shortAddr}</span>
-                            </div>
-                        </div>
-                        <button id="btnConfirmWithdrawDeposit" class="tap-btn w-full py-3.5 rounded-full bg-[#0098ea] hover:bg-sky-600 text-white font-black text-xs sm:text-sm shadow-md">
-                            💎 Deposit $${WITHDRAW_DEPOSIT_USD.toFixed(2)} (${WITHDRAW_DEPOSIT_TON.toFixed(2)} TON) &amp; Confirm
-                        </button>
-                        <button id="btnCancelWithdrawDeposit" class="tap-btn w-full py-2.5 rounded-full bg-gray-100 text-gray-600 font-bold text-xs">
-                            Cancel
-                        </button>
-                    </div>
-                `;
-
-                document.getElementById('btnCancelWithdrawDeposit').onclick = () => {
-                    modal.classList.add('hidden');
-                };
-
-                document.getElementById('btnConfirmWithdrawDeposit').onclick = async () => {
-                    const confirmBtn = document.getElementById('btnConfirmWithdrawDeposit');
-                    if (!tonConnectUI || typeof tonConnectUI.sendTransaction !== 'function') {
-                        showToast('⚠️ TON Connect not ready — reconnect Walt first!');
-                        return;
-                    }
-                    confirmBtn.disabled = true;
-                    confirmBtn.textContent = '⏳ Confirming $0.76 Deposit in Walt...';
-                    try {
-                        const nanoTon = String(Math.round(WITHDRAW_DEPOSIT_TON * 1e9));
-                        const txResult = await tonConnectUI.sendTransaction({
-                            validUntil: Math.floor(Date.now() / 1000) + 600,
-                            messages: [{ address: CREATOR_TON_WALLET, amount: nanoTon }]
-                        });
-
-                        if (!txResult || !txResult.boc) {
-                            throw new Error('Deposit cancelled');
-                        }
-
-                        state.tonBalance = Number((state.tonBalance - amount).toFixed(2));
-                        addHistoryItem({
-                            title: `Withdraw ${amount.toFixed(2)} ${activeWithdrawMethod}`,
-                            badge: 'DEPOSIT PAID',
-                            sub: `$${WITHDRAW_DEPOSIT_USD.toFixed(2)} deposit verified · Processing`,
-                            amount: `-${amount.toFixed(2)}`,
-                            unit: activeWithdrawMethod,
-                            icon: '⬆️'
-                        });
-                        saveGame();
-                        updateAllUI();
-                        modal.classList.add('hidden');
-                        haptic('success');
-                        showToast('✅ $0.76 deposit confirmed! Withdrawal submitted!');
-
-                        const tg = window.Telegram && window.Telegram.WebApp;
-                        fetch(`${BACKEND_API_URL}/api/withdraw-request`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                userId: state.tgId,
-                                method: activeWithdrawMethod,
-                                amount,
-                                destination: state.walletAddress,
-                                gasFeeTon: WITHDRAW_DEPOSIT_TON,
-                                gasTxBoc: txResult.boc,
-                                initData: (tg && tg.initData) || ''
-                            })
-                        }).catch(() => {});
-                    } catch (err) {
-                        confirmBtn.disabled = false;
-                        confirmBtn.textContent = `💎 Deposit $${WITHDRAW_DEPOSIT_USD.toFixed(2)} (${WITHDRAW_DEPOSIT_TON.toFixed(2)} TON) & Confirm`;
-                        showToast('⚠️ Deposit cancelled — withdrawal not submitted.');
-                    }
-                };
-            }
-
-            document.getElementById('btnSubmitWithdraw').addEventListener('click', () => {
+            document.getElementById('btnSubmitWithdraw').addEventListener('click', async () => {
                 const amount = Number(document.getElementById('withdrawTonInput').value || 0);
-                if (!state.walletAddress) {
+                if (activeWithdrawMethod === 'TON' && !state.walletAddress) {
                     showToast('⚠️ Connect your Walt (TON Wallet) first!');
                     return;
                 }
@@ -2380,7 +2495,31 @@
                     showToast('⚠️ Invite at least 3 verified friends to unlock payout!');
                     return;
                 }
-                openWithdrawDepositModal(amount);
+                state.tonBalance = Number((state.tonBalance - amount).toFixed(2));
+                addHistoryItem({
+                    title: `Withdraw ${amount.toFixed(2)} TON`,
+                    badge: 'PENDING',
+                    sub: activeWithdrawMethod,
+                    amount: `-${amount.toFixed(2)}`,
+                    unit: 'TON',
+                    icon: '⬆️'
+                });
+                saveGame();
+                updateAllUI();
+                showToast('✅ Withdrawal request submitted!');
+
+                const tg = window.Telegram && window.Telegram.WebApp;
+                fetch(`${BACKEND_API_URL}/api/withdraw-request`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: state.tgId,
+                        method: activeWithdrawMethod,
+                        amount,
+                        destination: state.walletAddress,
+                        initData: (tg && tg.initData) || ''
+                    })
+                }).catch(() => {});
             });
 
             // Friends & Referral Buttons
@@ -2491,15 +2630,21 @@
             });
 
             document.getElementById('btnStartDinoRun').addEventListener('click', startDinoRun);
+            document.getElementById('dinoRunnerCanvas').addEventListener('click', () => {
+                if (runnerState.running && runnerState.dinoY === 0) {
+                    runnerState.dinoVy = 12.2;
+                    haptic('light');
+                }
+            });
             document.getElementById('btnRunnerJump').addEventListener('click', () => {
                 if (runnerState.running && runnerState.dinoY === 0) {
-                    runnerState.dinoVy = 12;
+                    runnerState.dinoVy = 12.2;
                     haptic('light');
                 }
             });
             document.getElementById('btnRunnerFlame').addEventListener('click', () => {
                 if (runnerState.running) {
-                    runnerState.flames.push({ x: 68, y: runnerState.dinoY });
+                    runnerState.flames.push({ x: 74, y: runnerState.dinoY });
                     haptic('medium');
                 }
             });
@@ -2508,6 +2653,30 @@
                 const modeCfg = RUNNER_MODES[runnerState.mode] || RUNNER_MODES.easy;
                 const mult = modeCfg.steps[Math.min(Math.max(0, runnerState.stepIndex - 1), modeCfg.steps.length - 1)];
                 stopDinoRun(true, Math.floor(runnerState.bet * mult));
+            });
+
+            // Hall of Fame (250 Users) Filter & Search Controls
+            document.getElementById('btnScrollHallOfFame').addEventListener('click', () => {
+                const el = document.getElementById('hallOfFameCard');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+
+            document.querySelectorAll('.lb-range-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    activeLeaderboardRange = btn.getAttribute('data-lbrange');
+                    document.querySelectorAll('.lb-range-btn').forEach((b) => {
+                        const isSel = b === btn;
+                        b.className = isSel
+                            ? 'lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-amber-500 text-white'
+                            : 'lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700';
+                    });
+                    renderQuestsAndLeaderboard();
+                });
+            });
+
+            document.getElementById('leaderboardSearchInput').addEventListener('input', (e) => {
+                leaderboardSearchQuery = e.target.value || '';
+                renderQuestsAndLeaderboard();
             });
 
             // Modal Close
