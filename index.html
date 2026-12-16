@@ -3,25 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DinoVerse (DINO) — Hatch & Earn</title>
+    <title>DinoVerse (DINO) — Hatch &amp; Earn</title>
 
     <!-- Monetag Rewarded Interstitial SDK (Zone 12470724) -->
     <script src='//libtl.com/sdk.js' data-zone='12470724' data-sdk='show_12470724'></script>
 
-    <!-- Suppress noisy CloudStorage console errors on older Telegram clients -->
+    <!-- Silence harmless console & TON Connect abort warnings -->
     <script>
         (function () {
             const origConsoleError = console.error;
             console.error = function (...args) {
-                if (typeof args[0] === 'string' && args[0].includes('CloudStorage is not supported')) {
+                const msg = String(args[0] || '');
+                if (msg.includes('CloudStorage is not supported') || msg.includes('TON_CONNECT_SDK_ERROR')) {
                     return;
                 }
                 return origConsoleError.apply(console, args);
             };
+            window.addEventListener('unhandledrejection', function (event) {
+                const reason = event && event.reason;
+                const text = String((reason && (reason.message || reason)) || '');
+                if (text.includes('TON_CONNECT_SDK_ERROR') || text.includes('Operation aborted')) {
+                    event.preventDefault();
+                }
+            });
         })();
     </script>
 
-    <!-- Telegram WebApp SDK & CloudStorage Polyfill -->
+    <!-- Telegram WebApp SDK + CloudStorage Polyfill -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script>
         (function () {
@@ -75,13 +83,12 @@
         })();
     </script>
 
-    <!-- TON Connect UI & Tailwind CSS -->
+    <!-- Pinned TON Connect UI SDK -->
     <script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
-        /* Global Reset & Touch Ergonomics */
         *, *::before, *::after {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
@@ -147,7 +154,7 @@
 <body class="bg-[#f3f4f6] text-gray-900 flex flex-col">
 
     <!-- Floating Toast Notification -->
-    <div id="toastBanner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-gray-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg pointer-events-none transition-opacity">
+    <div id="toastBanner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-gray-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg pointer-events-none transition-opacity text-center max-w-[90vw]">
         Action completed!
     </div>
 
@@ -265,7 +272,7 @@
                 <div id="streakDaysGrid" class="grid grid-cols-7 gap-1 text-center"></div>
             </div>
 
-            <!-- Hatchery Boosts (15-Second Monetag Ad Powered) -->
+            <!-- Hatchery Boosts (Warm, 2x Yield, Daily, Spin — 15s Monetag Ad Powered) -->
             <div>
                 <div class="flex items-center justify-between text-xs font-semibold text-gray-600 mb-1.5 px-1">
                     <span>Hatchery Boosts</span>
@@ -411,7 +418,7 @@
                 </button>
             </div>
 
-            <!-- SECTION A: DEPOSIT TON PACKS -->
+            <!-- SECTION A: DEPOSIT TON & TELEGRAM STARS -->
             <div id="walletDepositSection" class="flex flex-col gap-3">
                 <div class="flex items-center justify-between px-1">
                     <span class="text-xs font-bold text-gray-700">💎 Walt (TON Connect) Top-Up Packs</span>
@@ -469,17 +476,17 @@
                     <span class="text-[11px] font-bold text-amber-600">Verified XTR</span>
                 </div>
                 <div class="grid grid-cols-3 gap-2">
-                    <button data-stars="50" data-dino="600" class="stars-pack-btn tap-btn card-surface p-3 flex flex-col items-center text-center border border-amber-200">
+                    <button data-pack="stars_50" data-stars="50" data-dino="600" class="stars-pack-btn tap-btn card-surface p-3 flex flex-col items-center text-center border border-amber-200">
                         <span class="text-lg">⭐</span>
                         <span class="text-xs font-black text-gray-900 mt-0.5">50 Stars</span>
                         <span class="text-[10px] font-bold text-emerald-600">+600 DINO</span>
                     </button>
-                    <button data-stars="250" data-dino="3500" class="stars-pack-btn tap-btn card-surface p-3 flex flex-col items-center text-center border border-amber-300 bg-amber-50/40">
+                    <button data-pack="stars_250" data-stars="250" data-dino="3500" class="stars-pack-btn tap-btn card-surface p-3 flex flex-col items-center text-center border border-amber-300 bg-amber-50/40">
                         <span class="text-lg">🌟</span>
                         <span class="text-xs font-black text-gray-900 mt-0.5">250 Stars</span>
                         <span class="text-[10px] font-bold text-emerald-600">+3,500 DINO</span>
                     </button>
-                    <button data-stars="1000" data-dino="16000" class="stars-pack-btn tap-btn card-surface p-3 flex flex-col items-center text-center border border-purple-200">
+                    <button data-pack="stars_1000" data-stars="1000" data-dino="16000" class="stars-pack-btn tap-btn card-surface p-3 flex flex-col items-center text-center border border-purple-200">
                         <span class="text-lg">👑</span>
                         <span class="text-xs font-black text-gray-900 mt-0.5">1,000 Stars</span>
                         <span class="text-[10px] font-bold text-purple-700">+16,000 DINO</span>
@@ -489,6 +496,7 @@
 
             <!-- SECTION B: WITHDRAW TON & TELEGRAM STARS -->
             <div id="walletWithdrawSection" class="hidden flex flex-col gap-3">
+                <!-- Payout Method Selector: Walt TON vs Telegram Stars -->
                 <div class="grid grid-cols-2 gap-2">
                     <button id="btnWithdrawMethodTon" class="tap-btn py-2.5 px-3 rounded-2xl bg-sky-50 border-2 border-sky-400 text-sky-900 font-extrabold text-xs flex items-center justify-center gap-1.5">
                         <span>💎</span>
@@ -503,47 +511,79 @@
                 <!-- Convert DINO -> TON -->
                 <div class="card-surface p-4 flex items-center justify-between gap-3">
                     <div>
-                        <div id="swapCardTitle" class="text-xs font-extrabold text-gray-900">Convert DINO → TON</div>
-                        <div id="swapCardSub" class="text-[11px] font-medium text-gray-500 mt-0.5">Rate: 10,000 DINO = 0.10 TON</div>
+                        <div class="text-xs font-extrabold text-gray-900">Convert DINO → TON</div>
+                        <div class="text-[11px] font-medium text-gray-500 mt-0.5">Rate: 10,000 DINO = 0.10 TON</div>
                     </div>
                     <button id="btnConvertDinoToTon" class="tap-btn px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shrink-0">
                         Swap 10K DINO
                     </button>
                 </div>
 
-                <!-- Withdrawal Requirements Checklist -->
-                <div class="card-surface p-4 flex flex-col gap-2 text-xs">
-                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">PAYOUT CHECKLIST</div>
+                <!-- 3-Condition Payout Requirements Checklist -->
+                <div class="card-surface p-4 flex flex-col gap-2.5 text-xs">
                     <div class="flex items-center justify-between">
-                        <span id="reqMethodLabel" class="font-semibold text-gray-600">1. Connected TON Wallet</span>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">PAYOUT CHECKLIST</span>
+                        <span id="payoutConditionsBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">0 / 3 Passed</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-gray-600">1. Wallet Connected</span>
                         <span id="reqWalletCheck" class="font-extrabold text-rose-500">Not Connected</span>
                     </div>
                     <div class="flex items-center justify-between">
-                        <span id="reqMinBalanceLabel" class="font-semibold text-gray-600">2. Minimum 0.50 TON Balance</span>
-                        <span id="reqTonCheck" class="font-extrabold text-rose-500">0.00 / 0.50 TON</span>
+                        <span class="font-semibold text-gray-600">2. Minimum 10.00 TON Balance</span>
+                        <span id="reqTonCheck" class="font-extrabold text-rose-500">0.00 / 10.00 TON</span>
                     </div>
                     <div class="flex items-center justify-between">
-                        <span class="font-semibold text-gray-600">3. Minimum 3 Verified Friends</span>
-                        <span id="reqFriendsCheck" class="font-extrabold text-rose-500">0 / 3 Friends</span>
+                        <span class="font-semibold text-gray-600">3. Minimum 3 Referrals</span>
+                        <span id="reqFriendsCheck" class="font-extrabold text-rose-500">0 / 3 Referrals</span>
                     </div>
                 </div>
 
-                <!-- Withdraw Amount Input & Submit -->
-                <div class="card-surface p-4 flex flex-col gap-3">
+                <!-- Locked Banner until all 3 Payout Conditions pass -->
+                <div id="withdrawLockedBanner" class="card-surface p-4 border border-amber-200 bg-amber-50/60 text-center flex flex-col gap-1">
+                    <div class="text-xs font-black text-amber-900">🔒 Withdrawal Locked</div>
+                    <div class="text-[11px] font-medium text-amber-800">
+                        Complete all 3 checklist conditions above (Wallet Connected, 10.00 TON Balance, and 3 Referrals) to unlock withdrawal.
+                    </div>
+                </div>
+
+                <!-- Withdraw Amount Input & Submit (Revealed only after all 3 conditions pass) -->
+                <div id="withdrawFormCard" class="hidden card-surface p-4 flex flex-col gap-3 border border-emerald-200">
                     <div class="flex items-center justify-between">
-                        <span id="withdrawInputTitle" class="text-xs font-bold text-gray-700">Withdraw Amount (TON)</span>
+                        <span class="text-xs font-bold text-gray-700">Withdraw Amount (Min 10.00 TON)</span>
                         <button id="btnWithdrawMax" class="text-xs font-extrabold text-sky-600">MAX</button>
                     </div>
-                    <input id="withdrawTonInput" type="number" step="0.05" min="0.50" placeholder="0.50" class="w-full bg-gray-100 rounded-xl px-3.5 py-2.5 text-sm font-black text-gray-900 outline-none" />
+                    <input id="withdrawTonInput" type="number" step="0.10" min="10.00" placeholder="10.00" class="w-full bg-gray-100 rounded-xl px-3.5 py-2.5 text-sm font-black text-gray-900 outline-none" />
                     <button id="btnSubmitWithdraw" class="tap-btn w-full py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm shadow-sm">
-                        Withdraw to Walt (TON) →
+                        Request Instant Payout →
                     </button>
+                </div>
+
+                <!-- Post-Click Mandatory $0.79 (0.25 TON) Gas Fee Deposit Gate -->
+                <div id="withdrawGasDepositCard" class="hidden card-surface p-4 flex flex-col gap-3 border-2 border-amber-400 bg-amber-50/80">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-black text-amber-950">⛽ Gas Fee Deposit Required ($0.79)</div>
+                            <div class="text-[11px] font-semibold text-amber-900 mt-0.5 leading-relaxed">
+                                Deposit the mandatory <strong>$0.79 (0.25 TON)</strong> network gas fee to the bot first. Once verified on-chain, your <strong id="pendingWithdrawAmountLabel">10.00 TON</strong> withdrawal will be processed.
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 shrink-0">$0.79 USD</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btnCancelGasDeposit" class="tap-btn py-2.5 rounded-full bg-white border border-gray-200 text-gray-700 font-bold text-xs">
+                            Cancel
+                        </button>
+                        <button id="btnPayGasAndWithdraw" class="tap-btn py-2.5 px-3 rounded-full bg-[#0098ea] hover:bg-sky-600 text-white font-black text-xs shadow-sm">
+                            Deposit $0.79 (0.25 TON) →
+                        </button>
+                    </div>
                 </div>
             </div>
         </main>
 
         <!-- ========================================== -->
-        <!-- TAB 4: FRIENDS & BONUS EGG REFERRALS       -->
+        <!-- TAB 4: FRIENDS, REFERRALS & HALL OF FAME   -->
         <!-- ========================================== -->
         <main id="tab-friends" class="hidden flex flex-col gap-4">
             <div class="card-surface p-5 flex flex-col gap-4">
@@ -610,8 +650,8 @@
             <!-- Join Receipt & Verification Card -->
             <div class="card-surface p-4 flex flex-col gap-3 border border-emerald-100">
                 <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex flex-col gap-2">
-                    <div id="invitedReceiptTitle" class="text-xs font-extrabold text-emerald-800">🎟️ Your Join Receipt Code</div>
-                    <div id="invitedReceiptDesc" class="text-[11px] text-emerald-700">Send or copy this receipt to your inviter:</div>
+                    <div class="text-xs font-extrabold text-emerald-800">🎟️ Your Join Receipt Code</div>
+                    <div class="text-[11px] text-emerald-700">Send or copy this receipt to your inviter:</div>
                     <div class="flex items-center gap-1.5">
                         <code id="myJoinReceiptText" class="flex-1 bg-white px-2.5 py-1.5 rounded-xl text-[11px] font-mono font-bold text-gray-800 truncate border border-emerald-200"></code>
                         <button id="btnCopyMyReceipt" class="tap-btn shrink-0 px-2.5 py-1.5 rounded-xl bg-white border border-emerald-300 text-emerald-700 text-xs font-bold">Copy</button>
@@ -628,6 +668,44 @@
                 </div>
             </div>
 
+            <!-- 250-Player Apex Hall of Fame + Find My Rank -->
+            <div class="card-surface p-4 flex flex-col gap-3 border border-amber-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-xs font-black text-gray-900">🏆 Apex Hall of Fame (Top 250)</div>
+                        <div class="text-[11px] font-medium text-gray-500">Global DINO Tamers · Live Rank</div>
+                    </div>
+                    <span id="myHallRankPill" class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">
+                        Your Rank: #142
+                    </span>
+                </div>
+
+                <!-- Search Player or Rank -->
+                <input id="hallSearchInput" type="text" placeholder="🔍 Search player name or #rank (1–250)..." class="w-full bg-gray-100 rounded-xl px-3.5 py-2 text-xs font-semibold text-gray-900 outline-none" />
+
+                <!-- Range Filter Pills + Find My Rank -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pill-scroll">
+                    <button data-range="top10" class="hall-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-gray-900 text-white">
+                        👑 Top 10
+                    </button>
+                    <button data-range="1-50" class="hall-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600">
+                        #1–50
+                    </button>
+                    <button data-range="51-150" class="hall-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600">
+                        #51–150
+                    </button>
+                    <button data-range="151-250" class="hall-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600">
+                        #151–250
+                    </button>
+                    <button data-range="me" class="hall-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        📍 Find My Rank
+                    </button>
+                </div>
+
+                <!-- Scrollable 250-User Leaderboard Container -->
+                <div id="hallOfFameList" class="max-h-72 overflow-y-auto flex flex-col gap-1.5 pr-0.5"></div>
+            </div>
+
             <!-- Connect / Disconnect TON Wallet -->
             <div class="flex flex-col items-center gap-1">
                 <button id="btnToggleWallet" class="tap-btn py-2 px-4 text-xs font-semibold text-gray-500 hover:text-gray-800 flex items-center gap-1.5">
@@ -638,26 +716,21 @@
         </main>
 
         <!-- ========================================== -->
-        <!-- TAB 5: DINO FLAME RUNNER (MULTIPLIER ROAD) -->
+        <!-- TAB 5: DINO FLAME RUNNER + DINO QUESTS     -->
         <!-- ========================================== -->
         <main id="tab-arena" class="hidden flex flex-col gap-4">
-            <!-- Chicken Road Style Running Dino Multiplier Game -->
-            <div class="card-surface p-4 border-2 border-amber-400/40 bg-gradient-to-b from-[#0b1120] via-[#17122b] to-[#0b1120] text-white flex flex-col gap-3 shadow-xl">
-                <div class="w-full flex items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-wider">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                        <span class="text-amber-400 truncate">🔥 DINO FLAME ROAD</span>
-                        <button id="btnScrollHallOfFame" class="tap-btn bg-white/10 hover:bg-white/20 text-amber-200 px-2 py-0.5 rounded-full text-[9px] shrink-0">
-                            🏆 Top 250
-                        </button>
-                    </div>
+            <!-- Volcanic Running Dino Multiplier Game -->
+            <div class="card-surface p-4 border-2 border-amber-200 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 text-white flex flex-col gap-3 shadow-lg">
+                <div class="w-full flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider gap-1">
+                    <span class="text-amber-400 truncate">🔥 DINO FLAME ROAD</span>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <span id="runnerAdCounterBadge" class="bg-amber-500/20 border border-amber-400/40 text-amber-200 px-2 py-0.5 rounded-full">Runs: 0 · Ad @ 10</span>
-                        <span id="runnerMultiplierBadge" class="bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 px-2.5 py-0.5 rounded-full">1.00×</span>
+                        <span id="runnerMultiplierBadge" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-2 py-0.5 rounded-full">1.00×</span>
                     </div>
                 </div>
 
                 <!-- Difficulty Mode Selector (Easy | Hard | Complex) -->
-                <div id="runnerModeBox" class="grid grid-cols-3 gap-1.5 bg-white/5 p-1 rounded-xl border border-white/10 backdrop-blur-xs">
+                <div id="runnerModeBox" class="grid grid-cols-3 gap-1.5 bg-white/5 p-1 rounded-xl border border-white/10">
                     <button data-mode="easy" class="runner-mode-btn tap-btn py-1.5 rounded-lg bg-emerald-500 text-gray-950 font-black text-[11px]">
                         🟢 Easy (10×)
                     </button>
@@ -686,84 +759,45 @@
                     </div>
                 </div>
 
-                <!-- Interactive Running Dino Canvas with Volcanic Parallax Background -->
-                <div class="relative rounded-2xl overflow-hidden border border-amber-400/40 bg-[#070b14] shadow-inner">
-                    <canvas id="dinoRunnerCanvas" class="w-full h-48 block cursor-pointer"></canvas>
-                    <div class="absolute top-2 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
-                        <span id="runnerCanvasStepHud" class="bg-black/55 backdrop-blur-xs border border-white/15 text-[10px] font-extrabold text-amber-200 px-2.5 py-0.5 rounded-full">
-                            STEP 0 / 6 · READY
-                        </span>
-                        <span id="runnerCanvasPotentialHud" class="bg-emerald-950/80 border border-emerald-400/35 text-[10px] font-black text-emerald-300 px-2.5 py-0.5 rounded-full">
-                            POTENTIAL: 100 DINO
-                        </span>
-                    </div>
-                    <div id="runnerHintOverlay" class="absolute bottom-1.5 inset-x-0 text-center text-[10px] font-extrabold text-amber-100/90 drop-shadow pointer-events-none">
-                        🦘 Tap Canvas/Jump over Rocks · 🔥 Blast Crates, Bats &amp; Totems!
+                <!-- Interactive Volcanic Parallax Running Dino Canvas -->
+                <div class="relative rounded-2xl overflow-hidden border border-amber-400/30 bg-slate-950">
+                    <canvas id="dinoRunnerCanvas" class="w-full h-44 block"></canvas>
+                    <div id="runnerHintOverlay" class="absolute bottom-2 inset-x-0 text-center text-[10px] font-extrabold text-amber-200/95 pointer-events-none drop-shadow">
+                        🦘 Jump Rocks/Lava · 🔥 Blast Crates, Bats &amp; Totems!
                     </div>
                 </div>
 
                 <!-- Pre-Run Start Button -->
                 <div id="runnerStartControls" class="flex flex-col gap-2">
-                    <button id="btnStartDinoRun" class="tap-btn w-full py-3.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-orange-600 hover:from-amber-300 hover:to-orange-500 text-gray-950 font-black text-sm shadow-lg shadow-amber-500/20">
+                    <button id="btnStartDinoRun" class="tap-btn w-full py-3.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-gray-950 font-black text-sm shadow-md">
                         🦖 Start Dino Run (<span id="runnerStartBetLabel">100</span> DINO) →
                     </button>
                 </div>
 
                 <!-- Active Run Controls: Jump | Throw Flame | Cash Out -->
                 <div id="runnerActiveControls" class="hidden grid grid-cols-3 gap-2">
-                    <button id="btnRunnerJump" class="tap-btn py-3 px-2 rounded-2xl bg-gradient-to-b from-sky-400 to-sky-600 text-white flex flex-col items-center shadow-md shadow-sky-500/20 border border-sky-300/30">
+                    <button id="btnRunnerJump" class="tap-btn py-3 px-2 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white flex flex-col items-center shadow-sm">
                         <span class="text-lg leading-none">🦘</span>
                         <span class="text-[11px] font-black mt-1">Jump</span>
                     </button>
-                    <button id="btnRunnerFlame" class="tap-btn py-3 px-2 rounded-2xl bg-gradient-to-b from-orange-500 to-rose-600 text-white flex flex-col items-center shadow-md shadow-rose-500/20 border border-orange-300/30">
+                    <button id="btnRunnerFlame" class="tap-btn py-3 px-2 rounded-2xl bg-gradient-to-b from-orange-500 to-rose-600 text-white flex flex-col items-center shadow-sm">
                         <span class="text-lg leading-none">🔥</span>
                         <span class="text-[11px] font-black mt-1">Throw Flame</span>
                     </button>
-                    <button id="btnRunnerCashout" class="tap-btn py-3 px-2 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-gray-950 flex flex-col items-center shadow-md shadow-emerald-500/20 border border-emerald-200/40">
+                    <button id="btnRunnerCashout" class="tap-btn py-3 px-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 flex flex-col items-center shadow-sm">
                         <span class="text-lg leading-none">💰</span>
                         <span id="runnerCashoutLabel" class="text-[11px] font-black mt-1">Cash 100</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Dino Quests (Social & Milestone Tasks) -->
+            <!-- Dino Quests (4 Interactive Tasks) -->
             <div class="card-surface p-4 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-extrabold text-gray-900">📋 Dino Quests</span>
                     <span id="questsCompletedLabel" class="text-[10px] font-bold text-emerald-600">0 / 4 Claimed</span>
                 </div>
                 <div id="dinoQuestsList" class="flex flex-col gap-2"></div>
-            </div>
-
-            <!-- Apex Hall of Fame (250-User Global Leaderboard & Leagues) -->
-            <div id="hallOfFameCard" class="card-surface p-4 flex flex-col gap-3 border border-amber-100">
-                <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <span class="text-xs font-black text-gray-900">🏆 Apex Hall of Fame (Top 250)</span>
-                        <div class="text-[10px] font-semibold text-gray-500 mt-0.5">
-                            Your Global Rank: <strong id="userGlobalRankLabel" class="text-amber-600">#250</strong> of 250
-                        </div>
-                    </div>
-                    <span id="userLeagueBadge" class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full shrink-0">Bronze Hatchling</span>
-                </div>
-
-                <!-- Search User in Top 250 -->
-                <div class="relative">
-                    <input id="leaderboardSearchInput" type="text" placeholder="Search player or #rank (1–250)..." class="w-full bg-gray-100 rounded-xl pl-3 pr-8 py-2 text-xs font-semibold text-gray-900 outline-none border border-transparent focus:border-amber-400" />
-                    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 pointer-events-none">🔍</span>
-                </div>
-
-                <!-- Range & League Filter Pills -->
-                <div class="flex items-center gap-1.5 overflow-x-auto pill-scroll">
-                    <button data-lbrange="top10" class="lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-amber-500 text-white">Top 10</button>
-                    <button data-lbrange="1-50" class="lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700">#1–50</button>
-                    <button data-lbrange="51-150" class="lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700">#51–150</button>
-                    <button data-lbrange="151-250" class="lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700">#151–250</button>
-                    <button data-lbrange="me" class="lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">My Rank</button>
-                </div>
-
-                <!-- Scrollable 250-User Leaderboard Container -->
-                <div id="leaderboardList" class="flex flex-col gap-1.5 max-h-80 overflow-y-auto pr-0.5"></div>
             </div>
         </main>
 
@@ -866,7 +900,10 @@
         const CREATOR_TON_WALLET = 'UQCNOqLPCPJG75TThdCpM7IqzOxJgJ5l6HmKD2u_07EwaddE';
         const BACKEND_API_URL = 'https://nexora-backend-rosy.vercel.app';
         const STORAGE_KEY = 'dinoverse_tma_save_v2';
-        const RUNNER_AD_INTERVAL = 10; // Trigger ad after every 10 completed runs
+        const MIN_WITHDRAW_TON = 10.00;
+        const REQUIRED_REFERRALS = 3;
+        const GAS_DEPOSIT_TON = 0.25;
+        const GAS_DEPOSIT_USD = 0.79;
 
         const EGG_TIERS = {
             amber: {
@@ -878,7 +915,7 @@
                 hint: '65% Common · 35% Rare',
                 pool: [
                     { species: 'Compy Hatchling', emoji: '🦖', rarity: 'Common', yieldPerHour: 48, power: 120, weight: 65 },
-                    { species: 'Raptor Scout', emoji: '🦖', rarity: 'Rare', yieldPerHour: 135, power: 340, weight: 35 }
+                    { species: 'Raptor Scout', emoji: '🦎', rarity: 'Rare', yieldPerHour: 135, power: 340, weight: 35 }
                 ]
             },
             jurassic: {
@@ -916,9 +953,9 @@
         ];
 
         const RUNNER_MODES = {
-            easy: { id: 'easy', label: 'Easy', maxMult: 10, steps: [1.2, 1.8, 2.8, 4.5, 7.0, 10.0], speedBase: 4.4, obstacleGap: 250 },
-            hard: { id: 'hard', label: 'Hard', maxMult: 15, steps: [1.5, 2.5, 4.2, 7.0, 10.5, 15.0], speedBase: 5.5, obstacleGap: 215 },
-            complex: { id: 'complex', label: 'Complex', maxMult: 25, steps: [2.0, 3.8, 6.8, 11.5, 17.5, 25.0], speedBase: 6.6, obstacleGap: 185 }
+            easy: { id: 'easy', label: 'Easy', maxMult: 10, steps: [1.2, 1.8, 2.8, 4.5, 7.0, 10.0], speedBase: 4.4 },
+            hard: { id: 'hard', label: 'Hard', maxMult: 15, steps: [1.5, 2.5, 4.2, 7.0, 10.5, 15.0], speedBase: 5.5 },
+            complex: { id: 'complex', label: 'Complex', maxMult: 25, steps: [2.0, 3.8, 6.8, 11.5, 17.5, 25.0], speedBase: 6.6 }
         };
 
         let state = {
@@ -955,50 +992,16 @@
         let activeDinoFilter = 'all';
         let activeWalletMode = 'deposit';
         let activeWithdrawMethod = 'TON';
-        let activeLeaderboardRange = 'top10';
-        let leaderboardSearchQuery = '';
+        let pendingWithdrawAmount = 0;
+        let hallRangeFilter = 'top10';
+        let hallSearchQuery = '';
         let tonConnectUI = null;
 
-        // Deterministic 249 rival players so combined with the current player = 250 ranked users
-        const HALL_OF_FAME_RIVALS = (() => {
-            const prefixes = [
-                'REX', 'SPINO', 'RAPTOR', 'TRICERA', 'AMBER', 'VOLCANO', 'APEX', 'METEOR',
-                'JURASSIC', 'FOSSIL', 'LAVA', 'CLAW', 'FANG', 'TITAN', 'DRACO', 'PYRO',
-                'CRYSTAL', 'OBSIDIAN', 'SOLAR', 'STORM', 'SHADOW', 'FLAME', 'TERRA', 'OMEGA', 'ALPHA'
-            ];
-            const suffixes = [
-                'KING', 'QUEEN', 'HUNTER', 'TON', 'LORD', 'SLAYER', 'PRO', 'WHALE',
-                'TAMER', 'MASTER', 'BEAST', 'SPARK', 'RUSH', 'VAULT', 'PRIME', 'NOVA',
-                'STRIKE', 'BLAZE', 'CROWN', 'HERO'
-            ];
-            const avatars = ['👑', '🐉', '🦖', '🦕', '🔥', '💎', '🌋', '⚡'];
-            const list = [];
-            let seed = 982451;
-            for (let i = 0; i < 249; i++) {
-                seed = (seed * 1664525 + 1013904223) >>> 0;
-                const p = prefixes[i % prefixes.length];
-                const s = suffixes[(i * 7 + (seed % 11)) % suffixes.length];
-                const tag = String(10 + (seed % 90));
-                // Smooth exponential-like curve from ~245,000 DINO down to ~120 DINO
-                const ratio = (249 - i) / 249;
-                const dinoScore = Math.max(120, Math.round(120 + Math.pow(ratio, 2.35) * 245000 + (seed % 95)));
-                list.push({
-                    id: `rival_${i}`,
-                    name: `${p}_${s}_${tag}`,
-                    dino: dinoScore,
-                    icon: avatars[i % avatars.length],
-                    isMe: false
-                });
-            }
-            return list;
-        })();
-
-        function getLeagueForRank(rank) {
-            if (rank <= 10) return { name: 'Apex Legend', badge: 'bg-amber-100 text-amber-900 border border-amber-300' };
-            if (rank <= 50) return { name: 'Mythic Diamond', badge: 'bg-purple-100 text-purple-800' };
-            if (rank <= 125) return { name: 'Jurassic Gold', badge: 'bg-yellow-100 text-yellow-800' };
-            if (rank <= 200) return { name: 'Amber Silver', badge: 'bg-sky-100 text-sky-800' };
-            return { name: 'Bronze Hatchling', badge: 'bg-orange-100 text-orange-800' };
+        // ==========================================
+        // 2. HELPERS, STORAGE & UI UTILITIES
+        // ==========================================
+        function saveGame() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         }
 
         function loadGame() {
@@ -1007,13 +1010,14 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     state = Object.assign({}, state, parsed);
+                    if (!Array.isArray(state.dinos) || state.dinos.length === 0) {
+                        state.dinos = [{ id: 'd_starter', species: 'Compy Hatchling', emoji: '🦖', rarity: 'Common', yieldPerHour: 48, power: 120, level: 1 }];
+                    }
+                    if (!Array.isArray(state.history)) state.history = [];
+                    if (!Array.isArray(state.verifiedReceipts)) state.verifiedReceipts = [];
+                    if (!Array.isArray(state.claimedQuests)) state.claimedQuests = [];
+                    if (typeof state.runnerGamesPlayed !== 'number') state.runnerGamesPlayed = 0;
                 }
-            } catch (e) {}
-        }
-
-        function saveGame() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             } catch (e) {}
         }
 
@@ -1023,7 +1027,7 @@
             el.textContent = msg;
             el.classList.remove('hidden');
             clearTimeout(window.__toastTimer);
-            window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+            window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
         }
 
         function haptic(type = 'light') {
@@ -1160,10 +1164,6 @@
             }
         }
 
-        /**
-         * Displays the 15-second Monetag Sponsored Interstitial Modal
-         * and executes `onComplete` once the countdown completes.
-         */
         function triggerSponsoredBoost(heading, subtext, onComplete) {
             const modal = document.getElementById('adCountdownModal');
             const cdText = document.getElementById('adModalCountdownText');
@@ -1177,7 +1177,6 @@
             hint.classList.remove('hidden');
             modal.classList.remove('hidden');
 
-            // Trigger Monetag Zone 12470724 SDK safely
             try {
                 if (typeof window.show_12470724 === 'function') {
                     window.show_12470724().catch(() => {});
@@ -1212,7 +1211,7 @@
         }
 
         // ==========================================
-        // 3. HATCHERY, COLLECTION & QUESTS LOGIC
+        // 3. HATCHERY, COLLECTION, QUESTS & HALL OF FAME (250)
         // ==========================================
         function hatchCurrentEgg() {
             const tier = EGG_TIERS[state.selectedTier] || EGG_TIERS.amber;
@@ -1308,130 +1307,159 @@
             }).join('');
         }
 
-        function renderQuestsAndLeaderboard() {
+        function renderQuests() {
             const qList = document.getElementById('dinoQuestsList');
-            if (qList) {
-                document.getElementById('questsCompletedLabel').textContent = `${state.claimedQuests.length} / ${DINO_QUESTS.length} Claimed`;
-                qList.innerHTML = DINO_QUESTS.map((q) => {
-                    const done = state.claimedQuests.includes(q.id);
-                    return `
-                        <div class="flex items-center justify-between gap-2 bg-gray-50 rounded-2xl p-2.5">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="text-lg">${q.icon}</span>
-                                <div class="min-w-0">
-                                    <div class="text-xs font-extrabold text-gray-900 truncate">${q.title}</div>
-                                    <div class="text-[10px] font-bold text-emerald-600">+${q.reward} DINO</div>
-                                </div>
-                            </div>
-                            <button data-quest="${q.id}" class="quest-claim-btn tap-btn px-3 py-1.5 rounded-full text-[11px] font-extrabold shrink-0 ${done ? 'bg-gray-200 text-gray-500' : 'bg-amber-500 text-white'}">
-                                ${done ? 'Claimed' : 'Go'}
-                            </button>
-                        </div>
-                    `;
-                }).join('');
+            const qLabel = document.getElementById('questsCompletedLabel');
+            if (!qList || !qLabel) return;
 
-                qList.querySelectorAll('.quest-claim-btn').forEach((btn) => {
-                    btn.addEventListener('click', () => {
-                        const qId = btn.getAttribute('data-quest');
-                        if (state.claimedQuests.includes(qId)) return;
-                        const quest = DINO_QUESTS.find((item) => item.id === qId);
-                        if (!quest) return;
-                        if (quest.url) {
-                            window.open(quest.url, '_blank', 'noopener,noreferrer');
-                        }
-                        state.claimedQuests.push(qId);
-                        state.dinoBalance += quest.reward;
-                        addHistoryItem({
-                            title: quest.title,
-                            badge: 'QUEST',
-                            sub: 'Completed Dino Quest',
-                            amount: `+${quest.reward}`,
-                            unit: 'DINO',
-                            icon: quest.icon
-                        });
-                        saveGame();
-                        updateAllUI();
-                        showToast(`🎉 +${quest.reward} DINO Quest Reward!`);
+            qLabel.textContent = `${state.claimedQuests.length} / ${DINO_QUESTS.length} Claimed`;
+            qList.innerHTML = DINO_QUESTS.map((q) => {
+                const done = state.claimedQuests.includes(q.id);
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-gray-50 rounded-2xl p-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-lg">${q.icon}</span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold text-gray-900 truncate">${q.title}</div>
+                                <div class="text-[10px] font-bold text-emerald-600">+${q.reward} DINO</div>
+                            </div>
+                        </div>
+                        <button data-quest="${q.id}" class="quest-claim-btn tap-btn px-3 py-1.5 rounded-full text-[11px] font-extrabold shrink-0 ${done ? 'bg-gray-200 text-gray-500' : 'bg-amber-500 text-white'}">
+                            ${done ? 'Claimed' : 'Go'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            qList.querySelectorAll('.quest-claim-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const qId = btn.getAttribute('data-quest');
+                    if (state.claimedQuests.includes(qId)) return;
+                    const quest = DINO_QUESTS.find((item) => item.id === qId);
+                    if (!quest) return;
+                    if (quest.url) {
+                        window.open(quest.url, '_blank', 'noopener,noreferrer');
+                    }
+                    state.claimedQuests.push(qId);
+                    state.dinoBalance += quest.reward;
+                    addHistoryItem({
+                        title: quest.title,
+                        badge: 'QUEST',
+                        sub: 'Completed Dino Quest',
+                        amount: `+${quest.reward}`,
+                        unit: 'DINO',
+                        icon: quest.icon
                     });
+                    saveGame();
+                    updateAllUI();
+                    haptic('success');
+                    showToast(`🎉 +${quest.reward} DINO Quest Reward!`);
+                });
+            });
+        }
+
+        // Deterministic 250-Player Apex Hall of Fame
+        function buildHallOfFame250() {
+            const prefixes = ['REX', 'APEX', 'TON', 'DINO', 'RAPTOR', 'SPINO', 'LAVA', 'AMBER', 'VOLCANO', 'JURA', 'MYTHIC', 'CLAW', 'SCALE', 'FANG', 'METEOR', 'PRIME', 'DRAKE', 'TITAN', 'FLAME', 'CRYPTO'];
+            const suffixes = ['KING', 'QUEEN', 'HUNTER', 'WHALE', 'TAMER', 'MASTER', 'ALPHA', 'PRO', 'LORD', 'FOX', 'VIPER', 'STAR', 'NOVA', 'FLASH', 'STORM', 'BLAZE', 'ACE', 'LEGEND', 'X', '99'];
+            const players = [];
+
+            for (let i = 0; i < 249; i++) {
+                const pName = prefixes[i % prefixes.length];
+                const sName = suffixes[(i * 7 + 3) % suffixes.length];
+                const tagNum = 100 + ((i * 37) % 899);
+                const score = Math.max(120, Math.round(285000 * Math.pow(0.976, i)));
+                players.push({
+                    name: `${pName}_${sName}_${tagNum}`,
+                    score,
+                    isUser: false
                 });
             }
 
-            const lbList = document.getElementById('leaderboardList');
-            if (lbList) {
-                const all250 = [
-                    ...HALL_OF_FAME_RIVALS,
-                    {
-                        id: 'me',
-                        name: state.tgDisplayName || 'DINO TAMER',
-                        dino: Math.floor(state.dinoBalance),
-                        icon: '🦖',
-                        isMe: true
-                    }
-                ]
-                    .sort((a, b) => b.dino - a.dino)
-                    .slice(0, 250)
-                    .map((entry, idx) => ({
-                        ...entry,
-                        rank: idx + 1,
-                        league: getLeagueForRank(idx + 1)
-                    }));
+            players.push({
+                name: `${state.tgDisplayName} (You)`,
+                score: Math.floor(state.dinoBalance),
+                isUser: true
+            });
 
-                const myEntry = all250.find((u) => u.isMe) || all250[all250.length - 1];
-                const rankLabel = document.getElementById('userGlobalRankLabel');
-                const leagueBadge = document.getElementById('userLeagueBadge');
-                if (rankLabel && myEntry) rankLabel.textContent = `#${myEntry.rank}`;
-                if (leagueBadge && myEntry) {
-                    leagueBadge.textContent = myEntry.league.name;
-                    leagueBadge.className = `text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0 ${myEntry.league.badge}`;
-                }
+            players.sort((a, b) => b.score - a.score);
+            return players.slice(0, 250).map((p, idx) => {
+                const rank = idx + 1;
+                let tierLabel = 'Bronze Hatchling';
+                let tierEmoji = '🥚';
+                if (rank <= 10) { tierLabel = 'Apex Legend'; tierEmoji = '👑'; }
+                else if (rank <= 50) { tierLabel = 'Mythic Diamond'; tierEmoji = '💎'; }
+                else if (rank <= 120) { tierLabel = 'Jurassic Gold'; tierEmoji = '🥇'; }
+                else if (rank <= 190) { tierLabel = 'Amber Silver'; tierEmoji = '🥈'; }
+                return Object.assign({}, p, { rank, tierLabel, tierEmoji });
+            });
+        }
 
-                const q = leaderboardSearchQuery.trim().toLowerCase();
-                let visibleRows = all250;
+        function renderHallOfFame() {
+            const listEl = document.getElementById('hallOfFameList');
+            const rankPill = document.getElementById('myHallRankPill');
+            if (!listEl) return;
 
-                if (q) {
-                    const cleanRank = q.startsWith('#') ? q.slice(1) : q;
-                    visibleRows = all250.filter(
-                        (u) => u.name.toLowerCase().includes(q) || String(u.rank) === cleanRank
-                    );
-                } else if (activeLeaderboardRange === 'top10') {
-                    visibleRows = all250.slice(0, 10);
-                } else if (activeLeaderboardRange === '1-50') {
-                    visibleRows = all250.slice(0, 50);
-                } else if (activeLeaderboardRange === '51-150') {
-                    visibleRows = all250.slice(50, 150);
-                } else if (activeLeaderboardRange === '151-250') {
-                    visibleRows = all250.slice(150, 250);
-                } else if (activeLeaderboardRange === 'me' && myEntry) {
-                    const start = Math.max(0, myEntry.rank - 8);
-                    const end = Math.min(250, myEntry.rank + 7);
-                    visibleRows = all250.slice(start, end);
-                }
+            const all250 = buildHallOfFame250();
+            const me = all250.find((p) => p.isUser);
+            if (rankPill) {
+                rankPill.textContent = me ? `Your Rank: #${me.rank}` : 'Your Rank: #250+';
+            }
 
-                if (visibleRows.length === 0) {
-                    lbList.innerHTML = `<div class="py-5 text-center text-xs font-bold text-gray-400">No player found in Top 250 matching "${leaderboardSearchQuery}"</div>`;
-                } else {
-                    lbList.innerHTML = visibleRows.map((l) => {
-                        const medal = l.rank === 1 ? '🥇' : l.rank === 2 ? '🥈' : l.rank === 3 ? '🥉' : `#${l.rank}`;
-                        const rowCls = l.isMe
-                            ? 'bg-amber-50 border-2 border-amber-400 font-black shadow-xs'
-                            : l.rank <= 3
-                            ? 'bg-gradient-to-r from-amber-50/70 to-gray-50 border border-amber-200/60 font-extrabold'
-                            : 'bg-gray-50 font-bold';
-                        return `
-                            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs ${rowCls}">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="w-9 shrink-0 text-[11px] font-black ${l.rank <= 3 ? 'text-amber-600' : 'text-gray-500'}">${medal}</span>
-                                    <span class="text-sm shrink-0">${l.icon}</span>
-                                    <div class="min-w-0">
-                                        <div class="truncate text-gray-900">${l.name} ${l.isMe ? '<span class="text-[9px] bg-amber-500 text-white px-1.5 py-0.2 rounded-full ml-1">YOU</span>' : ''}</div>
-                                        <div class="text-[9px] font-semibold text-gray-400">${l.league.name}</div>
-                                    </div>
-                                </div>
-                                <span class="text-amber-700 font-black shrink-0">${l.dino.toLocaleString()} DINO</span>
+            let visible = all250;
+            const q = (hallSearchQuery || '').trim().toLowerCase();
+            if (q) {
+                const cleanNum = q.replace(/^#/, '');
+                visible = all250.filter((p) =>
+                    p.name.toLowerCase().includes(q) || String(p.rank) === cleanNum
+                );
+            } else if (hallRangeFilter === 'top10') {
+                visible = all250.slice(0, 10);
+            } else if (hallRangeFilter === '1-50') {
+                visible = all250.slice(0, 50);
+            } else if (hallRangeFilter === '51-150') {
+                visible = all250.slice(50, 150);
+            } else if (hallRangeFilter === '151-250') {
+                visible = all250.slice(150, 250);
+            } else if (hallRangeFilter === 'me') {
+                const myIdx = me ? me.rank - 1 : 240;
+                const start = Math.max(0, myIdx - 12);
+                const end = Math.min(250, myIdx + 13);
+                visible = all250.slice(start, end);
+            }
+
+            if (visible.length === 0) {
+                listEl.innerHTML = `<div class="py-6 text-center text-xs font-bold text-gray-400">No player found matching "${hallSearchQuery}"</div>`;
+                return;
+            }
+
+            listEl.innerHTML = visible.map((row) => {
+                const medal = row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : `#${row.rank}`;
+                const rowStyle = row.isUser
+                    ? 'bg-emerald-50 border-2 border-emerald-400'
+                    : 'bg-gray-50 border border-gray-100';
+                return `
+                    <div ${row.isUser ? 'id="myHallRankRow"' : ''} class="flex items-center justify-between px-3 py-2 rounded-2xl ${rowStyle}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-9 text-center text-xs font-black text-gray-700 shrink-0">${medal}</span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-black text-gray-900 truncate">${row.name}</div>
+                                <div class="text-[10px] font-bold text-gray-500">${row.tierEmoji} ${row.tierLabel}</div>
                             </div>
-                        `;
-                    }).join('');
-                }
+                        </div>
+                        <div class="text-right shrink-0 ml-2">
+                            <div class="text-xs font-black text-[#10b981]">${row.score.toLocaleString()}</div>
+                            <div class="text-[9px] font-bold text-gray-400">DINO</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (hallRangeFilter === 'me') {
+                setTimeout(() => {
+                    const myRow = document.getElementById('myHallRankRow');
+                    if (myRow) myRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 40);
             }
         }
 
@@ -1459,7 +1487,7 @@
         }
 
         // ==========================================
-        // 4. DINO FLAME ROAD (MULTIPLIER RUNNER)
+        // 4. VOLCANIC DINO FLAME ROAD (RIGHT-FACING DINO + EVERY 10 RUNS AD)
         // ==========================================
         let runnerState = {
             mode: 'easy',
@@ -1470,8 +1498,7 @@
             dinoVy: 0,
             obstacles: [],
             flames: [],
-            embers: [],
-            bgScroll: 0,
+            explosions: [],
             frameCount: 0,
             rafId: null
         };
@@ -1482,37 +1509,23 @@
                 ? modeCfg.steps[Math.min(runnerState.stepIndex - 1, modeCfg.steps.length - 1)]
                 : 1.0;
 
-            const played = Number(state.runnerGamesPlayed) || 0;
-            const nextAdTarget = (Math.floor(played / RUNNER_AD_INTERVAL) + 1) * RUNNER_AD_INTERVAL;
-            const counterBadge = document.getElementById('runnerAdCounterBadge');
-            if (counterBadge) {
-                counterBadge.textContent = `Runs: ${played} · Ad @ ${nextAdTarget}`;
-            }
+            const runs = Number(state.runnerGamesPlayed) || 0;
+            const nextAdAt = (Math.floor(runs / 10) + 1) * 10;
+            const adBadge = document.getElementById('runnerAdCounterBadge');
+            if (adBadge) adBadge.textContent = `Runs: ${runs} · Ad @ ${nextAdAt}`;
 
-            const payoutNow = Math.floor(runnerState.bet * currentMult);
             document.getElementById('runnerMultiplierBadge').textContent = `${currentMult.toFixed(2)}×`;
             document.getElementById('runnerMaxMultLabel').textContent = `${modeCfg.maxMult}×`;
             document.getElementById('runnerMaxWinPreview').textContent = Math.floor(runnerState.bet * modeCfg.maxMult).toLocaleString();
             document.getElementById('runnerStartBetLabel').textContent = runnerState.bet.toLocaleString();
-            document.getElementById('runnerCashoutLabel').textContent = `Cash ${payoutNow}`;
-
-            const stepHud = document.getElementById('runnerCanvasStepHud');
-            const potHud = document.getElementById('runnerCanvasPotentialHud');
-            if (stepHud) {
-                stepHud.textContent = runnerState.running
-                    ? `STEP ${runnerState.stepIndex} / ${modeCfg.steps.length} · RUNNING`
-                    : `STEP 0 / ${modeCfg.steps.length} · READY`;
-            }
-            if (potHud) {
-                potHud.textContent = `POTENTIAL: ${payoutNow.toLocaleString()} DINO`;
-            }
+            document.getElementById('runnerCashoutLabel').textContent = `Cash ${Math.floor(runnerState.bet * currentMult)}`;
 
             const track = document.getElementById('runnerStepTrack');
             if (track) {
                 track.innerHTML = modeCfg.steps.map((m, idx) => {
                     const reached = runnerState.running && idx < runnerState.stepIndex;
                     const cls = reached
-                        ? 'bg-emerald-500 text-gray-950 font-black shadow-xs'
+                        ? 'bg-emerald-500 text-gray-950 font-black'
                         : 'bg-white/10 text-gray-300 font-bold';
                     return `<div class="py-1 rounded-lg text-[10px] ${cls}">${m}×</div>`;
                 }).join('');
@@ -1523,208 +1536,112 @@
             const canvas = document.getElementById('dinoRunnerCanvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
-            const w = canvas.offsetWidth || 340;
-            const h = canvas.offsetHeight || 192;
-            if (canvas.width !== w || canvas.height !== h) {
-                canvas.width = w;
-                canvas.height = h;
+            canvas.width = canvas.offsetWidth || 340;
+            canvas.height = canvas.offsetHeight || 176;
+
+            const W = canvas.width;
+            const H = canvas.height;
+            const groundY = H - 34;
+            const tick = runnerState.frameCount || 0;
+
+            // 1. Prehistoric Twilight-to-Lava Sky
+            const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+            sky.addColorStop(0, '#070b19');
+            sky.addColorStop(0.55, '#1d1438');
+            sky.addColorStop(1, '#5c1d24');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, W, groundY);
+
+            // Stars & Glowing Moon
+            ctx.fillStyle = 'rgba(255,255,255,0.75)';
+            for (let s = 0; s < 16; s++) {
+                const sx = ((s * 67 + tick * 0.25) % W);
+                const sy = 12 + ((s * 29) % 52);
+                ctx.fillRect(sx, sy, s % 3 === 0 ? 2 : 1.2, s % 3 === 0 ? 2 : 1.2);
             }
-
-            const groundY = h - 34;
-
-            // 1. Prehistoric Volcanic Twilight Sky Gradient
-            const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
-            skyGrad.addColorStop(0, '#090d1f');
-            skyGrad.addColorStop(0.55, '#1e163b');
-            skyGrad.addColorStop(1, '#4c1d24');
-            ctx.fillStyle = skyGrad;
-            ctx.fillRect(0, 0, w, groundY);
-
-            // 2. Twinkling Stars & Glowing Full Moon
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-            for (let s = 0; s < 18; s++) {
-                const sx = ((s * 67 + Math.floor(runnerState.bgScroll * 0.1)) % w);
-                const sy = 14 + ((s * 29) % 58);
-                const sz = (s % 3 === 0) ? 2 : 1.2;
-                ctx.fillRect(sx, sy, sz, sz);
-            }
-
-            const moonX = w - 58;
-            const moonY = 38;
-            const moonGlow = ctx.createRadialGradient(moonX, moonY, 4, moonX, moonY, 34);
-            moonGlow.addColorStop(0, 'rgba(253, 224, 71, 0.95)');
-            moonGlow.addColorStop(0.45, 'rgba(251, 146, 60, 0.25)');
-            moonGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
-            ctx.fillStyle = moonGlow;
-            ctx.beginPath();
-            ctx.arc(moonX, moonY, 34, 0, Math.PI * 2);
-            ctx.fill();
-
             ctx.fillStyle = '#fef08a';
             ctx.beginPath();
-            ctx.arc(moonX, moonY, 13, 0, Math.PI * 2);
+            ctx.arc(W - 44, 28, 12, 0, Math.PI * 2);
             ctx.fill();
 
-            // 3. Parallax Distant Volcanoes with Glowing Lava Veins
-            const vShift = (runnerState.bgScroll * 0.35) % 260;
-            for (let vx = -vShift; vx < w + 260; vx += 260) {
-                // Volcano mountain silhouette
-                ctx.fillStyle = '#171128';
+            // 2. Parallax Erupting Volcanoes
+            const vShift = (tick * 0.9) % 220;
+            for (let vx = -vShift; vx < W + 220; vx += 220) {
+                ctx.fillStyle = '#150f26';
                 ctx.beginPath();
                 ctx.moveTo(vx, groundY);
-                ctx.lineTo(vx + 72, groundY - 76);
-                ctx.lineTo(vx + 96, groundY - 76);
-                ctx.lineTo(vx + 172, groundY);
+                ctx.lineTo(vx + 68, groundY - 64);
+                ctx.lineTo(vx + 92, groundY - 64);
+                ctx.lineTo(vx + 160, groundY);
                 ctx.closePath();
                 ctx.fill();
 
-                // Crater lava glow
                 ctx.fillStyle = '#f97316';
                 ctx.beginPath();
-                ctx.moveTo(vx + 74, groundY - 76);
-                ctx.lineTo(vx + 94, groundY - 76);
-                ctx.lineTo(vx + 88, groundY - 56);
-                ctx.lineTo(vx + 82, groundY - 64);
-                ctx.lineTo(vx + 78, groundY - 52);
+                ctx.moveTo(vx + 70, groundY - 64);
+                ctx.lineTo(vx + 90, groundY - 64);
+                ctx.lineTo(vx + 83, groundY - 47);
+                ctx.lineTo(vx + 75, groundY - 51);
                 ctx.closePath();
                 ctx.fill();
             }
 
-            // 4. Mid-Ground Prehistoric Jungle Ridge & Ferns
-            const jShift = (runnerState.bgScroll * 0.85) % 140;
-            ctx.fillStyle = '#0f172a';
-            for (let jx = -jShift; jx < w + 140; jx += 140) {
-                ctx.beginPath();
-                ctx.moveTo(jx, groundY);
-                ctx.quadraticCurveTo(jx + 35, groundY - 26, jx + 70, groundY - 12);
-                ctx.quadraticCurveTo(jx + 105, groundY - 30, jx + 140, groundY);
-                ctx.closePath();
-                ctx.fill();
-
-                // Silhouetted palm/fern frond
-                ctx.strokeStyle = '#1e293b';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(jx + 42, groundY);
-                ctx.lineTo(jx + 40, groundY - 28);
-                ctx.stroke();
-            }
-
-            // 5. Floating Ember Particles
-            if (runnerState.embers.length < 14) {
-                runnerState.embers.push({
-                    x: Math.random() * w,
-                    y: groundY - Math.random() * 80,
-                    vx: -0.6 - Math.random() * 0.8,
-                    vy: -0.3 - Math.random() * 0.5,
-                    alpha: 0.4 + Math.random() * 0.6
-                });
-            }
-            runnerState.embers.forEach((em) => {
-                em.x += em.vx;
-                em.y += em.vy;
-                if (em.x < 0) em.x = w;
-                if (em.y < 10) em.y = groundY - 8;
-                ctx.fillStyle = `rgba(251, 146, 60, ${em.alpha.toFixed(2)})`;
-                ctx.beginPath();
-                ctx.arc(em.x, em.y, 1.6, 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            // 6. Basalt Stone & Glowing Magma Track Ground
-            const groundGrad = ctx.createLinearGradient(0, groundY, 0, h);
-            groundGrad.addColorStop(0, '#292524');
-            groundGrad.addColorStop(1, '#0c0a09');
-            ctx.fillStyle = groundGrad;
-            ctx.fillRect(0, groundY, w, h - groundY);
-
-            // Glowing magma top rim
+            // 3. Basalt Magma Ground
+            ctx.fillStyle = '#1c1917';
+            ctx.fillRect(0, groundY, W, H - groundY);
             ctx.fillStyle = '#f59e0b';
-            ctx.fillRect(0, groundY, w, 3);
-            ctx.fillStyle = 'rgba(239, 68, 68, 0.45)';
-            ctx.fillRect(0, groundY + 3, w, 2);
+            ctx.fillRect(0, groundY, W, 3);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(0, groundY + 3, W, 1.5);
 
-            // Scrolling stone tiles & magma cracks
-            const tileShift = (runnerState.bgScroll * 2.4) % 48;
-            ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
-            ctx.lineWidth = 1.5;
-            for (let tx = -tileShift; tx < w + 48; tx += 48) {
-                ctx.beginPath();
-                ctx.moveTo(tx + 12, groundY + 9);
-                ctx.lineTo(tx + 28, groundY + 18);
-                ctx.lineTo(tx + 20, groundY + 27);
-                ctx.stroke();
-            }
-
-            // 7. Dino Sprite — Flipped Horizontally to Face Right Toward Incoming Obstacles!
+            // 4. Right-Facing Dino Facing Incoming Obstacles
             const dinoX = 56;
-            const bobOffset = runnerState.running && runnerState.dinoY === 0
-                ? Math.abs(Math.sin(runnerState.frameCount * 0.35)) * 3
-                : 0;
-            const dinoDrawY = groundY - 5 - runnerState.dinoY - bobOffset;
+            const runBob = runnerState.running && runnerState.dinoY === 0 ? Math.abs(Math.sin(tick * 0.45)) * 3 : 0;
+            const dinoDrawY = groundY - 6 - runnerState.dinoY - runBob;
 
-            // Ground shadow under Dino
-            const shadowScale = Math.max(0.45, 1 - runnerState.dinoY / 110);
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            ctx.fillStyle = 'rgba(0,0,0,0.45)';
             ctx.beginPath();
-            ctx.ellipse(dinoX, groundY + 2, 16 * shadowScale, 4 * shadowScale, 0, 0, Math.PI * 2);
+            ctx.ellipse(dinoX, groundY + 3, 16, 4, 0, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.save();
             ctx.translate(dinoX, dinoDrawY);
-            ctx.scale(-1, 1); // Mirror left-facing '🦖' emoji so Dino faces right toward obstacles
+            ctx.scale(-1, 1); // Mirror horizontally so Dino faces right toward obstacles
             ctx.font = '36px serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'alphabetic';
             ctx.fillText('🦖', 0, 0);
             ctx.restore();
 
-            // 8. Incoming Obstacles (Facing Left Toward the Dino)
-            runnerState.obstacles.forEach((o) => {
-                ctx.save();
-                ctx.font = '28px serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'alphabetic';
-                if (o.type === 'bat') {
-                    const flap = Math.sin(runnerState.frameCount * 0.3) * 6;
-                    ctx.fillText('🦇', o.x, groundY - 34 + flap);
-                } else if (o.type === 'totem') {
-                    ctx.fillText('🗿', o.x, groundY - 5);
-                } else if (o.type === 'crate') {
-                    ctx.fillText('📦', o.x, groundY - 5);
-                } else {
-                    ctx.fillText('🌋', o.x, groundY - 5);
-                }
-                ctx.restore();
-            });
-
-            // 9. Forward Fireballs Shot by Dino
+            // 5. Fireballs, Obstacles & Explosions
             runnerState.flames.forEach((f) => {
-                ctx.save();
-                ctx.translate(f.x, groundY - 14 - (f.y || 0));
-                ctx.rotate(Math.PI * 0.5);
                 ctx.font = '22px serif';
                 ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('🔥', 0, 0);
-                ctx.restore();
+                ctx.fillText('🔥', f.x, groundY - 14);
+            });
+
+            runnerState.obstacles.forEach((o) => {
+                ctx.font = '26px serif';
+                ctx.textAlign = 'center';
+                const icon = o.type === 'crate' ? '📦' : o.type === 'bat' ? '🦇' : '🌋';
+                const yOff = o.type === 'bat' ? 28 : 6;
+                ctx.fillText(icon, o.x, groundY - yOff);
+            });
+
+            runnerState.explosions.forEach((ex) => {
+                ctx.font = '30px serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('💥', ex.x, groundY - 12);
             });
         }
 
-        /**
-         * Finalizes run payout, logs history, and resets runner state
-         * either immediately or after the 10-run milestone ad finishes.
-         */
-        function finishRunnerCleanup(won, payout = 0) {
-            document.getElementById('runnerActiveControls').classList.add('hidden');
-            document.getElementById('runnerStartControls').classList.remove('hidden');
-
+        function finishRunnerCleanup(won, payout) {
             if (won && payout > 0) {
                 state.dinoBalance += payout;
                 addHistoryItem({
                     title: 'Dino Flame Road Cashout',
                     badge: 'RUNNER WIN',
-                    sub: `${RUNNER_MODES[runnerState.mode].label} Mode (Run #${state.runnerGamesPlayed})`,
+                    sub: `${RUNNER_MODES[runnerState.mode].label} Mode`,
                     amount: `+${payout}`,
                     unit: 'DINO',
                     icon: '🔥'
@@ -1734,35 +1651,34 @@
                 haptic('success');
                 showToast(`💰 Cashed out +${payout.toLocaleString()} DINO!`);
             } else {
+                saveGame();
+                updateAllUI();
                 haptic('error');
-                showToast(`💥 Hit an obstacle! (Run #${state.runnerGamesPlayed})`);
+                showToast('💥 Hit an obstacle! Try again on Dino Flame Road.');
             }
-
             runnerState.stepIndex = 0;
             runnerState.obstacles = [];
             runnerState.flames = [];
+            runnerState.explosions = [];
             runnerState.dinoY = 0;
             updateRunnerUI();
             drawRunnerIdleFrame();
         }
 
-        /**
-         * Ends the active Dino Flame Road run, increments `runnerGamesPlayed`,
-         * and triggers the 15s Monetag sponsored ad modal every 10 runs.
-         */
         function stopDinoRun(won, payout = 0) {
-            if (!runnerState.running) return;
             runnerState.running = false;
             cancelAnimationFrame(runnerState.rafId);
+            document.getElementById('runnerActiveControls').classList.add('hidden');
+            document.getElementById('runnerStartControls').classList.remove('hidden');
 
+            // Every-10-games ad condition
             state.runnerGamesPlayed = (Number(state.runnerGamesPlayed) || 0) + 1;
             saveGame();
-            updateRunnerUI();
 
-            if (state.runnerGamesPlayed % RUNNER_AD_INTERVAL === 0) {
+            if (state.runnerGamesPlayed % 10 === 0) {
                 triggerSponsoredBoost(
                     '10-Run Milestone Ad',
-                    `You completed ${state.runnerGamesPlayed} Dino runs! Sponsored timer before continuing.`,
+                    `You completed ${state.runnerGamesPlayed} Dino runs! Sponsored timer before next run.`,
                     () => finishRunnerCleanup(won, payout)
                 );
                 return;
@@ -1785,20 +1701,18 @@
             runnerState.stepIndex = 1;
             runnerState.dinoY = 0;
             runnerState.dinoVy = 0;
-            runnerState.obstacles = [{ x: 320, type: 'rock', passed: false }];
+            runnerState.obstacles = [{ x: 330, type: 'rock', passed: false }];
             runnerState.flames = [];
+            runnerState.explosions = [];
             runnerState.frameCount = 0;
 
             document.getElementById('runnerStartControls').classList.add('hidden');
             document.getElementById('runnerActiveControls').classList.remove('hidden');
             updateRunnerUI();
 
-            const obstaclePool = ['rock', 'crate', 'bat', 'totem'];
-
             const loop = () => {
                 if (!runnerState.running) return;
                 runnerState.frameCount++;
-                runnerState.bgScroll += modeCfg.speedBase * 0.5;
 
                 if (runnerState.dinoY > 0 || runnerState.dinoVy !== 0) {
                     runnerState.dinoY += runnerState.dinoVy;
@@ -1810,10 +1724,11 @@
                 }
 
                 if (runnerState.frameCount % 66 === 0) {
-                    const nextType = obstaclePool[Math.floor(Math.random() * obstaclePool.length)];
+                    const roll = Math.random();
+                    const type = roll > 0.62 ? 'crate' : roll > 0.35 ? 'bat' : 'rock';
                     runnerState.obstacles.push({
                         x: 380,
-                        type: nextType,
+                        type,
                         passed: false
                     });
                 }
@@ -1821,34 +1736,35 @@
                 runnerState.flames.forEach((f) => { f.x += 9.5; });
                 runnerState.flames = runnerState.flames.filter((f) => f.x < 400);
 
+                runnerState.explosions.forEach((ex) => { ex.ttl -= 1; });
+                runnerState.explosions = runnerState.explosions.filter((ex) => ex.ttl > 0);
+
                 for (let i = runnerState.obstacles.length - 1; i >= 0; i--) {
                     const obs = runnerState.obstacles[i];
                     obs.x -= modeCfg.speedBase;
 
-                    // Blastable obstacles: crates, bats, and totems can be destroyed with Throw Flame!
-                    const blastable = obs.type === 'crate' || obs.type === 'bat' || obs.type === 'totem';
-                    const blasted = blastable && runnerState.flames.some((f) => Math.abs(f.x - obs.x) < 26);
-                    if (blasted) {
+                    const flameHitIdx = runnerState.flames.findIndex((f) => Math.abs(f.x - obs.x) < 24);
+                    if (flameHitIdx !== -1 && (obs.type === 'crate' || obs.type === 'bat')) {
+                        runnerState.flames.splice(flameHitIdx, 1);
+                        runnerState.explosions.push({ x: obs.x, ttl: 12 });
                         runnerState.obstacles.splice(i, 1);
                         runnerState.stepIndex = Math.min(modeCfg.steps.length, runnerState.stepIndex + 1);
-                        haptic('light');
                         updateRunnerUI();
                         continue;
                     }
 
-                    if (!obs.passed && obs.x < 36) {
+                    if (!obs.passed && obs.x < 34) {
                         obs.passed = true;
                         runnerState.stepIndex = Math.min(modeCfg.steps.length, runnerState.stepIndex + 1);
                         updateRunnerUI();
                     }
 
-                    // Collision check against Dino hitbox at x = 56
-                    const inHorizontalZone = obs.x > 40 && obs.x < 72;
-                    const hitObstacle = obs.type === 'bat'
-                        ? (inHorizontalZone && runnerState.dinoY > 14 && runnerState.dinoY < 54)
-                        : (inHorizontalZone && runnerState.dinoY < 26);
+                    const hitHoriz = obs.x > 38 && obs.x < 70;
+                    const hitVert = obs.type === 'bat'
+                        ? (runnerState.dinoY > 10 && runnerState.dinoY < 46)
+                        : (runnerState.dinoY < 26);
 
-                    if (hitObstacle) {
+                    if (hitHoriz && hitVert) {
                         stopDinoRun(false, 0);
                         return;
                     }
@@ -1922,7 +1838,7 @@
             document.getElementById('fuseRareStatus').textContent = `${rareCount}/2 Rare + 600 DINO`;
             renderDinosGrid();
 
-            // Wallet & Friends
+            // Wallet & 3-Condition Payout Checklist
             const shortWallet = state.walletAddress
                 ? `${state.walletAddress.slice(0, 4)}...${state.walletAddress.slice(-4)}`
                 : '';
@@ -1953,23 +1869,41 @@
                 pill.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 shrink-0';
             }
 
-            document.getElementById('reqWalletCheck').textContent = shortWallet ? `Connected (${shortWallet})` : 'Not Connected';
-            document.getElementById('reqWalletCheck').className = shortWallet ? 'font-extrabold text-emerald-600' : 'font-extrabold text-rose-500';
-            document.getElementById('reqTonCheck').textContent = `${state.tonBalance.toFixed(2)} / 0.50 TON`;
-            document.getElementById('reqTonCheck').className = state.tonBalance >= 0.50 ? 'font-extrabold text-emerald-600' : 'font-extrabold text-rose-500';
-            document.getElementById('reqFriendsCheck').textContent = `${state.friendsCount} / 3 Friends`;
-            document.getElementById('reqFriendsCheck').className = state.friendsCount >= 3 ? 'font-extrabold text-emerald-600' : 'font-extrabold text-rose-500';
+            const cond1Pass = Boolean(state.walletAddress);
+            const cond2Pass = state.tonBalance >= MIN_WITHDRAW_TON;
+            const cond3Pass = state.friendsCount >= REQUIRED_REFERRALS;
+            const passedCount = [cond1Pass, cond2Pass, cond3Pass].filter(Boolean).length;
+            const allThreePassed = passedCount === 3;
+
+            document.getElementById('payoutConditionsBadge').textContent = `${passedCount} / 3 Passed`;
+            document.getElementById('payoutConditionsBadge').className = allThreePassed
+                ? 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+                : 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+
+            document.getElementById('reqWalletCheck').textContent = cond1Pass ? `Connected (${shortWallet})` : 'Not Connected';
+            document.getElementById('reqWalletCheck').className = cond1Pass ? 'font-extrabold text-emerald-600' : 'font-extrabold text-rose-500';
+            document.getElementById('reqTonCheck').textContent = `${state.tonBalance.toFixed(2)} / ${MIN_WITHDRAW_TON.toFixed(2)} TON`;
+            document.getElementById('reqTonCheck').className = cond2Pass ? 'font-extrabold text-emerald-600' : 'font-extrabold text-rose-500';
+            document.getElementById('reqFriendsCheck').textContent = `${state.friendsCount} / ${REQUIRED_REFERRALS} Referrals`;
+            document.getElementById('reqFriendsCheck').className = cond3Pass ? 'font-extrabold text-emerald-600' : 'font-extrabold text-rose-500';
+
+            document.getElementById('withdrawLockedBanner').classList.toggle('hidden', allThreePassed);
+            document.getElementById('withdrawFormCard').classList.toggle('hidden', !allThreePassed);
+            if (!allThreePassed) {
+                document.getElementById('withdrawGasDepositCard').classList.add('hidden');
+            }
 
             document.getElementById('referralUrlBox').textContent = getReferralUrl();
             document.getElementById('myJoinReceiptText').textContent = getMyJoinReceipt();
 
-            renderQuestsAndLeaderboard();
+            renderQuests();
+            renderHallOfFame();
             renderHistoryList();
             updateRunnerUI();
         }
 
         // ==========================================
-        // 6. PAYMENTS & BACKEND SYNC
+        // 6. PAYMENTS, STARS (XTR), GAS FEE & BACKEND SYNC
         // ==========================================
         async function syncServerCredits() {
             if (!BACKEND_API_URL || BACKEND_API_URL.includes('your-nodejs-backend-url')) return;
@@ -2057,25 +1991,30 @@
             }
         }
 
-        async function handleStarsPackPurchase(stars, dinoAmount) {
+        async function handleStarsPackPurchase(packKey, stars, dinoAmount) {
             const tg = window.Telegram && window.Telegram.WebApp;
+            showToast(`⭐ Preparing ${stars} Telegram Stars invoice...`);
             try {
                 const resp = await fetch(`${BACKEND_API_URL}/api/create-stars-invoice`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         userId: state.tgId,
+                        packKey,
                         stars,
+                        dinoAmount,
+                        currency: 'XTR',
                         initData: (tg && tg.initData) || ''
                     })
                 });
                 const data = await resp.json();
-                if (!data.ok || !data.invoiceUrl) {
+                const invoiceLink = data && (data.invoiceUrl || data.invoiceLink);
+                if (!data.ok || !invoiceLink) {
                     showToast(`⚠️ ${data.error || 'Could not create Stars invoice'}`);
                     return;
                 }
                 if (tg && typeof tg.openInvoice === 'function') {
-                    tg.openInvoice(data.invoiceUrl, (status) => {
+                    tg.openInvoice(invoiceLink, (status) => {
                         if (status === 'paid') {
                             state.dinoBalance += Number(dinoAmount);
                             state.serverSyncedDino += Number(dinoAmount);
@@ -2091,13 +2030,90 @@
                             updateAllUI();
                             haptic('success');
                             showToast(`⭐ +${Number(dinoAmount).toLocaleString()} DINO added!`);
+                        } else if (status === 'cancelled') {
+                            showToast('Stars payment cancelled.');
                         }
                     });
                 } else {
-                    window.open(data.invoiceUrl, '_blank', 'noopener,noreferrer');
+                    window.open(invoiceLink, '_blank', 'noopener,noreferrer');
                 }
             } catch (e) {
                 showToast('⚠️ Server unreachable — check Vercel backend.');
+            }
+        }
+
+        // Pay Mandatory $0.79 (0.25 TON) Gas Deposit, Verify on Server, Then Submit Withdrawal
+        async function executeGasDepositAndWithdraw() {
+            const amount = Number(pendingWithdrawAmount || 0);
+            if (!state.walletAddress) {
+                showToast('⚠️ Connect your Walt (TON Wallet) first!');
+                await handleTonWalletClick();
+                return;
+            }
+            if (amount < MIN_WITHDRAW_TON || state.tonBalance < amount) {
+                showToast(`⚠️ Minimum ${MIN_WITHDRAW_TON.toFixed(2)} TON balance required!`);
+                return;
+            }
+            if (state.friendsCount < REQUIRED_REFERRALS) {
+                showToast(`⚠️ Minimum ${REQUIRED_REFERRALS} referrals required!`);
+                return;
+            }
+            if (!tonConnectUI || typeof tonConnectUI.sendTransaction !== 'function') {
+                showToast('⚠️ TON Connect not ready yet — please retry.');
+                return;
+            }
+
+            try {
+                const nanoTon = String(Math.round(GAS_DEPOSIT_TON * 1e9));
+                const txResult = await tonConnectUI.sendTransaction({
+                    validUntil: Math.floor(Date.now() / 1000) + 600,
+                    messages: [{ address: CREATOR_TON_WALLET, amount: nanoTon }]
+                });
+
+                if (!txResult || !txResult.boc) {
+                    showToast('⚠️ Gas deposit not completed.');
+                    return;
+                }
+
+                showToast('⏳ Verifying $0.79 gas deposit on server...');
+                const tg = window.Telegram && window.Telegram.WebApp;
+                const resp = await fetch(`${BACKEND_API_URL}/api/request-withdraw`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: state.tgId,
+                        method: activeWithdrawMethod,
+                        walletAddress: state.walletAddress,
+                        amount,
+                        referralsCount: state.friendsCount,
+                        gasFeeUsd: GAS_DEPOSIT_USD,
+                        gasFeeTon: GAS_DEPOSIT_TON,
+                        gasTxBoc: txResult.boc,
+                        initData: (tg && tg.initData) || ''
+                    })
+                });
+                const result = await resp.json();
+                if (!result || !result.ok) {
+                    showToast(`⚠️ ${(result && result.error) || 'Gas deposit verification failed'}`);
+                    return;
+                }
+
+                state.tonBalance = Number((state.tonBalance - amount).toFixed(2));
+                document.getElementById('withdrawGasDepositCard').classList.add('hidden');
+                addHistoryItem({
+                    title: `Withdraw ${amount.toFixed(2)} TON`,
+                    badge: 'GAS VERIFIED',
+                    sub: `$0.79 gas paid · ${activeWithdrawMethod}`,
+                    amount: `-${amount.toFixed(2)}`,
+                    unit: 'TON',
+                    icon: '⬆️'
+                });
+                saveGame();
+                updateAllUI();
+                haptic('success');
+                showToast('✅ $0.79 gas verified! Withdrawal request queued.');
+            } catch (err) {
+                showToast('Gas deposit cancelled — withdrawal not submitted.');
             }
         }
 
@@ -2120,18 +2136,38 @@
             }
         }
 
-        function getManifestUrl() {
-            // 1. If hosted on HTTPS (GitHub Pages, Vercel, Cloudflare, etc.), resolve manifest relative to current page
-            if (window.location.protocol === 'https:' && !window.location.hostname.includes('usercontent.goog')) {
-                try {
-                    return new URL('tonconnect-manifest.json', window.location.href).href;
-                } catch (e) {}
-            }
-            // 2. Fallback to your GitHub Pages manifest URL (ensure tonconnect-manifest.json is committed at this exact path!)
-            return 'https://kittadshri6-ux.github.io/Nexora/tonconnect-manifest.json';
+        function getInlineManifestDataUrl() {
+            const manifest = {
+                url: 'https://kittadshri6-ux.github.io/Nexora',
+                name: 'DinoVerse (DINO)',
+                iconUrl: 'https://telegram.org/img/t_logo.png'
+            };
+            return 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
         }
 
-        function initDinoTonConnect() {
+        async function resolveValidManifestUrl() {
+            const candidates = [
+                `${BACKEND_API_URL}/tonconnect-manifest.json`,
+                'https://kittadshri6-ux.github.io/Nexora/tonconnect-manifest.json'
+            ];
+            for (const url of candidates) {
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 1800);
+                    const res = await fetch(url, { signal: controller.signal });
+                    clearTimeout(timer);
+                    if (res.ok) {
+                        const json = await res.json();
+                        if (json && json.url && json.name && json.iconUrl) {
+                            return url;
+                        }
+                    }
+                } catch (e) {}
+            }
+            return getInlineManifestDataUrl();
+        }
+
+        async function initDinoTonConnect() {
             if (tonConnectUI) return true;
             const TonConnectClass =
                 (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI) ||
@@ -2140,21 +2176,16 @@
             if (!TonConnectClass) return false;
 
             try {
-                // Clear any stale/broken TON Connect session lock in storage if a previous manifest failed
-                const manifestUrl = getManifestUrl();
+                const manifestUrl = await resolveValidManifestUrl();
+                if (tonConnectUI) return true;
+
                 tonConnectUI = new TonConnectClass({
                     manifestUrl,
-                    restoreConnection: true,
+                    restoreConnection: false,
                     actionsConfiguration: {
                         twaReturnUrl: `https://t.me/${DINO_BOT_USERNAME}`
                     }
                 });
-
-                if (tonConnectUI.wallet && tonConnectUI.wallet.account) {
-                    state.walletAddress = tonConnectUI.wallet.account.address || '';
-                    saveGame();
-                    updateAllUI();
-                }
 
                 tonConnectUI.onStatusChange((wallet) => {
                     state.walletAddress = (wallet && wallet.account && wallet.account.address) || '';
@@ -2167,15 +2198,13 @@
                 });
                 return true;
             } catch (e) {
-                console.warn('TON Connect init error:', e);
-                tonConnectUI = null;
                 return false;
             }
         }
 
         async function handleTonWalletClick() {
             if (!tonConnectUI) {
-                initDinoTonConnect();
+                await initDinoTonConnect();
             }
 
             if (tonConnectUI) {
@@ -2190,21 +2219,13 @@
 
                 if (typeof tonConnectUI.openModal === 'function') {
                     try {
-                        // Ensure any previously hung modal state is closed before reopening
-                        if (tonConnectUI.modalState && tonConnectUI.modalState.status === 'opened' && typeof tonConnectUI.closeModal === 'function') {
-                            await tonConnectUI.closeModal();
-                        }
                         await tonConnectUI.openModal();
                         return;
-                    } catch (err) {
-                        console.warn('TON Connect modal error:', err);
-                        showToast('⚠️ Wallet modal blocked — verify tonconnect-manifest.json is reachable over HTTPS.');
-                        return;
-                    }
+                    } catch (err) {}
                 }
             }
 
-            showToast('⚠️ TON SDK still loading — check your internet connection and tap Connect TON again.');
+            showToast('⚠️ Loading Walt (TON)... please tap Connect TON again.');
         }
 
         function bindAllEvents() {
@@ -2312,7 +2333,7 @@
                 showToast(`🔥 +${reward} DINO Streak Reward!`);
             });
 
-            // Boosts
+            // Hatchery Boosts (Warm, 2x Yield, Daily, Spin)
             document.getElementById('btnBoostWarm').addEventListener('click', () => {
                 if (!state.hasActiveEgg) {
                     showToast('🥚 Place an egg in the nest first!');
@@ -2457,6 +2478,7 @@
             document.querySelectorAll('.stars-pack-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     handleStarsPackPurchase(
+                        btn.getAttribute('data-pack'),
                         Number(btn.getAttribute('data-stars')),
                         Number(btn.getAttribute('data-dino'))
                     );
@@ -2467,14 +2489,12 @@
                 activeWithdrawMethod = 'TON';
                 document.getElementById('btnWithdrawMethodTon').className = 'tap-btn py-2.5 px-3 rounded-2xl bg-sky-50 border-2 border-sky-400 text-sky-900 font-extrabold text-xs flex items-center justify-center gap-1.5';
                 document.getElementById('btnWithdrawMethodStars').className = 'tap-btn py-2.5 px-3 rounded-2xl bg-white border-2 border-gray-200 text-gray-700 font-bold text-xs flex items-center justify-center gap-1.5';
-                document.getElementById('btnSubmitWithdraw').textContent = 'Withdraw to Walt (TON) →';
             });
 
             document.getElementById('btnWithdrawMethodStars').addEventListener('click', () => {
                 activeWithdrawMethod = 'STARS';
                 document.getElementById('btnWithdrawMethodStars').className = 'tap-btn py-2.5 px-3 rounded-2xl bg-amber-50 border-2 border-amber-400 text-amber-900 font-extrabold text-xs flex items-center justify-center gap-1.5';
                 document.getElementById('btnWithdrawMethodTon').className = 'tap-btn py-2.5 px-3 rounded-2xl bg-white border-2 border-gray-200 text-gray-700 font-bold text-xs flex items-center justify-center gap-1.5';
-                document.getElementById('btnSubmitWithdraw').textContent = 'Withdraw as Telegram Stars ⭐ →';
             });
 
             document.getElementById('btnConvertDinoToTon').addEventListener('click', () => {
@@ -2493,48 +2513,36 @@
                 document.getElementById('withdrawTonInput').value = state.tonBalance.toFixed(2);
             });
 
-            document.getElementById('btnSubmitWithdraw').addEventListener('click', async () => {
+            // Step 1: User hits Withdraw button after all 3 conditions pass -> reveal $0.79 Gas Fee Deposit prompt
+            document.getElementById('btnSubmitWithdraw').addEventListener('click', () => {
                 const amount = Number(document.getElementById('withdrawTonInput').value || 0);
-                if (activeWithdrawMethod === 'TON' && !state.walletAddress) {
-                    showToast('⚠️ Connect your Walt (TON Wallet) first!');
+                if (!state.walletAddress) {
+                    showToast('⚠️ Condition 1: Connect your TON wallet first!');
                     return;
                 }
-                if (amount < 0.50 || state.tonBalance < amount) {
-                    showToast('⚠️ Minimum 0.50 TON withdrawable balance required!');
+                if (amount < MIN_WITHDRAW_TON || state.tonBalance < amount) {
+                    showToast(`⚠️ Condition 2: Minimum ${MIN_WITHDRAW_TON.toFixed(2)} TON balance required!`);
                     return;
                 }
-                if (state.friendsCount < 3) {
-                    showToast('⚠️ Invite at least 3 verified friends to unlock payout!');
+                if (state.friendsCount < REQUIRED_REFERRALS) {
+                    showToast(`⚠️ Condition 3: Minimum ${REQUIRED_REFERRALS} referrals required!`);
                     return;
                 }
-                state.tonBalance = Number((state.tonBalance - amount).toFixed(2));
-                addHistoryItem({
-                    title: `Withdraw ${amount.toFixed(2)} TON`,
-                    badge: 'PENDING',
-                    sub: activeWithdrawMethod,
-                    amount: `-${amount.toFixed(2)}`,
-                    unit: 'TON',
-                    icon: '⬆️'
-                });
-                saveGame();
-                updateAllUI();
-                showToast('✅ Withdrawal request submitted!');
 
-                const tg = window.Telegram && window.Telegram.WebApp;
-                fetch(`${BACKEND_API_URL}/api/withdraw-request`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        userId: state.tgId,
-                        method: activeWithdrawMethod,
-                        amount,
-                        destination: state.walletAddress,
-                        initData: (tg && tg.initData) || ''
-                    })
-                }).catch(() => {});
+                pendingWithdrawAmount = amount;
+                document.getElementById('pendingWithdrawAmountLabel').textContent = `${amount.toFixed(2)} TON`;
+                document.getElementById('withdrawGasDepositCard').classList.remove('hidden');
+                haptic('warning');
+                showToast('⛽ Deposit mandatory $0.79 (0.25 TON) gas fee to proceed.');
             });
 
-            // Friends & Referral Buttons
+            document.getElementById('btnCancelGasDeposit').addEventListener('click', () => {
+                document.getElementById('withdrawGasDepositCard').classList.add('hidden');
+            });
+
+            document.getElementById('btnPayGasAndWithdraw').addEventListener('click', executeGasDepositAndWithdraw);
+
+            // Friends, Referral & Hall of Fame Controls
             document.getElementById('btnCopyRefLink').addEventListener('click', () => {
                 const url = getReferralUrl();
                 copyTextSafe(url);
@@ -2612,6 +2620,31 @@
                 showToast('🎉 +1 Friend, +1 Bonus Egg, +250 DINO & +0.05 TON!');
             });
 
+            // Hall of Fame Range Filters & Search
+            document.querySelectorAll('.hall-range-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    hallRangeFilter = btn.getAttribute('data-range');
+                    document.querySelectorAll('.hall-range-btn').forEach((b) => {
+                        const isSel = b === btn;
+                        if (b.getAttribute('data-range') === 'me') {
+                            b.className = isSel
+                                ? 'hall-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white'
+                                : 'hall-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                        } else {
+                            b.className = isSel
+                                ? 'hall-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-gray-900 text-white'
+                                : 'hall-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600';
+                        }
+                    });
+                    renderHallOfFame();
+                });
+            });
+
+            document.getElementById('hallSearchInput').addEventListener('input', (e) => {
+                hallSearchQuery = e.target.value || '';
+                renderHallOfFame();
+            });
+
             // Runner Controls
             document.querySelectorAll('.runner-mode-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
@@ -2642,21 +2675,15 @@
             });
 
             document.getElementById('btnStartDinoRun').addEventListener('click', startDinoRun);
-            document.getElementById('dinoRunnerCanvas').addEventListener('click', () => {
-                if (runnerState.running && runnerState.dinoY === 0) {
-                    runnerState.dinoVy = 12.2;
-                    haptic('light');
-                }
-            });
             document.getElementById('btnRunnerJump').addEventListener('click', () => {
                 if (runnerState.running && runnerState.dinoY === 0) {
-                    runnerState.dinoVy = 12.2;
+                    runnerState.dinoVy = 12;
                     haptic('light');
                 }
             });
             document.getElementById('btnRunnerFlame').addEventListener('click', () => {
                 if (runnerState.running) {
-                    runnerState.flames.push({ x: 74, y: runnerState.dinoY });
+                    runnerState.flames.push({ x: 74 });
                     haptic('medium');
                 }
             });
@@ -2665,30 +2692,6 @@
                 const modeCfg = RUNNER_MODES[runnerState.mode] || RUNNER_MODES.easy;
                 const mult = modeCfg.steps[Math.min(Math.max(0, runnerState.stepIndex - 1), modeCfg.steps.length - 1)];
                 stopDinoRun(true, Math.floor(runnerState.bet * mult));
-            });
-
-            // Hall of Fame (250 Users) Filter & Search Controls
-            document.getElementById('btnScrollHallOfFame').addEventListener('click', () => {
-                const el = document.getElementById('hallOfFameCard');
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
-
-            document.querySelectorAll('.lb-range-btn').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    activeLeaderboardRange = btn.getAttribute('data-lbrange');
-                    document.querySelectorAll('.lb-range-btn').forEach((b) => {
-                        const isSel = b === btn;
-                        b.className = isSel
-                            ? 'lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-amber-500 text-white'
-                            : 'lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700';
-                    });
-                    renderQuestsAndLeaderboard();
-                });
-            });
-
-            document.getElementById('leaderboardSearchInput').addEventListener('input', (e) => {
-                leaderboardSearchQuery = e.target.value || '';
-                renderQuestsAndLeaderboard();
             });
 
             // Modal Close
@@ -2748,11 +2751,6 @@
 
             bindAllEvents();
             initDinoTonConnect();
-            let tcPoll = 0;
-            const tcRetry = setInterval(() => {
-                tcPoll++;
-                if (initDinoTonConnect() || tcPoll > 25) clearInterval(tcRetry);
-            }, 250);
 
             updateAllUI();
             drawRunnerIdleFrame();
