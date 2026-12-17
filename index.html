@@ -791,11 +791,11 @@
                 </div>
             </div>
 
-            <!-- Dino Quests (4 Interactive Tasks) -->
+            <!-- Dino Quests (6 Interactive Tasks) -->
             <div class="card-surface p-4 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-extrabold text-gray-900">📋 Dino Quests</span>
-                    <span id="questsCompletedLabel" class="text-[10px] font-bold text-emerald-600">0 / 4 Claimed</span>
+                    <span id="questsCompletedLabel" class="text-[10px] font-bold text-emerald-600">0 / 6 Claimed</span>
                 </div>
                 <div id="dinoQuestsList" class="flex flex-col gap-2"></div>
             </div>
@@ -947,6 +947,8 @@
 
         const DINO_QUESTS = [
             { id: 'q_channel', title: 'Join DinoVerse Announcements', reward: 250, icon: '📢', url: `https://t.me/${DINO_BOT_USERNAME}` },
+            { id: 'q_x_follow', title: 'Follow @dinoVerse47 on X.com', reward: 300, icon: '𝕏', url: 'https://x.com/dinoVerse47' },
+            { id: 'q_tetriblast', title: 'Play TetriBlast Partner Bot', reward: 350, icon: '🧩', url: 'https://t.me/tetriblastbot?startapp=ref_8856415024' },
             { id: 'q_friend', title: 'Invite 1 Friend to Hatch', reward: 400, icon: '👥', action: 'friends' },
             { id: 'q_fuse', title: 'Evolve a Rare Dinosaur', reward: 500, icon: '🧬', action: 'dinos' },
             { id: 'q_runner', title: 'Cash Out on Dino Flame Road', reward: 350, icon: '🔥', action: 'arena' }
