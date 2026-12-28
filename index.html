@@ -674,10 +674,14 @@
                         <span class="font-semibold text-gray-600">4. Deposit Gate (0.25 TON / $0.79)</span>
                         <span id="reqDepositCheck" class="font-extrabold text-rose-500">0.00 / 0.25 TON</span>
                     </div>
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-gray-600">5. Payout Unlock (31 Dec 2026, 6:30 PM IST)</span>
+                        <span id="reqPayoutLockCheck" class="font-extrabold text-amber-600">Locked</span>
+                    </div>
                 </div>
 
-                <button id="btnRequestPayout" type="button" class="tap-btn w-full py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow-sm">
-                    Request Payout
+                <button id="btnRequestPayout" type="button" class="tap-btn w-full py-3.5 rounded-2xl bg-gray-200 text-gray-600 font-extrabold text-sm shadow-sm">
+                    🔒 Payout Locked Till 31 Dec 2026 (6:30 PM IST)
                 </button>
             </div>
         </main>
@@ -1370,6 +1374,22 @@
                     const ok = state.depositedTon >= MIN_DEPOSIT_TON;
                     c4.textContent = `${Number(state.depositedTon).toFixed(2)} / ${MIN_DEPOSIT_TON.toFixed(2)} TON`;
                     c4.className = 'font-extrabold ' + (ok ? 'text-emerald-600' : 'text-rose-500');
+                }
+                const c5 = document.getElementById('reqPayoutLockCheck');
+                const payoutBtn = document.getElementById('btnRequestPayout');
+                const payoutUnlocked = isSwapUnlocked();
+                if (c5) {
+                    c5.textContent = payoutUnlocked ? 'Unlocked' : formatSwapCountdown();
+                    c5.className = 'font-extrabold ' + (payoutUnlocked ? 'text-emerald-600' : 'text-amber-600');
+                }
+                if (payoutBtn) {
+                    if (!payoutUnlocked) {
+                        payoutBtn.textContent = `🔒 Payout Locked (${formatSwapCountdown()})`;
+                        payoutBtn.className = 'tap-btn w-full py-3.5 rounded-2xl bg-gray-200 text-gray-600 font-extrabold text-sm shadow-sm';
+                    } else {
+                        payoutBtn.textContent = 'Request Payout';
+                        payoutBtn.className = 'tap-btn w-full py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow-sm';
+                    }
                 }
                 if (badge) badge.textContent = `${passed} / 3 Passed`;
 
@@ -2085,6 +2105,10 @@
             });
 
             document.getElementById('btnRequestPayout')?.addEventListener('click', () => {
+                if (!isSwapUnlocked()) {
+                    showToast(`🔒 Payouts locked until 31 Dec 2026, 6:30 PM IST (${formatSwapCountdown()} left)`);
+                    return;
+                }
                 if (!state.walletConnected) {
                     showToast('Connect your TON wallet first!');
                     return;
