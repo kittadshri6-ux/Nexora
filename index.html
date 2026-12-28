@@ -770,9 +770,14 @@
         <!-- ========================================== -->
         <main id="tab-history" class="hidden flex flex-col gap-4">
             <div class="card-surface p-4 flex flex-col gap-2.5">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-extrabold uppercase tracking-wider text-gray-400">ACTIVITY LOGS</span>
-                    <button id="btnClearHistory" type="button" class="tap-btn text-[11px] font-bold text-rose-500">Clear</button>
+                    <div class="flex items-center gap-2">
+                        <button id="btnRecoverLegacySave" type="button" class="tap-btn text-[11px] font-extrabold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
+                            🔄 Recover Coins
+                        </button>
+                        <button id="btnClearHistory" type="button" class="tap-btn text-[11px] font-bold text-rose-500">Clear</button>
+                    </div>
                 </div>
                 <div id="historyListContainer" class="flex flex-col gap-2"></div>
             </div>
@@ -882,23 +887,118 @@
             let activeTab = 'hatchery';
             let tonConnectUI = null;
 
+            function normalizeSavePayload(parsed) {
+                if (!parsed || typeof parsed !== 'object') return null;
+                const merged = {
+                    ...defaultState,
+                    ...parsed,
+                    dinoBalance: Number.isFinite(Number(parsed.dinoBalance)) ? Number(parsed.dinoBalance) : defaultState.dinoBalance,
+                    tonBalance: Number.isFinite(Number(parsed.tonBalance)) ? Number(parsed.tonBalance) : defaultState.tonBalance,
+                    depositedTon: Number.isFinite(Number(parsed.depositedTon)) ? Number(parsed.depositedTon) : defaultState.depositedTon,
+                    unclaimedPassiveDino: Number.isFinite(Number(parsed.unclaimedPassiveDino))
+                        ? Number(parsed.unclaimedPassiveDino)
+                        : (Number.isFinite(Number(parsed.unclaimedDino)) ? Number(parsed.unclaimedDino) : 0),
+                    dinos: Array.isArray(parsed.dinos) && parsed.dinos.length
+                        ? parsed.dinos.map((d, idx) => ({
+                            id: d.id || ('dino_rec_' + idx),
+                            name: d.name || d.species || 'Veloci Scout',
+                            rarity: d.rarity || 'Common',
+                            emoji: d.emoji || '🦖',
+                            yieldHr: Number(d.yieldHr || d.yieldPerHour || 48)
+                        }))
+                        : [...defaultState.dinos],
+                    history: Array.isArray(parsed.history) ? parsed.history : []
+                };
+                return merged;
+            }
+
+            function findBestStoredSave() {
+                const candidateKeys = [
+                    SAVE_KEY,
+                    'dinoverse_tma_save_v2',
+                    'dinoverse_save_v1',
+                    'tg_cs_' + SAVE_KEY,
+                    'tg_cs_dinoverse_tma_save_v2',
+                    'tg_cs_dinoverse_save_v1'
+                ];
+                let bestState = null;
+                let bestScore = -1;
+
+                const considerRaw = (raw) => {
+                    if (!raw || typeof raw !== 'string') return;
+                    try {
+                        const parsed = JSON.parse(raw);
+                        const norm = normalizeSavePayload(parsed);
+                        if (!norm) return;
+                        const score = (Number(norm.dinoBalance) || 0) + ((Number(norm.tonBalance) || 0) * 100000) + (norm.dinos.length * 250);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestState = norm;
+                        }
+                    } catch (e) {}
+                };
+
+                try {
+                    candidateKeys.forEach((k) => considerRaw(localStorage.getItem(k)));
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const k = localStorage.key(i);
+                        if (k && k.toLowerCase().includes('dino')) {
+                            considerRaw(localStorage.getItem(k));
+                        }
+                    }
+                } catch (e) {}
+
+                return bestState;
+            }
+
             function loadState() {
                 try {
-                    const raw = localStorage.getItem(SAVE_KEY);
-                    if (!raw) {
-                        return { ...defaultState, dinos: [...defaultState.dinos], history: [] };
+                    const best = findBestStoredSave();
+                    if (best) return best;
+                } catch (e) {}
+                return { ...defaultState, dinos: [...defaultState.dinos], history: [] };
+            }
+
+            function recoverFromStorageAndCloud() {
+                let recovered = false;
+                const bestLocal = findBestStoredSave();
+                if (bestLocal) {
+                    const currentScore = (Number(state.dinoBalance) || 0) + ((Number(state.tonBalance) || 0) * 100000) + (state.dinos.length * 250);
+                    const localScore = (Number(bestLocal.dinoBalance) || 0) + ((Number(bestLocal.tonBalance) || 0) * 100000) + (bestLocal.dinos.length * 250);
+                    if (localScore > currentScore) {
+                        state = bestLocal;
+                        recovered = true;
                     }
-                    const parsed = JSON.parse(raw);
-                    return {
-                        ...defaultState,
-                        ...parsed,
-                        dinos: Array.isArray(parsed && parsed.dinos) && parsed.dinos.length
-                            ? parsed.dinos
-                            : [...defaultState.dinos],
-                        history: Array.isArray(parsed && parsed.history) ? parsed.history : []
-                    };
-                } catch (e) {
-                    return { ...defaultState, dinos: [...defaultState.dinos], history: [] };
+                }
+
+                const tg = window.Telegram && window.Telegram.WebApp;
+                const cs = tg && tg.CloudStorage;
+                if (cs && typeof cs.getItems === 'function') {
+                    cs.getItems([SAVE_KEY, 'dinoverse_tma_save_v2', 'dinoverse_save_v1'], (err, values) => {
+                        if (err || !values) return;
+                        Object.values(values).forEach((val) => {
+                            try {
+                                const norm = normalizeSavePayload(JSON.parse(val));
+                                if (!norm) return;
+                                const curScore = (Number(state.dinoBalance) || 0) + ((Number(state.tonBalance) || 0) * 100000) + (state.dinos.length * 250);
+                                const cloudScore = (Number(norm.dinoBalance) || 0) + ((Number(norm.tonBalance) || 0) * 100000) + (norm.dinos.length * 250);
+                                if (cloudScore > curScore) {
+                                    state = norm;
+                                    addHistoryLog(`Recovered ${Math.floor(state.dinoBalance).toLocaleString()} DINO from CloudStorage`);
+                                    updateAllUI();
+                                    showToast(`✅ Recovered ${Math.floor(state.dinoBalance).toLocaleString()} DINO!`);
+                                }
+                            } catch (e) {}
+                        });
+                    });
+                }
+
+                if (recovered) {
+                    addHistoryLog(`Recovered ${Math.floor(state.dinoBalance).toLocaleString()} DINO from saved progress`);
+                    updateAllUI();
+                    showToast(`✅ Recovered ${Math.floor(state.dinoBalance).toLocaleString()} DINO!`);
+                } else {
+                    showToast('Checked local & Telegram storage — current save is active.');
                 }
             }
 
@@ -1949,6 +2049,8 @@
                 showToast('History cleared.');
             });
 
+            document.getElementById('btnRecoverLegacySave')?.addEventListener('click', recoverFromStorageAndCloud);
+
             document.getElementById('btnHeaderDinoPill')?.addEventListener('click', () => switchTab('swap'));
 
             document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
@@ -1984,6 +2086,7 @@
             renderIdleRunnerCanvas();
 
             updateAllUI();
+            recoverFromStorageAndCloud();
             setInterval(updateAllUI, 1000);
         })();
     </script>
