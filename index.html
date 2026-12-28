@@ -2105,8 +2105,26 @@
             });
 
             // Friends, Leaderboard & History
+            function getMyReferralLink() {
+                const tg = window.Telegram && window.Telegram.WebApp;
+                const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+                const refId = (u && u.id) ? String(u.id) : (state.myRefId || 'dino_1000');
+                return `https://t.me/dinovrsebot?startapp=ref_${refId}`;
+            }
+
+            function syncReferralLinkUI() {
+                const link = getMyReferralLink();
+                const box = document.getElementById('inviteLinkBox');
+                if (box) box.textContent = link;
+                const badge = document.getElementById('inviteCountBadge');
+                if (badge) {
+                    const count = Number(state.referralCount) || 0;
+                    badge.textContent = `${count} ${count === 1 ? 'Friend' : 'Friends'}`;
+                }
+            }
+
             document.getElementById('btnCopyInvite')?.addEventListener('click', () => {
-                const link = 'https://t.me/dinovrsebot?startapp=dino_1000';
+                const link = getMyReferralLink();
                 try {
                     const ta = document.createElement('textarea');
                     ta.value = link;
@@ -2119,10 +2137,18 @@
             });
 
             document.getElementById('btnShareInvite')?.addEventListener('click', () => {
-                state.referralCount += 1;
-                addHistoryLog('Shared invite link (+1 referral credited)');
-                updateAllUI();
-                showToast('📤 Invite shared (+1 referral)!');
+                const link = getMyReferralLink();
+                const shareText = '🦖 Hatch dinos, run Dino Flame Road, and earn DINO on DinoVerse!';
+                const tg = window.Telegram && window.Telegram.WebApp;
+                const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(shareText)}`;
+                try {
+                    if (tg && typeof tg.openTelegramLink === 'function') {
+                        tg.openTelegramLink(shareUrl);
+                    } else {
+                        window.open(shareUrl, '_blank', 'noopener,noreferrer');
+                    }
+                } catch (e) {}
+                showToast('📤 Opened share sheet! Referrals count when friends join.');
             });
 
             document.getElementById('btnFindMyRank')?.addEventListener('click', () => {
@@ -2183,12 +2209,21 @@
                 if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI && !window.__tonSdkBlocked) {
                     ensureTonConnectInstance();
                 }
+
+                // Track incoming referral start_param if opened via a friend's link
+                const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+                if (startParam && typeof startParam === 'string' && !state.referredBy) {
+                    state.referredBy = startParam;
+                    addHistoryLog(`Joined via referral: ${startParam}`);
+                }
+                syncReferralLinkUI();
             } catch (e) {}
 
             // Draw initial runner canvas frame
             renderIdleRunnerCanvas();
 
             updateAllUI();
+            syncReferralLinkUI();
             recoverFromStorageAndCloud();
             setInterval(updateAllUI, 1000);
         })();
