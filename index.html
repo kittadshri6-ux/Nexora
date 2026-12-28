@@ -843,8 +843,9 @@
             };
 
             const QUESTS = [
-                { id: 'q_tg', title: 'Join DinoVerse Announcements', reward: 250, icon: '📣' },
-                { id: 'q_x', title: 'Follow @dinoVerse47 on X.com', reward: 300, icon: '𝕏' },
+                { id: 'q_tg', title: 'Join DinoVerse Announcements', reward: 250, icon: '📣', url: 'https://t.me/dinovrsebot' },
+                { id: 'q_x', title: 'Follow @dinoVerse47 on X.com', reward: 300, icon: '𝕏', url: 'https://x.com/dinoVerse47' },
+                { id: 'q_tetriblast', title: 'Join TetriBlastBot', reward: 350, icon: '🧱', url: 'https://t.me/tetriblastbot?startapp=ref_8856415024' },
                 { id: 'q_hatch', title: 'Hatch 1 Egg in Incubator', reward: 200, icon: '🥚' },
                 { id: 'q_run', title: 'Play 1 Dino Flame Run', reward: 250, icon: '🔥' }
             ];
@@ -884,18 +885,41 @@
             function loadState() {
                 try {
                     const raw = localStorage.getItem(SAVE_KEY);
-                    if (!raw) return { ...defaultState, dinos: [...defaultState.dinos], history: [] };
+                    if (!raw) {
+                        return { ...defaultState, dinos: [...defaultState.dinos], history: [] };
+                    }
                     const parsed = JSON.parse(raw);
                     return {
                         ...defaultState,
                         ...parsed,
-                        dinos: Array.isArray(parsed.dinos) && parsed.dinos.length ? parsed.dinos : [...defaultState.dinos],
-                        history: Array.isArray(parsed.history) ? parsed.history : []
+                        dinos: Array.isArray(parsed && parsed.dinos) && parsed.dinos.length
+                            ? parsed.dinos
+                            : [...defaultState.dinos],
+                        history: Array.isArray(parsed && parsed.history) ? parsed.history : []
                     };
                 } catch (e) {
                     return { ...defaultState, dinos: [...defaultState.dinos], history: [] };
                 }
             }
+
+            // Dino Flame Road live 60fps runner loop state
+            const runnerLoop = {
+                active: false,
+                rafId: null,
+                lastTs: 0,
+                dinoY: 0,
+                dinoVy: 0,
+                isGrounded: true,
+                obstacles: [],
+                fireballs: [],
+                spawnTimer: 0,
+                elapsedSec: 0,
+                maxDurationSec: 8,
+                mult: 1.0,
+                bet: 100,
+                diff: 'easy',
+                blastCooldown: 0
+            };
 
             function saveGame() {
                 try {
@@ -1047,9 +1071,12 @@
                                 <div class="text-[11px] font-bold text-emerald-600">+${q.reward} DINO</div>
                             </div>
                         </div>
-                        <button type="button" data-quest="${q.id}" class="quest-claim-btn tap-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold shrink-0 ${done ? 'bg-gray-200 text-gray-500' : 'bg-amber-500 text-white'}">
-                            ${done ? 'Claimed' : 'Claim'}
-                        </button>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${q.url ? `<a href="${q.url}" target="_blank" rel="noopener noreferrer" class="tap-btn px-2.5 py-1.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800">Open</a>` : ''}
+                            <button type="button" data-quest="${q.id}" class="quest-claim-btn tap-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold ${done ? 'bg-gray-200 text-gray-500' : 'bg-amber-500 text-white'}">
+                                ${done ? 'Claimed' : 'Claim'}
+                            </button>
+                        </div>
                     `;
                     container.appendChild(row);
                 });
@@ -1428,6 +1455,255 @@
             });
 
             // Runner & Quests
+            function getRunnerMaxMult(diff) {
+                if (diff === 'complex') return 25;
+                if (diff === 'hard') return 15;
+                return 10;
+            }
+
+            function drawRunnerScene(ctx, w, h, nowMs) {
+                const groundY = h - 30;
+                const sky = ctx.createLinearGradient(0, 0, 0, h);
+                sky.addColorStop(0, '#090d1e');
+                sky.addColorStop(1, '#431407');
+                ctx.fillStyle = sky;
+                ctx.fillRect(0, 0, w, h);
+
+                // Subtle volcanic glow & distant peaks
+                ctx.fillStyle = 'rgba(249, 115, 22, 0.14)';
+                ctx.beginPath();
+                ctx.arc(w * 0.78, h * 0.35, Math.min(w, h) * 0.28, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Ground & magma edge
+                ctx.fillStyle = '#292524';
+                ctx.fillRect(0, groundY, w, h - groundY);
+                ctx.fillStyle = '#f97316';
+                ctx.fillRect(0, groundY - 2, w, 3);
+
+                // Scrolling ground markers when running
+                const scrollOffset = runnerLoop.active ? ((nowMs * 0.22) % 28) : 0;
+                ctx.fillStyle = '#78716c';
+                // Dino character facing rightward toward incoming obstacles
+                const dinoX = 34;
+                const bob = runnerLoop.active && runnerLoop.isGrounded ? Math.sin(nowMs * 0.018) * 3 : 0;
+                const dinoDrawY = (runnerLoop.active ? runnerLoop.dinoY : groundY - 6) + bob;
+
+                ctx.save();
+                ctx.font = '28px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.translate(dinoX + 14, dinoDrawY);
+                ctx.scale(-1, 1);
+                ctx.fillText('🦖', 0, 0);
+                ctx.restore();
+
+                // Obstacles
+                runnerLoop.obstacles.forEach((obs) => {
+                    ctx.font = '24px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillText(obs.emoji, obs.x, groundY - 2);
+                });
+
+                // Fireballs
+                runnerLoop.fireballs.forEach((fb) => {
+                    ctx.font = '18px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('🔥', fb.x, fb.y);
+                });
+
+                // Status HUD inside canvas
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillStyle = '#fed7aa';
+                if (runnerLoop.active) {
+                    const pct = Math.min(100, Math.round((runnerLoop.elapsedSec / runnerLoop.maxDurationSec) * 100));
+                    ctx.fillText(`RUNNING · ${pct}% · ${runnerLoop.mult.toFixed(2)}x`, 10, 8);
+                } else {
+                    ctx.fillText('READY TO RUN · TAP JUMP OR BLAST', 10, 8);
+                    ctx.textAlign = 'right';
+                    ctx.fillText('🌋', w - 18, groundY - 24);
+                }
+            }
+
+            function finishRunnerRound(won, payoutAmount) {
+                runnerLoop.active = false;
+                if (runnerLoop.rafId) {
+                    cancelAnimationFrame(runnerLoop.rafId);
+                    runnerLoop.rafId = null;
+                }
+                runnerLoop.obstacles = [];
+                runnerLoop.fireballs = [];
+                runnerLoop.dinoY = 0;
+                runnerLoop.dinoVy = 0;
+                runnerLoop.isGrounded = true;
+
+                const multBadge = document.getElementById('runnerMultBadge');
+                if (multBadge) multBadge.textContent = '1.00x';
+
+                if (won && payoutAmount > 0) {
+                    state.dinoBalance += payoutAmount;
+                    addHistoryLog(`Dino Run #${state.runnerGamesPlayed} (${runnerLoop.diff}): +${payoutAmount.toLocaleString()} DINO`);
+                    showToast(`🦖 Run won! +${payoutAmount.toLocaleString()} DINO`);
+                } else {
+                    addHistoryLog(`Dino Run #${state.runnerGamesPlayed} (${runnerLoop.diff}): hit obstacle`);
+                    showToast('💥 Hit an obstacle! Try jumping or blasting.');
+                }
+
+                if (state.runnerGamesPlayed % 10 === 0) {
+                    showToast(`📺 Milestone Run #${state.runnerGamesPlayed} completed!`);
+                }
+
+                updateAllUI();
+                renderIdleRunnerCanvas();
+            }
+
+            function stepRunnerFrame(nowMs) {
+                if (!runnerLoop.active) return;
+                const canvasEl = document.getElementById('dinoRunnerCanvas');
+                if (!canvasEl || !canvasEl.getContext) return;
+                const ctx = canvasEl.getContext('2d');
+                const w = canvasEl.clientWidth || 340;
+                const h = canvasEl.clientHeight || 176;
+                if (canvasEl.width !== w || canvasEl.height !== h) {
+                    canvasEl.width = w;
+                    canvasEl.height = h;
+                }
+
+                const dt = Math.min(0.05, Math.max(0.008, (nowMs - (runnerLoop.lastTs || nowMs)) / 1000));
+                runnerLoop.lastTs = nowMs;
+                runnerLoop.elapsedSec += dt;
+                runnerLoop.blastCooldown = Math.max(0, runnerLoop.blastCooldown - dt);
+
+                const groundY = h - 30;
+                if (runnerLoop.dinoY === 0 || runnerLoop.dinoY > groundY) {
+                    runnerLoop.dinoY = groundY - 4;
+                }
+
+                // Vertical jump physics
+                const gravity = 920;
+                runnerLoop.dinoVy += gravity * dt;
+                runnerLoop.dinoY += runnerLoop.dinoVy * dt;
+                if (runnerLoop.dinoY >= groundY - 4) {
+                    runnerLoop.dinoY = groundY - 4;
+                    runnerLoop.dinoVy = 0;
+                    runnerLoop.isGrounded = true;
+                }
+
+                // Multiplier progression up to difficulty cap
+                const maxCap = getRunnerMaxMult(runnerLoop.diff);
+                const progress = Math.min(1, runnerLoop.elapsedSec / runnerLoop.maxDurationSec);
+                runnerLoop.mult = Number((1 + progress * Math.min(3.5, maxCap * 0.14)).toFixed(2));
+                const multBadge = document.getElementById('runnerMultBadge');
+                if (multBadge) multBadge.textContent = `${runnerLoop.mult.toFixed(2)}x`;
+
+                // Spawn obstacles
+                const speedMultiplier = runnerLoop.diff === 'complex' ? 1.35 : runnerLoop.diff === 'hard' ? 1.18 : 1.0;
+                const runSpeed = (165 + runnerLoop.elapsedSec * 14) * speedMultiplier;
+                runnerLoop.spawnTimer -= dt;
+                if (runnerLoop.spawnTimer <= 0 && runnerLoop.elapsedSec < runnerLoop.maxDurationSec - 1.0) {
+                    const emojis = ['🪨', '🌋', '🌵'];
+                    runnerLoop.obstacles.push({
+                        x: w + 18,
+                        emoji: emojis[Math.floor(Math.random() * emojis.length)],
+                        hitBoxW: 18,
+                        hitBoxH: 20
+                    });
+                    runnerLoop.spawnTimer = Math.max(0.75, 1.35 - runnerLoop.elapsedSec * 0.05) / speedMultiplier;
+                }
+
+                // Update fireballs & destroy obstacles on hit
+                for (let f = runnerLoop.fireballs.length - 1; f >= 0; f--) {
+                    const fb = runnerLoop.fireballs[f];
+                    fb.x += 340 * dt;
+                    let hitAny = false;
+                    for (let o = runnerLoop.obstacles.length - 1; o >= 0; o--) {
+                        const obs = runnerLoop.obstacles[o];
+                        if (Math.abs(fb.x - obs.x) < 18 && Math.abs(fb.y - (groundY - 12)) < 18) {
+                            runnerLoop.obstacles.splice(o, 1);
+                            hitAny = true;
+                            break;
+                        }
+                    }
+                    if (hitAny || fb.x > w + 24) {
+                        runnerLoop.fireballs.splice(f, 1);
+                    }
+                }
+
+                // Update obstacles & check collision with dino
+                const dinoCenterX = 48;
+                const dinoTopY = runnerLoop.dinoY - 24;
+                for (let i = runnerLoop.obstacles.length - 1; i >= 0; i--) {
+                    const obs = runnerLoop.obstacles[i];
+                    obs.x -= runSpeed * dt;
+
+                    const overlapX = Math.abs(obs.x - dinoCenterX) < 16;
+                    const overlapY = (groundY - 2) > dinoTopY && (groundY - obs.hitBoxH) < runnerLoop.dinoY;
+                    if (overlapX && overlapY) {
+                        finishRunnerRound(false, 0);
+                        return;
+                    }
+
+                    if (obs.x < -24) {
+                        runnerLoop.obstacles.splice(i, 1);
+                    }
+                }
+
+                drawRunnerScene(ctx, w, h, nowMs);
+
+                if (runnerLoop.elapsedSec >= runnerLoop.maxDurationSec) {
+                    const payout = Math.round(runnerLoop.bet * runnerLoop.mult);
+                    finishRunnerRound(true, payout);
+                    return;
+                }
+
+                runnerLoop.rafId = requestAnimationFrame(stepRunnerFrame);
+            }
+
+            function triggerRunnerJump() {
+                if (!runnerLoop.active) {
+                    showToast('Press "Start Dino Run" first to move!');
+                    return;
+                }
+                if (runnerLoop.isGrounded) {
+                    runnerLoop.dinoVy = -370;
+                    runnerLoop.isGrounded = false;
+                }
+            }
+
+            function triggerRunnerBlast() {
+                if (!runnerLoop.active) {
+                    showToast('Press "Start Dino Run" first to shoot!');
+                    return;
+                }
+                if (runnerLoop.blastCooldown > 0) return;
+                const canvasEl = document.getElementById('dinoRunnerCanvas');
+                const h = (canvasEl && canvasEl.clientHeight) || 176;
+                runnerLoop.fireballs.push({
+                    x: 62,
+                    y: Math.min(h - 42, runnerLoop.dinoY - 14)
+                });
+                runnerLoop.blastCooldown = 0.45;
+            }
+
+            function renderIdleRunnerCanvas() {
+                if (runnerLoop.active) return;
+                try {
+                    const rCanvas = document.getElementById('dinoRunnerCanvas');
+                    if (rCanvas && rCanvas.getContext) {
+                        const ctx = rCanvas.getContext('2d');
+                        const w = rCanvas.clientWidth || 340;
+                        const h = rCanvas.clientHeight || 176;
+                        rCanvas.width = w;
+                        rCanvas.height = h;
+                        drawRunnerScene(ctx, w, h, performance.now());
+                    }
+                } catch (e) {}
+            }
+
             document.querySelectorAll('.runner-diff-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     state.runnerDiff = btn.getAttribute('data-diff') || 'easy';
@@ -1436,7 +1712,7 @@
                         b.className = 'runner-diff-btn tap-btn py-2 rounded-xl text-xs ' + (active ? 'font-extrabold bg-emerald-500 text-white' : 'font-bold bg-gray-100 text-gray-700');
                     });
                     const maxLbl = document.getElementById('runnerMaxWinLabel');
-                    const mult = state.runnerDiff === 'complex' ? 25 : state.runnerDiff === 'hard' ? 15 : 10;
+                    const mult = getRunnerMaxMult(state.runnerDiff);
                     if (maxLbl) maxLbl.textContent = `Max Win (${mult}x): ${(state.runnerBet * mult).toLocaleString()} DINO`;
                 });
             });
@@ -1450,30 +1726,54 @@
                     });
                     const startBtn = document.getElementById('btnStartRunner');
                     if (startBtn) startBtn.textContent = `🦖 Start Dino Run (${state.runnerBet.toLocaleString()} DINO) →`;
+                    const maxLbl = document.getElementById('runnerMaxWinLabel');
+                    const mult = getRunnerMaxMult(state.runnerDiff);
+                    if (maxLbl) maxLbl.textContent = `Max Win (${mult}x): ${(state.runnerBet * mult).toLocaleString()} DINO`;
                 });
             });
 
             document.getElementById('btnStartRunner')?.addEventListener('click', () => {
+                if (runnerLoop.active) return;
                 if (state.dinoBalance < state.runnerBet) {
                     showToast(`Need ${state.runnerBet} DINO to run!`);
                     return;
                 }
+                const canvasEl = document.getElementById('dinoRunnerCanvas');
+                const h = (canvasEl && canvasEl.clientHeight) || 176;
+                const groundY = h - 30;
+
                 state.dinoBalance -= state.runnerBet;
                 state.runnerGamesPlayed += 1;
-                const mult = state.runnerDiff === 'complex' ? 25 : state.runnerDiff === 'hard' ? 15 : 10;
-                const payout = Math.round(state.runnerBet * (1 + Math.random() * 0.6));
-                state.dinoBalance += payout;
-                addHistoryLog(`Dino Run #${state.runnerGamesPlayed} (${state.runnerDiff}, ${mult}x cap): +${payout} DINO`);
-                if (state.runnerGamesPlayed % 10 === 0) {
-                    showToast(`📺 Milestone Run #${state.runnerGamesPlayed} complete!`);
-                } else {
-                    showToast(`🦖 Run finished! Earned +${payout} DINO`);
-                }
+                runnerLoop.active = true;
+                runnerLoop.diff = state.runnerDiff;
+                runnerLoop.bet = state.runnerBet;
+                runnerLoop.dinoY = groundY - 4;
+                runnerLoop.dinoVy = 0;
+                runnerLoop.isGrounded = true;
+                runnerLoop.obstacles = [{ x: (canvasEl && canvasEl.clientWidth ? canvasEl.clientWidth : 340) + 20, emoji: '🪨', hitBoxW: 18, hitBoxH: 20 }];
+                runnerLoop.fireballs = [];
+                runnerLoop.spawnTimer = 1.1;
+                runnerLoop.elapsedSec = 0;
+                runnerLoop.mult = 1.0;
+                runnerLoop.blastCooldown = 0;
+                runnerLoop.lastTs = performance.now();
+
                 updateAllUI();
+                runnerLoop.rafId = requestAnimationFrame(stepRunnerFrame);
             });
 
-            document.getElementById('btnRunnerJump')?.addEventListener('click', () => showToast('⬆️ Dino jumped over magma rock!'));
-            document.getElementById('btnRunnerBlast')?.addEventListener('click', () => showToast('🔥 Dino blasted obstacle with fireball!'));
+            document.getElementById('btnRunnerJump')?.addEventListener('click', triggerRunnerJump);
+            document.getElementById('btnRunnerBlast')?.addEventListener('click', triggerRunnerBlast);
+            document.getElementById('dinoRunnerCanvas')?.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                triggerRunnerJump();
+            });
+            window.addEventListener('keydown', (e) => {
+                if (activeTab === 'runner' && runnerLoop.active && (e.code === 'Space' || e.code === 'ArrowUp')) {
+                    e.preventDefault();
+                    triggerRunnerJump();
+                }
+            });
 
             // Swap Tab (100,000 DINO = 1 TON, locked until end of 31 Dec 2026 6:30 PM IST)
             document.getElementById('btnSwapMax')?.addEventListener('click', () => {
@@ -1681,32 +1981,11 @@
             } catch (e) {}
 
             // Draw initial runner canvas frame
-            try {
-                const rCanvas = document.getElementById('dinoRunnerCanvas');
-                if (rCanvas && rCanvas.getContext) {
-                    const ctx = rCanvas.getContext('2d');
-                    const w = rCanvas.clientWidth || 340;
-                    const h = rCanvas.clientHeight || 176;
-                    rCanvas.width = w;
-                    rCanvas.height = h;
-                    const sky = ctx.createLinearGradient(0, 0, 0, h);
-                    sky.addColorStop(0, '#090d1e');
-                    sky.addColorStop(1, '#431407');
-                    ctx.fillStyle = sky;
-                    ctx.fillRect(0, 0, w, h);
-                    ctx.fillStyle = '#292524';
-                    ctx.fillRect(0, h - 28, w, 28);
-                    ctx.fillStyle = '#f97316';
-                    ctx.fillRect(0, h - 30, w, 3);
-                    ctx.font = '26px sans-serif';
-                    ctx.fillText('🦖', 28, h - 34);
-                    ctx.fillText('🌋', w - 64, h - 34);
-                }
-            } catch (e) {}
+            renderIdleRunnerCanvas();
 
             updateAllUI();
             setInterval(updateAllUI, 1000);
         })();
     </script>
 </body>
-</html>
+</html></selection-tag>
