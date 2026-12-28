@@ -614,7 +614,7 @@
             <!-- Deposit Section -->
             <div id="walletDepositSection" class="flex flex-col gap-3">
                 <div class="flex items-center justify-between px-1">
-                    <span class="text-xs font-bold text-gray-700">💎 Walt (TON Connect) Deposit</span>
+                    <span class="text-xs font-bold text-gray-700">💎 DeFi Account (TON Connect) Deposit</span>
                     <span class="text-[11px] font-bold text-sky-600">Min 0.25 TON for Swap/Payout</span>
                 </div>
 
@@ -631,7 +631,7 @@
                         </button>
                     </div>
                     <div id="liveDepositStatusText" class="text-[11px] font-semibold text-gray-500">
-                        Connects via Telegram / TON Connect &amp; credits balances immediately.
+                        Sends directly to your DeFi account (UQ8a...ba35) via TON Connect after confirmation.
                     </div>
                 </div>
             </div>
@@ -1842,7 +1842,7 @@
             document.getElementById('swapOfferInput')?.addEventListener('input', updateSwapUI);
 
             // Wallet Connect, Deposit & Withdraw
-            const TREASURY_TON_ADDRESS = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
+            const DEFI_ACCOUNT_TON_ADDRESS = 'UQ8a000000000000000000000000000000000000ba35';
 
             function resolveTonManifestUrl() {
                 try {
@@ -1987,7 +1987,7 @@
                             validUntil: Math.floor(Date.now() / 1000) + 300,
                             messages: [
                                 {
-                                    address: TREASURY_TON_ADDRESS,
+                                    address: DEFI_ACCOUNT_TON_ADDRESS,
                                     amount: String(nanoTon)
                                 }
                             ]
