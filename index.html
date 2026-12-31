@@ -634,77 +634,24 @@
                         Sends directly to your DeFi account (UQ8a...ba35) via TON Connect after confirmation.
                     </div>
                 </div>
-            </div>
 
-            <!-- Withdraw Section -->
-            <div id="walletWithdrawSection" class="hidden flex flex-col gap-3">
-                <div class="card-surface p-3.5 flex items-center justify-between gap-2 border border-sky-100">
-                    <span class="text-xs font-extrabold text-gray-900">💎 Payout Destination: Walt (TON)</span>
-                    <span class="text-[11px] font-bold text-sky-600">TON Connect</span>
-                </div>
-
-                <div class="card-surface p-4 flex items-center justify-between gap-3">
-                    <div>
-                        <div class="text-xs font-extrabold text-gray-900">Convert DINO → TON</div>
-                        <div class="text-[11px] font-medium text-gray-500 mt-0.5">Rate: 100,000 DINO = 1.00 TON</div>
-                    </div>
-                    <button id="btnConvertDinoToTon" type="button" class="tap-btn px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shrink-0">
-                        Swap 100K DINO
-                    </button>
-                </div>
-
-                <div class="card-surface p-4 flex flex-col gap-2.5 text-xs">
+                <!-- Direct Transfer / Copy DeFi Wallet Address Card -->
+                <div class="card-surface p-4 flex flex-col gap-2.5 border border-emerald-200 bg-emerald-50/40">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">PAYOUT CHECKLIST</span>
-                        <span id="payoutConditionsBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">0 / 3 Passed</span>
+                        <span class="text-xs font-extrabold text-gray-900">📋 Direct Transfer (Binance / Any Wallet)</span>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">TON Network</span>
                     </div>
-                    <div class="flex items-center justify-between">
-                        <span class="font-semibold text-gray-600">1. Wallet Connected</span>
-                        <span id="reqWalletCheck" class="font-extrabold text-rose-500">Not Connected</span>
+                    <div class="flex items-center gap-2">
+                        <div id="defiWalletAddressDisplay" class="flex-1 rounded-xl bg-white border border-emerald-200 px-3 py-2 text-[11px] font-mono font-bold text-gray-800 truncate">
+                            UQCNOqLPCPJG75TThdCpM7IqzOxJgJ5l6HmKD2u_07EwaddE
+                        </div>
+                        <button id="btnCopyDefiAddress" type="button" class="tap-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shrink-0">
+                            Copy
+                        </button>
                     </div>
-                    <div class="flex items-center justify-between">
-                        <span class="font-semibold text-gray-600">2. Minimum Balance (10.00 TON)</span>
-                        <span id="reqBalanceCheck" class="font-extrabold text-rose-500">0.00 / 10.00 TON</span>
+                    <div class="text-[11px] font-medium text-emerald-800 leading-relaxed">
+                        Send <strong>TON</strong> (The Open Network) to this address. Leave Memo blank for personal wallets.
                     </div>
-                    <div class="flex items-center justify-between">
-                        <span class="font-semibold text-gray-600">3. Active Referrals (3 Friends)</span>
-                        <span id="reqRefCheck" class="font-extrabold text-rose-500">0 / 3 Friends</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="font-semibold text-gray-600">4. Deposit Gate (0.25 TON / $0.79)</span>
-                        <span id="reqDepositCheck" class="font-extrabold text-rose-500">0.00 / 0.25 TON</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="font-semibold text-gray-600">5. Payout Unlock (31 Dec 2026, 6:30 PM IST)</span>
-                        <span id="reqPayoutLockCheck" class="font-extrabold text-amber-600">Locked</span>
-                    </div>
-                </div>
-
-                <button id="btnRequestPayout" type="button" class="tap-btn w-full py-3.5 rounded-2xl bg-gray-200 text-gray-600 font-extrabold text-sm shadow-sm">
-                    🔒 Payout Locked Till 31 Dec 2026 (6:30 PM IST)
-                </button>
-            </div>
-        </main>
-
-        <!-- ========================================== -->
-        <!-- TAB 6: FRIENDS & 250-PLAYER HALL OF FAME   -->
-        <!-- ========================================== -->
-        <main id="tab-friends" class="hidden flex flex-col gap-4">
-            <div class="card-surface p-4 flex flex-col gap-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-gray-400">INVITE &amp; EARN</span>
-                    <span id="inviteCountBadge" class="text-xs font-black text-emerald-600">0 Friends</span>
-                </div>
-                <div id="inviteLinkBox" class="rounded-xl bg-gray-100 px-3 py-2.5 text-xs font-semibold text-gray-700 truncate">
-                    https://t.me/dinovrsebot?startapp=dino_1000
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <button id="btnCopyInvite" type="button" class="tap-btn py-2.5 rounded-xl bg-sky-500 text-white font-extrabold text-xs">
-                        📋 Copy Link
-                    </button>
-                    <button id="btnShareInvite" type="button" class="tap-btn py-2.5 rounded-xl bg-emerald-500 text-white font-extrabold text-xs">
-                        📤 Share
-                    </button>
                 </div>
             </div>
 
@@ -1862,7 +1809,7 @@
             document.getElementById('swapOfferInput')?.addEventListener('input', updateSwapUI);
 
             // Wallet Connect, Deposit & Withdraw
-            const DEFI_ACCOUNT_TON_ADDRESS = 'UQ8a000000000000000000000000000000000000ba35';
+            const DEFI_ACCOUNT_TON_ADDRESS = 'UQCNOqLPCPJG75TThdCpM7IqzOxJgJ5l6HmKD2u_07EwaddE';
 
             function resolveTonManifestUrl() {
                 try {
@@ -2092,16 +2039,19 @@
                 executeRealTimeTonDeposit(tonAmt, Math.round((Number.isFinite(tonAmt) ? tonAmt : 0) * 10000), 'Custom TON Deposit');
             });
 
-            document.getElementById('btnConvertDinoToTon')?.addEventListener('click', () => {
-                if (state.dinoBalance < DINO_PER_TON) {
-                    showToast(`Need ${DINO_PER_TON.toLocaleString()} DINO for 1.00 TON!`);
-                    return;
-                }
-                state.dinoBalance -= DINO_PER_TON;
-                state.tonBalance = Number((state.tonBalance + 1).toFixed(4));
-                addHistoryLog('Converted 100,000 DINO → 1.00 TON');
-                updateAllUI();
-                showToast('💎 Converted 100,000 DINO → 1.00 TON!');
+            const defiAddrDisplay = document.getElementById('defiWalletAddressDisplay');
+            if (defiAddrDisplay) defiAddrDisplay.textContent = DEFI_ACCOUNT_TON_ADDRESS;
+
+            document.getElementById('btnCopyDefiAddress')?.addEventListener('click', () => {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = DEFI_ACCOUNT_TON_ADDRESS;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                } catch (e) {}
+                showToast('📋 DeFi wallet address copied!');
             });
 
             document.getElementById('btnRequestPayout')?.addEventListener('click', () => {
