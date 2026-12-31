@@ -486,7 +486,7 @@
             <div class="card-surface p-4 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-extrabold text-gray-900">📋 Dino Quests</span>
-                    <span id="questsCounterLabel" class="text-xs font-extrabold text-emerald-600">0 / 4 Claimed</span>
+                    <span id="questsCounterLabel" class="text-xs font-extrabold text-emerald-600">0 / 5 Claimed</span>
                 </div>
                 <div id="questsListContainer" class="flex flex-col gap-2"></div>
             </div>
@@ -496,18 +496,16 @@
         <!-- TAB 4: MAGMA SWAP (LOCKED TILL 31 DEC 2026 6:30 PM IST) -->
         <!-- ========================================== -->
         <main id="tab-swap" class="hidden flex flex-col gap-4">
-            <!-- Lock Banner Until 31 Dec 2026 6:30 PM IST -->
             <div id="swapLockBanner" class="card-surface p-4 border-2 border-amber-300 bg-amber-50/80 flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-black uppercase tracking-wider text-amber-900">🔒 Swap Locked Until 31 Dec 2026 · 6:30 PM IST</span>
                     <span id="swapLockCountdownBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-black">LOCKED</span>
                 </div>
                 <p id="swapLockDesc" class="text-xs font-semibold text-amber-800 leading-relaxed">
-                    Magma Swap unlocks after the end of 31 December 2026 at 6:30 PM IST (India). You can preview rates below, while swap execution stays locked until then.
+                    Magma Swap unlocks after 31 December 2026 at 6:30 PM IST (India). You can preview rates below, while swap execution stays locked until then.
                 </p>
             </div>
 
-            <!-- Pool Stats & Stash Card -->
             <div class="card-surface p-4 flex flex-col gap-3">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
@@ -523,7 +521,6 @@
                     </div>
                 </div>
 
-                <!-- Offer DINO Box -->
                 <div class="rounded-2xl bg-gray-50 border border-gray-200 p-3.5">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-xs font-semibold text-gray-500">You offer</span>
@@ -543,7 +540,6 @@
                     </div>
                 </div>
 
-                <!-- Claim TON / USDT Box -->
                 <div class="rounded-2xl bg-gray-50 border border-gray-200 p-3.5">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-xs font-semibold text-gray-500">You claim</span>
@@ -618,7 +614,6 @@
                     <span class="text-[11px] font-bold text-sky-600">Min 0.25 TON for Swap/Payout</span>
                 </div>
 
-                <!-- Custom Real-Time TON Deposit Box -->
                 <div class="card-surface p-4 flex flex-col gap-2.5 border border-sky-200">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold text-gray-900">⚡ Custom Live TON Deposit</span>
@@ -631,11 +626,10 @@
                         </button>
                     </div>
                     <div id="liveDepositStatusText" class="text-[11px] font-semibold text-gray-500">
-                        Sends directly to your DeFi account (UQ8a...ba35) via TON Connect after confirmation.
+                        Sends directly to your DeFi account via TON Connect after confirmation.
                     </div>
                 </div>
 
-                <!-- Direct Transfer / Copy DeFi Wallet Address Card -->
                 <div class="card-surface p-4 flex flex-col gap-2.5 border border-emerald-200 bg-emerald-50/40">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold text-gray-900">📋 Direct Transfer (Binance / Any Wallet)</span>
@@ -655,6 +649,39 @@
                 </div>
             </div>
 
+            <!-- Withdraw Checklist Section -->
+            <div id="walletWithdrawSection" class="hidden flex flex-col gap-3">
+                <div class="card-surface p-4 flex flex-col gap-2.5 border border-sky-100">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-gray-900">📋 Withdrawal Checklist</span>
+                        <span id="payoutConditionsBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">0 / 3 Passed</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold text-gray-600">1. Connected TON Wallet</span>
+                        <span id="reqWalletCheck" class="font-extrabold text-rose-500">Not Connected</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold text-gray-600">2. Minimum 10.00 TON Balance</span>
+                        <span id="reqBalanceCheck" class="font-extrabold text-rose-500">0.00 / 10.00 TON</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold text-gray-600">3. Invite 3 Active Friends</span>
+                        <span id="reqRefCheck" class="font-extrabold text-rose-500">0 / 3 Friends</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold text-gray-600">4. Deposit ≥ 0.25 TON</span>
+                        <span id="reqDepositCheck" class="font-extrabold text-rose-500">0.00 / 0.25 TON</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold text-gray-600">5. Window Unlock (31 Dec 2026 · 6:30 PM IST)</span>
+                        <span id="reqPayoutLockCheck" class="font-extrabold text-amber-600">Locked</span>
+                    </div>
+                    <button id="btnRequestPayout" type="button" class="tap-btn w-full py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow-sm mt-1">
+                        Request Payout
+                    </button>
+                </div>
+            </div>
+
             <div class="card-surface p-4 flex flex-col gap-3">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-extrabold text-gray-900">🏆 Apex Hall of Fame (Top 250)</span>
@@ -670,6 +697,32 @@
                     <button type="button" data-range="151-250" class="lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700">#151–250</button>
                 </div>
                 <div id="leaderboardListContainer" class="flex flex-col gap-1.5 max-h-72 overflow-y-auto"></div>
+            </div>
+        </main>
+
+        <!-- ========================================== -->
+        <!-- TAB 6: FRIENDS & REFERRALS                 -->
+        <!-- ========================================== -->
+        <main id="tab-friends" class="hidden flex flex-col gap-4">
+            <div class="card-surface p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-black uppercase tracking-wider text-gray-900">👥 Invite Friends &amp; Earn</span>
+                    <span id="inviteCountBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">0 Friends</span>
+                </div>
+                <p class="text-xs text-gray-600 leading-relaxed">
+                    Share your personal invite link with friends to earn referral bonuses and unlock payout milestones.
+                </p>
+                <div id="inviteLinkBox" class="rounded-xl bg-gray-100 px-3 py-2.5 text-[11px] font-mono font-bold text-gray-800 truncate">
+                    https://t.me/dinovrsebot?startapp=ref_dino_1000
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btnCopyInvite" type="button" class="tap-btn py-2.5 rounded-xl bg-gray-900 text-white font-extrabold text-xs">
+                        📋 Copy Link
+                    </button>
+                    <button id="btnShareInvite" type="button" class="tap-btn py-2.5 rounded-xl bg-[#0098ea] text-white font-extrabold text-xs">
+                        📤 Share Invite
+                    </button>
+                </div>
             </div>
         </main>
 
@@ -732,7 +785,7 @@
             const DINO_PER_TON = 100000;
             const TON_PRICE_USD = 5.20;
             const MIN_DEPOSIT_TON = 0.25;
-            // Swap unlocks after end of 31 December 2026 at 6:30 PM IST (India Standard Time)
+            // Swap unlocks after 31 December 2026 at 6:30 PM IST (India Standard Time)
             const SWAP_UNLOCK_TIMESTAMP_MS = new Date('2026-12-31T18:30:00+05:30').getTime();
 
             const EGG_TIERS = {
@@ -797,7 +850,7 @@
 
             function normalizeSavePayload(parsed) {
                 if (!parsed || typeof parsed !== 'object') return null;
-                const merged = {
+                return {
                     ...defaultState,
                     ...parsed,
                     dinoBalance: Number.isFinite(Number(parsed.dinoBalance)) ? Number(parsed.dinoBalance) : defaultState.dinoBalance,
@@ -817,7 +870,6 @@
                         : [...defaultState.dinos],
                     history: Array.isArray(parsed.history) ? parsed.history : []
                 };
-                return merged;
             }
 
             function findBestStoredSave() {
@@ -910,7 +962,6 @@
                 }
             }
 
-            // Dino Flame Road live 60fps runner loop state
             const runnerLoop = {
                 active: false,
                 rafId: null,
@@ -1179,7 +1230,6 @@
                 if (countdownEl) countdownEl.textContent = formatSwapCountdown();
 
                 const asset = claimAssetEl ? claimAssetEl.value : 'TON';
-                // 100,000 DINO = 1 TON (and 1 TON = $5.20 USD -> 100,000 DINO = $5.20 USD)
                 const rawOffer = offerInput ? parseFloat(offerInput.value) : 0;
                 const offerDino = Number.isFinite(rawOffer) && rawOffer > 0 ? rawOffer : 0;
                 const tonEquivalent = offerDino / DINO_PER_TON;
@@ -1493,22 +1543,16 @@
                 ctx.fillStyle = sky;
                 ctx.fillRect(0, 0, w, h);
 
-                // Subtle volcanic glow & distant peaks
                 ctx.fillStyle = 'rgba(249, 115, 22, 0.14)';
                 ctx.beginPath();
                 ctx.arc(w * 0.78, h * 0.35, Math.min(w, h) * 0.28, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Ground & magma edge
                 ctx.fillStyle = '#292524';
                 ctx.fillRect(0, groundY, w, h - groundY);
                 ctx.fillStyle = '#f97316';
                 ctx.fillRect(0, groundY - 2, w, 3);
 
-                // Scrolling ground markers when running
-                const scrollOffset = runnerLoop.active ? ((nowMs * 0.22) % 28) : 0;
-                ctx.fillStyle = '#78716c';
-                // Dino character facing rightward toward incoming obstacles
                 const dinoX = 34;
                 const bob = runnerLoop.active && runnerLoop.isGrounded ? Math.sin(nowMs * 0.018) * 3 : 0;
                 const dinoDrawY = (runnerLoop.active ? runnerLoop.dinoY : groundY - 6) + bob;
@@ -1522,7 +1566,6 @@
                 ctx.fillText('🦖', 0, 0);
                 ctx.restore();
 
-                // Obstacles
                 runnerLoop.obstacles.forEach((obs) => {
                     ctx.font = '24px sans-serif';
                     ctx.textAlign = 'center';
@@ -1530,7 +1573,6 @@
                     ctx.fillText(obs.emoji, obs.x, groundY - 2);
                 });
 
-                // Fireballs
                 runnerLoop.fireballs.forEach((fb) => {
                     ctx.font = '18px sans-serif';
                     ctx.textAlign = 'center';
@@ -1538,7 +1580,6 @@
                     ctx.fillText('🔥', fb.x, fb.y);
                 });
 
-                // Status HUD inside canvas
                 ctx.font = 'bold 11px Inter, sans-serif';
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'top';
@@ -1607,7 +1648,6 @@
                     runnerLoop.dinoY = groundY - 4;
                 }
 
-                // Vertical jump physics
                 const gravity = 920;
                 runnerLoop.dinoVy += gravity * dt;
                 runnerLoop.dinoY += runnerLoop.dinoVy * dt;
@@ -1617,14 +1657,12 @@
                     runnerLoop.isGrounded = true;
                 }
 
-                // Multiplier progression up to difficulty cap
                 const maxCap = getRunnerMaxMult(runnerLoop.diff);
                 const progress = Math.min(1, runnerLoop.elapsedSec / runnerLoop.maxDurationSec);
                 runnerLoop.mult = Number((1 + progress * Math.min(3.5, maxCap * 0.14)).toFixed(2));
                 const multBadge = document.getElementById('runnerMultBadge');
                 if (multBadge) multBadge.textContent = `${runnerLoop.mult.toFixed(2)}x`;
 
-                // Spawn obstacles
                 const speedMultiplier = runnerLoop.diff === 'complex' ? 1.35 : runnerLoop.diff === 'hard' ? 1.18 : 1.0;
                 const runSpeed = (165 + runnerLoop.elapsedSec * 14) * speedMultiplier;
                 runnerLoop.spawnTimer -= dt;
@@ -1639,7 +1677,6 @@
                     runnerLoop.spawnTimer = Math.max(0.75, 1.35 - runnerLoop.elapsedSec * 0.05) / speedMultiplier;
                 }
 
-                // Update fireballs & destroy obstacles on hit
                 for (let f = runnerLoop.fireballs.length - 1; f >= 0; f--) {
                     const fb = runnerLoop.fireballs[f];
                     fb.x += 340 * dt;
@@ -1657,7 +1694,6 @@
                     }
                 }
 
-                // Update obstacles & check collision with dino
                 const dinoCenterX = 48;
                 const dinoTopY = runnerLoop.dinoY - 24;
                 for (let i = runnerLoop.obstacles.length - 1; i >= 0; i--) {
@@ -1799,7 +1835,7 @@
                 }
             });
 
-            // Swap Tab (100,000 DINO = 1 TON, locked until end of 31 Dec 2026 6:30 PM IST)
+            // Swap Tab
             document.getElementById('btnSwapMax')?.addEventListener('click', () => {
                 const inp = document.getElementById('swapOfferInput');
                 if (inp) inp.value = String(Math.floor(state.dinoBalance));
@@ -1807,6 +1843,31 @@
             });
 
             document.getElementById('swapOfferInput')?.addEventListener('input', updateSwapUI);
+            document.getElementById('swapClaimAsset')?.addEventListener('change', updateSwapUI);
+
+            document.getElementById('btnExecuteSwap')?.addEventListener('click', () => {
+                if (!isSwapUnlocked()) {
+                    showToast(`🔒 Swap locked until 31 Dec 2026, 6:30 PM IST (${formatSwapCountdown()} left)`);
+                    return;
+                }
+                if (Number(state.depositedTon) < MIN_DEPOSIT_TON) {
+                    showToast('Deposit at least 0.25 TON ($0.79) in Wallet first!');
+                    return;
+                }
+                const inp = document.getElementById('swapOfferInput');
+                const offerDino = inp ? parseFloat(inp.value) : 0;
+                if (!Number.isFinite(offerDino) || offerDino < DINO_PER_TON || offerDino > state.dinoBalance) {
+                    showToast(`Enter a valid DINO amount (min ${DINO_PER_TON.toLocaleString()} DINO).`);
+                    return;
+                }
+                const tonOut = Number((offerDino / DINO_PER_TON).toFixed(4));
+                state.dinoBalance -= offerDino;
+                state.tonBalance = Number((state.tonBalance + tonOut).toFixed(4));
+                if (inp) inp.value = '';
+                addHistoryLog(`Swapped ${offerDino.toLocaleString()} DINO → +${tonOut} TON`);
+                updateAllUI();
+                showToast(`🔥 Swapped for +${tonOut} TON!`);
+            });
 
             // Wallet Connect, Deposit & Withdraw
             const DEFI_ACCOUNT_TON_ADDRESS = 'UQCNOqLPCPJG75TThdCpM7IqzOxJgJ5l6HmKD2u_07EwaddE';
@@ -1826,6 +1887,13 @@
                     iconUrl: 'https://telegram.org/img/t_logo.png'
                 };
                 return 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+            }
+
+            function formatShortAddress(rawAddr) {
+                if (!rawAddr || typeof rawAddr !== 'string') return 'UQ8a...ba35';
+                if (rawAddr.includes('...')) return rawAddr;
+                if (rawAddr.length <= 10) return rawAddr;
+                return `${rawAddr.slice(0, 4)}...${rawAddr.slice(-4)}`;
             }
 
             function ensureTonConnectInstance() {
@@ -1854,13 +1922,6 @@
                     tonConnectUI = null;
                 }
                 return tonConnectUI;
-            }
-
-            function formatShortAddress(rawAddr) {
-                if (!rawAddr || typeof rawAddr !== 'string') return 'UQ8a...ba35';
-                if (rawAddr.includes('...')) return rawAddr;
-                if (rawAddr.length <= 10) return rawAddr;
-                return `${rawAddr.slice(0, 4)}...${rawAddr.slice(-4)}`;
             }
 
             async function connectDemoWallet() {
@@ -1894,32 +1955,11 @@
                     }
                 }
 
-                // Fallback connection state when running inside sandboxed preview or without an external wallet extension
                 state.walletConnected = true;
                 state.walletAddress = 'UQ8a...ba35';
-                addHistoryLog(`Connected DeFi / Walt session (${state.walletAddress})`);
+                addHistoryLog(`Connected DeFi / Wallet session (${state.walletAddress})`);
                 updateAllUI();
-                showToast('💎 DeFi / Walt connected!');
-            }
-
-            async function connectDemoWallet() {
-                try {
-                    if (tonConnectUI && typeof tonConnectUI.connectWallet === 'function') {
-                        const connected = await tonConnectUI.connectWallet();
-                        const acct = connected && connected.account ? connected.account.address : '';
-                        state.walletConnected = true;
-                        state.walletAddress = formatShortAddress(acct || 'UQ8a...ba35');
-                    } else {
-                        state.walletConnected = true;
-                        state.walletAddress = 'UQ8a...ba35';
-                    }
-                } catch (e) {
-                    state.walletConnected = true;
-                    state.walletAddress = 'UQ8a...ba35';
-                }
-                addHistoryLog(`Connected TON wallet (${state.walletAddress})`);
-                updateAllUI();
-                showToast('💎 TON wallet connected!');
+                showToast('💎 Wallet connected!');
             }
 
             async function executeRealTimeTonDeposit(tonAmt, dinoAmt, packName) {
@@ -1935,7 +1975,6 @@
                     await connectDemoWallet();
                 }
 
-                // Payment must be explicitly confirmed before crediting balances
                 let paymentConfirmed = false;
                 let txRef = '';
 
@@ -2022,15 +2061,6 @@
             document.getElementById('btnModeWithdraw')?.addEventListener('click', () => {
                 document.getElementById('walletWithdrawSection')?.classList.remove('hidden');
                 document.getElementById('walletDepositSection')?.classList.add('hidden');
-            });
-
-            document.querySelectorAll('.deposit-pack-btn').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const tonAmt = parseFloat(btn.getAttribute('data-ton') || '0.25');
-                    const dinoAmt = parseInt(btn.getAttribute('data-dino') || '0', 10);
-                    const packName = btn.getAttribute('data-pack') || 'TON Pack';
-                    executeRealTimeTonDeposit(tonAmt, dinoAmt, packName);
-                });
             });
 
             document.getElementById('btnSendCustomTonDeposit')?.addEventListener('click', () => {
@@ -2169,7 +2199,6 @@
                 });
             });
 
-            // Initialize Telegram user profile & safe TON Connect init
             try {
                 const tg = window.Telegram && window.Telegram.WebApp;
                 const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
@@ -2184,7 +2213,6 @@
                     ensureTonConnectInstance();
                 }
 
-                // Track incoming referral start_param if opened via a friend's link
                 const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
                 if (startParam && typeof startParam === 'string' && !state.referredBy) {
                     state.referredBy = startParam;
@@ -2193,9 +2221,7 @@
                 syncReferralLinkUI();
             } catch (e) {}
 
-            // Draw initial runner canvas frame
             renderIdleRunnerCanvas();
-
             updateAllUI();
             syncReferralLinkUI();
             recoverFromStorageAndCloud();
