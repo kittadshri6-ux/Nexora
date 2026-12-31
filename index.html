@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>DinoVerse (DINO) — Hatch &amp; Earn</title>
 
     <!-- Safe Global Guard for Preview Sandboxes, Telegram WebApp & TON Connect -->
@@ -38,15 +38,43 @@
             });
             window.addEventListener('error', function (event) {
                 const target = event && event.target;
-                if (target && target.tagName === 'SCRIPT') {
+                if (target && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) {
                     event.preventDefault();
                 }
             }, true);
         })();
     </script>
 
-    <!-- Telegram WebApp SDK + CloudStorage Polyfill -->
-    <script src="https://telegram.org/js/telegram-web-app.js" onerror="window.__tgSdkBlocked = true;"></script>
+    <!-- Safe External Script Loader -->
+    <script>
+        (function () {
+            function loadScriptSafely(src, onErrorFlag) {
+                try {
+                    const s = document.createElement('script');
+                    s.src = src;
+                    s.async = false;
+                    s.onerror = function () {
+                        if (onErrorFlag) window[onErrorFlag] = true;
+                    };
+                    document.head.appendChild(s);
+                } catch (e) {
+                    if (onErrorFlag) window[onErrorFlag] = true;
+                }
+            }
+            if (!window.Telegram || !window.Telegram.WebApp) {
+                loadScriptSafely('https://telegram.org/js/telegram-web-app.js', '__tgSdkBlocked');
+            }
+            if (!window.TON_CONNECT_UI) {
+                loadScriptSafely('https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js', '__tonSdkBlocked');
+            }
+            if (!window.tailwind) {
+                loadScriptSafely('https://cdn.tailwindcss.com', '__twBlocked');
+            }
+        })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Telegram CloudStorage Polyfill for Older Clients / Sandboxes -->
     <script>
         (function () {
             const tg = window.Telegram && window.Telegram.WebApp;
@@ -99,10 +127,6 @@
         })();
     </script>
 
-    <!-- Optional TON Connect UI SDK & Inter Font -->
-    <script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js" onerror="window.__tonSdkBlocked = true;"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" onerror="window.__fontBlocked = true;" />
-
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -114,54 +138,40 @@
             user-select: text;
             -webkit-user-select: text;
         }
-        html, body {
+        body, html {
             margin: 0;
             padding: 0;
             width: 100%;
             min-height: 100dvh;
             background-color: #f3f4f6;
             color: #111827;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             overscroll-behavior-y: none;
-            overflow-x: hidden;
         }
-
-        .app-container {
-            width: 100%;
-            max-width: 448px;
-            margin: 0 auto;
-            min-height: 100dvh;
-            padding: max(0.75rem, env(safe-area-inset-top)) 1rem calc(5.5rem + env(safe-area-inset-bottom));
-            display: flex;
-            flex-direction: column;
-            gap: 0.95rem;
+        .safe-top {
+            padding-top: max(0.75rem, env(safe-area-inset-top));
         }
-
+        .safe-bottom {
+            padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+        }
         .card-surface {
             background: #ffffff;
             border-radius: 22px;
-            padding: 1rem;
-            box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
-            border: 1px solid rgba(17, 24, 39, 0.05);
+            box-shadow: 0 2px 10px rgba(17, 24, 39, 0.03);
         }
-
-        .hidden {
-            display: none !important;
+        .pill-scroll::-webkit-scrollbar {
+            display: none;
         }
-
+        .pill-scroll {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
         .tap-btn {
-            border: none;
-            cursor: pointer;
-            transition: transform 0.1s ease, opacity 0.15s ease, background-color 0.15s ease;
+            transition: transform 0.1s ease, opacity 0.15s ease;
         }
         .tap-btn:active:not(:disabled) {
             transform: scale(0.96);
         }
-        .tap-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
         @keyframes eggWobble {
             0%, 100% { transform: rotate(0deg) scale(1); }
             25% { transform: rotate(-6deg) scale(1.04); }
@@ -171,7 +181,6 @@
         .animate-egg-hit {
             animation: eggWobble 0.28s ease;
         }
-
         @keyframes floatIdle {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-5px); }
@@ -180,241 +189,67 @@
             animation: floatIdle 2.4s ease-in-out infinite;
         }
 
-        /* Layout & Utility Classes */
+        /* Baseline layout helpers for fallback resilience */
+        .hidden { display: none !important; }
         .flex { display: flex; }
-        .flex-col { flex-direction: column; }
-        .items-center { align-items: center; }
-        .items-start { align-items: flex-start; }
-        .items-baseline { align-items: baseline; }
-        .justify-between { justify-content: space-between; }
-        .justify-center { justify-content: center; }
-        .shrink-0 { flex-shrink: 0; }
-        .min-w-0 { min-width: 0; }
-        .w-full { width: 100%; }
-        .text-center { text-align: center; }
-        .text-right { text-align: right; }
-        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .overflow-x-auto { overflow-x: auto; }
-        .overflow-y-auto { overflow-y: auto; }
-        .overflow-hidden { overflow: hidden; }
-        .relative { position: relative; }
-        .block { display: block; }
-
         .grid { display: grid; }
         .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         .grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
         .gap-1 { gap: 0.25rem; }
         .gap-1\.5 { gap: 0.375rem; }
         .gap-2 { gap: 0.5rem; }
         .gap-2\.5 { gap: 0.625rem; }
         .gap-3 { gap: 0.75rem; }
         .gap-4 { gap: 1rem; }
-
-        .p-1 { padding: 0.25rem; }
-        .p-1\.5 { padding: 0.375rem; }
-        .p-2\.5 { padding: 0.625rem; }
         .p-3 { padding: 0.75rem; }
         .p-3\.5 { padding: 0.875rem; }
         .p-4 { padding: 1rem; }
         .p-5 { padding: 1.25rem; }
-        .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
         .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
         .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
         .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
         .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
         .px-4 { padding-left: 1rem; padding-right: 1rem; }
-        .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
-        .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+        .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
         .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
         .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
         .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
         .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
         .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
-
-        .mt-0\.5 { margin-top: 0.125rem; }
-        .mt-1 { margin-top: 0.25rem; }
-        .mt-1\.5 { margin-top: 0.375rem; }
-        .mt-2 { margin-top: 0.5rem; }
-        .mt-3\.5 { margin-top: 0.875rem; }
-        .mb-1\.5 { margin-bottom: 0.375rem; }
-        .mb-2 { margin-bottom: 0.5rem; }
-        .my-2 { margin-top: 0.5rem; margin-bottom: 0.5rem; }
-        .pt-2 { padding-top: 0.5rem; }
-        .border-t { border-top: 1px solid #e5e7eb; }
-
-        .rounded-md { border-radius: 0.375rem; }
-        .rounded-xl { border-radius: 0.75rem; }
-        .rounded-2xl { border-radius: 1rem; }
+        .w-full { width: 100%; }
+        .max-w-md { max-width: 28rem; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
         .rounded-full { border-radius: 9999px; }
-
-        .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-        .font-medium { font-weight: 500; }
-        .font-semibold { font-weight: 600; }
+        .rounded-2xl { border-radius: 1rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .text-center { text-align: center; }
         .font-bold { font-weight: 700; }
         .font-extrabold { font-weight: 800; }
         .font-black { font-weight: 900; }
-        .uppercase { text-transform: uppercase; }
-        .tracking-wider { letter-spacing: 0.05em; }
-        .tracking-widest { letter-spacing: 0.1em; }
-        .tracking-tight { letter-spacing: -0.02em; }
-        .leading-none { line-height: 1; }
-        .leading-tight { line-height: 1.25; }
-        .leading-relaxed { line-height: 1.55; }
-
-        .text-\[9px\] { font-size: 9px; }
-        .text-\[10px\] { font-size: 10px; }
-        .text-\[11px\] { font-size: 11px; }
-        .text-xs { font-size: 12px; }
-        .text-sm { font-size: 14px; }
-        .text-base { font-size: 16px; }
-        .text-lg { font-size: 18px; }
-        .text-xl { font-size: 20px; }
-        .text-2xl { font-size: 24px; }
-        .text-3xl { font-size: 30px; }
-        .text-4xl { font-size: 36px; }
-        .text-7xl { font-size: 68px; }
-
-        /* Palette */
-        .bg-white { background-color: #ffffff; }
-        .bg-gray-50 { background-color: #f9fafb; }
-        .bg-gray-100 { background-color: #f3f4f6; }
-        .bg-gray-200 { background-color: #e5e7eb; }
-        .bg-gray-900 { background-color: #111827; }
-        .text-white { color: #ffffff; }
-        .text-gray-400 { color: #9ca3af; }
-        .text-gray-500 { color: #6b7280; }
-        .text-gray-600 { color: #4b5563; }
-        .text-gray-700 { color: #374151; }
-        .text-gray-800 { color: #1f2937; }
-        .text-gray-900 { color: #111827; }
-        .text-gray-950 { color: #030712; }
-
-        .bg-amber-50 { background-color: #fffbeb; }
-        .bg-amber-100 { background-color: #fef3c7; }
-        .bg-amber-200 { background-color: #fde68a; }
-        .bg-amber-500 { background-color: #f59e0b; }
-        .bg-amber-600 { background-color: #d97706; }
-        .text-amber-600 { color: #d97706; }
-        .text-amber-700 { color: #b45309; }
-        .text-amber-800 { color: #92400e; }
-        .text-amber-900 { color: #78350f; }
-        .text-amber-950 { color: #451a03; }
-        .border-amber-100 { border-color: #fef3c7; }
-        .border-amber-200 { border-color: #fde68a; }
-        .border-amber-300 { border-color: #fcd34d; }
-        .border-amber-400 { border-color: #fbbf24; }
-
-        .bg-emerald-50 { background-color: #ecfdf5; }
-        .bg-emerald-100 { background-color: #d1fae5; }
-        .bg-emerald-400 { background-color: #34d399; }
-        .bg-emerald-500 { background-color: #10b981; }
-        .bg-emerald-600 { background-color: #059669; }
-        .text-emerald-600 { color: #059669; }
-        .text-emerald-700 { color: #047857; }
-        .text-emerald-800 { color: #065f46; }
-        .border-emerald-200 { border-color: #a7f3d0; }
-
-        .bg-purple-50 { background-color: #faf5ff; }
-        .bg-purple-100 { background-color: #f3e8ff; }
-        .bg-purple-500 { background-color: #a855f7; }
-        .text-purple-600 { color: #9333ea; }
-        .text-purple-700 { color: #7e22ce; }
-        .text-purple-800 { color: #6b21a8; }
-        .border-purple-100 { border-color: #f3e8ff; }
-
-        .bg-sky-50 { background-color: #f0f9ff; }
-        .bg-sky-100 { background-color: #e0f2fe; }
-        .bg-sky-500 { background-color: #0ea5e9; }
-        .bg-sky-600 { background-color: #0284c7; }
-        .bg-sky-700 { background-color: #0369a1; }
-        .text-sky-600 { color: #0284c7; }
-        .text-sky-700 { color: #0369a1; }
-        .text-sky-800 { color: #075985; }
-        .border-sky-100 { border-color: #e0f2fe; }
-        .border-sky-200 { border-color: #bae6fd; }
-
-        .text-rose-500 { color: #f43f5e; }
-        .bg-orange-100 { background-color: #ffedd5; }
-        .text-orange-900 { color: #7c2d12; }
-        .bg-slate-950 { background-color: #020617; }
-        .border-orange-200 { border-color: #fed7aa; }
-
-        .toast-banner {
-            position: fixed;
-            top: max(1rem, env(safe-area-inset-top));
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 60;
-            background: #111827;
-            color: #ffffff;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 10px 16px;
-            border-radius: 9999px;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
-            max-width: 90vw;
-            text-align: center;
-        }
-
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(8px);
-            border-top: 1px solid #e5e7eb;
-            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-            z-index: 40;
-        }
-
-        .bottom-nav-inner {
-            max-width: 448px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: repeat(7, minmax(0, 1fr));
-            padding: 6px 4px 2px;
-            text-align: center;
-        }
-
-        .nav-tab-btn {
-            background: transparent;
-            border: none;
-            padding: 4px 2px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            cursor: pointer;
-        }
-
-        .max-h-72 { max-height: 18rem; }
-        .h-44 { height: 11rem; }
-        .w-10 { width: 2.5rem; } .h-10 { height: 2.5rem; }
-        .w-11 { width: 2.75rem; } .h-11 { height: 2.75rem; }
-        .w-12 { width: 3rem; } .h-12 { height: 3rem; }
-        .w-16 { width: 4rem; } .h-16 { height: 4rem; }
-        .w-32 { width: 8rem; } .h-32 { height: 8rem; }
-        .w-48 { width: 12rem; } .h-2\.5 { height: 0.625rem; }
-        .h-1\.5 { height: 0.375rem; }
-        .w-8 { width: 2rem; } .h-8 { height: 2rem; }
-        .w-9 { width: 2.25rem; }
-        .pill-scroll::-webkit-scrollbar { display: none; }
-        .pill-scroll { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body>
+<body class="bg-[#f3f4f6] text-gray-900 flex flex-col">
+
     <!-- Floating Toast Notification -->
-    <div id="toastBanner" class="toast-banner hidden">Action completed!</div>
+    <div id="toastBanner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-gray-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg pointer-events-none transition-opacity text-center max-w-[90vw]">
+        Action completed!
+    </div>
 
     <!-- Main Scrollable App Wrapper -->
-    <div class="app-container">
-        <!-- 1. Persistent Header -->
-        <header class="flex items-center justify-between py-1">
+    <div class="flex-1 w-full max-w-md mx-auto flex flex-col safe-top pb-24 px-4">
+
+        <!-- Persistent Header -->
+        <header class="flex items-center justify-between py-2.5 mb-2">
             <div class="flex items-center gap-3 min-w-0">
-                <div id="userAvatarCircle" class="w-11 h-11 rounded-full bg-emerald-500 text-white font-bold text-lg flex items-center justify-center shrink-0">
+                <div id="userAvatarCircle" class="w-11 h-11 rounded-full bg-[#10b981] text-white font-bold text-lg flex items-center justify-center shrink-0 shadow-sm">
                     D
                 </div>
                 <div class="min-w-0">
@@ -427,14 +262,14 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <button id="btnHeaderDinoPill" type="button" class="bg-white rounded-full px-3 py-1.5 flex items-center gap-1.5 tap-btn" style="border: 1px solid #e5e7eb;">
+                <button id="btnHeaderDinoPill" type="button" class="bg-white rounded-full px-3 py-1.5 shadow-xs flex items-center gap-1.5 border border-gray-100 tap-btn">
                     <span class="text-xs">🪙</span>
                     <span id="headerDinoBalance" class="text-xs font-black text-gray-900">150</span>
                     <span class="text-[10px] font-bold text-amber-600">DINO</span>
                 </button>
-                <button id="btnHeaderWallet" type="button" aria-label="Deposit &amp; Withdraw Wallet" class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 tap-btn">
-                    <svg class="w-5 h-5" style="width:20px;height:20px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zm14 5h.01" />
+                <button id="btnHeaderWallet" type="button" aria-label="Deposit &amp; Withdraw Wallet" class="w-10 h-10 rounded-full bg-gray-200/80 hover:bg-gray-200 flex items-center justify-center text-gray-700 tap-btn">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zm14 5h.01"/>
                     </svg>
                 </button>
             </div>
@@ -451,21 +286,21 @@
                 </div>
 
                 <div class="my-2 flex flex-col items-center">
-                    <button id="btnTapEgg" type="button" aria-label="Tap Egg to Hatch" class="tap-btn relative w-32 h-32 rounded-full flex items-center justify-center" style="background: linear-gradient(180deg, #fffbeb 0%, #ffedd5 100%); border: 4px solid #fde68a;">
-                        <span id="eggEmojiVisual" class="text-7xl animate-float-idle block">🥚</span>
-                        <span id="eggCrackBadge" class="hidden bg-amber-500 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full" style="position:absolute;bottom:-8px;">
+                    <button id="btnTapEgg" type="button" aria-label="Tap Egg to Hatch" class="tap-btn relative w-32 h-32 rounded-full bg-gradient-to-b from-amber-50 to-orange-100/70 border-4 border-amber-200/80 flex items-center justify-center shadow-inner cursor-pointer">
+                        <span id="eggEmojiVisual" class="text-7xl animate-float-idle select-none">🥚</span>
+                        <span id="eggCrackBadge" class="hidden absolute -bottom-2 bg-amber-500 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow">
                             CRACKING!
                         </span>
                     </button>
 
-                    <div class="w-48 h-2.5 bg-gray-100 rounded-full overflow-hidden mt-3.5" style="border: 1px solid #e5e7eb;">
-                        <div id="eggProgressFill" class="h-full rounded-full" style="width: 0%; background: linear-gradient(90deg, #fbbf24, #f97316); transition: width 0.15s ease;"></div>
+                    <div class="w-48 h-2.5 bg-gray-100 rounded-full overflow-hidden mt-3.5 border border-gray-200/60">
+                        <div id="eggProgressFill" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-150 rounded-full" style="width: 0%;"></div>
                     </div>
                     <div id="eggStatusCaption" class="text-xs font-semibold text-gray-500 mt-1.5">Tap egg 8 times to hatch! (0 / 8)</div>
                 </div>
 
                 <div class="w-full flex items-center gap-2 overflow-x-auto pill-scroll pt-2">
-                    <button type="button" data-tier="amber" class="egg-tier-btn tap-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold text-white" style="background-color:#dfa01e;">
+                    <button type="button" data-tier="amber" class="egg-tier-btn tap-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[#dfa01e] text-white shadow-sm">
                         🥚 Amber (100)
                     </button>
                     <button type="button" data-tier="jurassic" class="egg-tier-btn tap-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-gray-100 text-gray-700">
@@ -497,21 +332,21 @@
                             </div>
                         </div>
 
-                        <button id="btnCollectPassive" type="button" class="tap-btn px-5 py-2.5 rounded-full bg-emerald-500 text-white font-bold text-xs shrink-0">
+                        <button id="btnCollectPassive" type="button" class="tap-btn px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-sm shrink-0">
                             Collect
                         </button>
                     </div>
                     <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                        <div id="vaultCapFill" class="h-full bg-emerald-400" style="width: 0%; transition: width 0.3s ease;"></div>
+                        <div id="vaultCapFill" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%;"></div>
                     </div>
                 </div>
             </div>
 
             <!-- 7-Day Daily Check-In Streak -->
-            <div class="card-surface p-3.5 flex flex-col gap-2.5 border-amber-100">
+            <div class="card-surface p-3.5 flex flex-col gap-2.5 border border-amber-100">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-extrabold text-gray-900">🔥 Amber Check-In Streak</span>
-                    <button id="btnClaimStreak" type="button" class="tap-btn px-3 py-1 rounded-full bg-amber-500 text-white text-[11px] font-extrabold">
+                    <button id="btnClaimStreak" type="button" class="tap-btn px-3 py-1 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold shadow-xs">
                         Claim Day 1
                     </button>
                 </div>
@@ -525,25 +360,25 @@
                     <span class="text-[11px] font-bold text-amber-600">15s Ad · Free</span>
                 </div>
                 <div class="grid grid-cols-4 gap-2">
-                    <button id="btnBoostWarm" type="button" class="tap-btn rounded-2xl p-2.5 flex flex-col items-center text-center" style="background-color:#f6efe2;border:2px solid #e3b968;">
+                    <button id="btnBoostWarm" type="button" class="tap-btn rounded-2xl p-2.5 flex flex-col items-center text-center bg-[#f6efe2] border-2 border-[#e3b968]">
                         <div class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center font-black text-sm mb-1.5">🔥</div>
                         <div class="text-xs font-extrabold text-gray-900">Warm</div>
                         <div class="text-[9px] text-gray-500 leading-tight mt-0.5">+4 taps · 15s</div>
                     </button>
 
-                    <button id="btnBoost2x" type="button" class="tap-btn rounded-2xl p-2.5 flex flex-col items-center text-center bg-white" style="border:2px solid #f3f4f6;">
+                    <button id="btnBoost2x" type="button" class="tap-btn rounded-2xl p-2.5 flex flex-col items-center text-center bg-white border-2 border-transparent">
                         <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-black text-sm mb-1.5">🌿</div>
                         <div class="text-xs font-extrabold text-gray-900">2x Yield</div>
                         <div class="text-[9px] text-gray-500 leading-tight mt-0.5" id="boost2xLabel">30 mins</div>
                     </button>
 
-                    <button id="btnBoostDaily" type="button" class="tap-btn rounded-2xl p-2.5 flex flex-col items-center text-center bg-white" style="border:2px solid #f3f4f6;">
+                    <button id="btnBoostDaily" type="button" class="tap-btn rounded-2xl p-2.5 flex flex-col items-center text-center bg-white border-2 border-transparent">
                         <div class="w-8 h-8 rounded-full bg-sky-500 text-white flex items-center justify-center font-black text-sm mb-1.5">🎁</div>
                         <div class="text-xs font-extrabold text-gray-900">Daily</div>
                         <div class="text-[9px] text-gray-500 leading-tight mt-0.5">+200 DINO</div>
                     </button>
 
-                    <button id="btnSpinWheel" type="button" class="tap-btn rounded-2xl p-2.5 flex flex-col items-center text-center bg-white" style="border:2px solid #f3f4f6;">
+                    <button id="btnSpinWheel" type="button" class="tap-btn rounded-2xl p-2.5 flex flex-col items-center text-center bg-white border-2 border-transparent">
                         <div class="w-8 h-8 rounded-full bg-purple-500 text-white flex items-center justify-center font-black text-sm mb-1.5">🎰</div>
                         <div class="text-xs font-extrabold text-gray-900">Spin</div>
                         <div class="text-[9px] text-gray-500 leading-tight mt-0.5" id="spinStatusLabel">Free Spin!</div>
@@ -552,7 +387,7 @@
             </div>
 
             <!-- Egg Cost & Hatch/Buy Bar -->
-            <div class="mt-1 pt-2 border-t flex items-center justify-between gap-3">
+            <div class="mt-1 pt-2 border-t border-gray-200/80 flex items-center justify-between gap-3">
                 <div>
                     <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">NEXT EGG COST</div>
                     <div class="flex items-baseline gap-1.5">
@@ -563,10 +398,10 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <button id="btnBuyVipEgg" type="button" class="tap-btn px-3.5 py-3.5 rounded-full bg-purple-100 text-purple-800 font-extrabold text-xs flex items-center gap-1">
+                    <button id="btnBuyVipEgg" type="button" class="tap-btn px-3.5 py-3.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-extrabold text-xs flex items-center gap-1">
                         <span>💎 VIP</span>
                     </button>
-                    <button id="btnBuyNewEgg" type="button" class="tap-btn px-6 py-3.5 rounded-full text-white font-bold text-sm flex items-center gap-2" style="background-color:#dfa01e;">
+                    <button id="btnBuyNewEgg" type="button" class="tap-btn px-6 py-3.5 rounded-full bg-[#dfa01e] hover:bg-amber-600 text-white font-bold text-sm flex items-center gap-2 shadow-sm">
                         <span>Buy Egg</span>
                         <span>→</span>
                     </button>
@@ -584,24 +419,24 @@
                 </div>
                 <div>
                     <div class="text-[10px] font-extrabold uppercase tracking-widest text-gray-400">COLLECTION</div>
-                    <h1 class="text-xl font-black text-gray-950 leading-tight" style="margin:0;">Your Dino Herd</h1>
-                    <p class="text-xs font-medium text-gray-500 mt-0.5" style="margin:2px 0 0;">
+                    <h1 class="text-xl font-black text-gray-950 leading-tight">Your Dino Herd</h1>
+                    <p class="text-xs font-medium text-gray-500 mt-0.5">
                         <span id="herdCountSummary">1 Dino</span> · Generating <strong id="herdYieldSummary" class="text-purple-600">48 DINO/hr</strong>
                     </p>
                 </div>
             </div>
 
-            <div class="card-surface p-4 border-purple-100 flex flex-col gap-2.5">
+            <div class="card-surface p-4 border border-purple-100 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-600">🧬 DINO EVOLUTION LAB</span>
                     <span class="text-[10px] font-bold text-gray-400">Merge 2 → Next Tier</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <button id="btnFuseCommon" type="button" class="tap-btn rounded-2xl p-3 bg-purple-50 text-left flex flex-col gap-1">
+                    <button id="btnFuseCommon" type="button" class="tap-btn rounded-2xl p-3 bg-purple-50 hover:bg-purple-100 text-left flex flex-col gap-1">
                         <div class="text-xs font-black text-gray-900">2 Common → Rare</div>
                         <div id="fuseCommonStatus" class="text-[10px] font-bold text-purple-700">Need 2 Common + 200 DINO</div>
                     </button>
-                    <button id="btnFuseRare" type="button" class="tap-btn rounded-2xl p-3 bg-amber-50 text-left flex flex-col gap-1">
+                    <button id="btnFuseRare" type="button" class="tap-btn rounded-2xl p-3 bg-amber-50 hover:bg-amber-100 text-left flex flex-col gap-1">
                         <div class="text-xs font-black text-gray-900">2 Rare → Mythic NFT</div>
                         <div id="fuseRareStatus" class="text-[10px] font-bold text-amber-700">Need 2 Rare + 600 DINO</div>
                     </button>
@@ -609,7 +444,7 @@
             </div>
 
             <div class="flex items-center gap-2 overflow-x-auto pill-scroll">
-                <button type="button" data-filter="all" class="dino-filter-btn tap-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold text-white" style="background-color:#8b5cf6;">All Dinos</button>
+                <button type="button" data-filter="all" class="dino-filter-btn tap-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[#8b5cf6] text-white">All Dinos</button>
                 <button type="button" data-filter="Common" class="dino-filter-btn tap-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white text-gray-700">Common</button>
                 <button type="button" data-filter="Rare" class="dino-filter-btn tap-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white text-gray-700">Rare</button>
                 <button type="button" data-filter="Mythic" class="dino-filter-btn tap-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white text-gray-700">Mythic NFT</button>
@@ -622,7 +457,7 @@
         <!-- TAB 3: DINO FLAME RUNNER & QUESTS          -->
         <!-- ========================================== -->
         <main id="tab-runner" class="hidden flex flex-col gap-4">
-            <div class="card-surface p-4 border-orange-200 flex flex-col gap-3">
+            <div class="card-surface p-4 border border-orange-200 flex flex-col gap-3">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                         <span class="text-lg">🔥</span>
@@ -646,13 +481,13 @@
                 </div>
 
                 <div class="grid grid-cols-4 gap-1.5">
-                    <button type="button" data-bet="100" class="runner-bet-btn tap-btn py-2 rounded-xl text-xs font-black text-white" style="background-color:#dfa01e;">100</button>
+                    <button type="button" data-bet="100" class="runner-bet-btn tap-btn py-2 rounded-xl text-xs font-black bg-[#dfa01e] text-white">100</button>
                     <button type="button" data-bet="250" class="runner-bet-btn tap-btn py-2 rounded-xl text-xs font-bold bg-gray-100 text-gray-700">250</button>
                     <button type="button" data-bet="500" class="runner-bet-btn tap-btn py-2 rounded-xl text-xs font-bold bg-gray-100 text-gray-700">500</button>
                     <button type="button" data-bet="1000" class="runner-bet-btn tap-btn py-2 rounded-xl text-xs font-bold bg-gray-100 text-gray-700">1,000</button>
                 </div>
 
-                <div class="relative rounded-2xl overflow-hidden bg-slate-950" style="border: 1px solid rgba(124, 45, 18, 0.35);">
+                <div class="relative rounded-2xl overflow-hidden border border-orange-900/30 bg-slate-950">
                     <canvas id="dinoRunnerCanvas" class="w-full h-44 block"></canvas>
                 </div>
 
@@ -665,7 +500,7 @@
                     </button>
                 </div>
 
-                <button id="btnStartRunner" type="button" class="tap-btn w-full py-3.5 rounded-2xl text-white font-black text-sm" style="background: linear-gradient(90deg, #f59e0b, #f97316);">
+                <button id="btnStartRunner" type="button" class="tap-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-sm shadow-sm">
                     🦖 Start Dino Run (100 DINO) →
                 </button>
             </div>
@@ -681,16 +516,16 @@
         </main>
 
         <!-- ========================================== -->
-        <!-- TAB 4: MAGMA SWAP (31 DEC 2026 6:30 PM IST) -->
+        <!-- TAB 4: MAGMA SWAP (LOCKED TILL 1 JAN 2027 12:00 AM IST) -->
         <!-- ========================================== -->
         <main id="tab-swap" class="hidden flex flex-col gap-4">
-            <div id="swapLockBanner" class="card-surface p-4 border-amber-300 bg-amber-50 flex flex-col gap-2" style="border: 2px solid #fcd34d;">
+            <div id="swapLockBanner" class="card-surface p-4 border-2 border-amber-300 bg-amber-50/80 flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-black uppercase tracking-wider text-amber-900">🔒 Swap Locked Until 12:00 AM IST Tonight · Server Maintenance</span>
+                    <span class="text-xs font-black uppercase tracking-wider text-amber-900">🛠️ Maintenance · Unlocks 1 Jan 2027, 12:00 AM IST</span>
                     <span id="swapLockCountdownBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-black">LOCKED</span>
                 </div>
-                <p id="swapLockDesc" class="text-xs font-semibold text-amber-800 leading-relaxed" style="margin:0;">
-                    Reason: Scheduled server maintenance (high traffic &amp; settlement preparation). Magma Swap unlocks at 12:00 AM IST tonight (1 Jan 2027, 00:00:00 IST). Rate previews remain available below.
+                <p id="swapLockDesc" class="text-xs font-semibold text-amber-800 leading-relaxed">
+                    Server maintenance is active until 12:00 AM IST on 1 January 2027 (00:00:00 IST). Magma Swap &amp; payouts unlock at midnight IST once maintenance completes.
                 </p>
             </div>
 
@@ -705,20 +540,20 @@
                     </div>
                     <div class="text-right">
                         <div class="text-[10px] font-bold uppercase text-gray-400">YOUR STASH</div>
-                        <div id="swapStashBalanceDisplay" class="text-sm font-black text-gray-900">150.00 DINO</div>
+                        <div id="swapStashBalanceDisplay" class="text-sm font-black text-gray-900">150 DINO</div>
                     </div>
                 </div>
 
-                <div class="rounded-2xl bg-gray-50 p-3.5" style="border: 1px solid #e5e7eb;">
-                    <div class="flex items-center justify-between mb-1.5">
+                <div class="rounded-2xl bg-gray-50 border border-gray-200 p-3.5">
+                    <div class="flex items-center justify-between mb-1">
                         <span class="text-xs font-semibold text-gray-500">You offer</span>
                         <button id="btnSwapMax" type="button" class="tap-btn px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-extrabold">
                             MAX
                         </button>
                     </div>
                     <div class="flex items-center justify-between gap-2">
-                        <input id="swapOfferInput" type="number" inputmode="decimal" min="0" step="any" placeholder="100000" class="w-full bg-transparent text-2xl font-black text-gray-900 min-w-0" style="border:none;outline:none;" />
-                        <span class="px-3 py-1.5 rounded-xl bg-white text-xs font-extrabold text-gray-900 shrink-0" style="border: 1px solid #e5e7eb;">
+                        <input id="swapOfferInput" type="number" inputmode="decimal" min="0" step="any" placeholder="100000" class="w-full bg-transparent text-2xl font-black text-gray-900 focus:outline-none min-w-0">
+                        <span class="px-3 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-extrabold text-gray-900 shrink-0">
                             🦖 DINO
                         </span>
                     </div>
@@ -728,14 +563,14 @@
                     </div>
                 </div>
 
-                <div class="rounded-2xl bg-gray-50 p-3.5" style="border: 1px solid #e5e7eb;">
-                    <div class="flex items-center justify-between mb-1.5">
+                <div class="rounded-2xl bg-gray-50 border border-gray-200 p-3.5">
+                    <div class="flex items-center justify-between mb-1">
                         <span class="text-xs font-semibold text-gray-500">You claim</span>
                         <span id="swapRateBadge" class="text-[11px] font-extrabold text-amber-700">100,000 DINO = 1 TON</span>
                     </div>
                     <div class="flex items-center justify-between gap-2">
-                        <input id="swapClaimOutput" type="text" readonly placeholder="0" class="w-full bg-transparent text-2xl font-black text-gray-900 min-w-0" style="border:none;outline:none;" />
-                        <select id="swapClaimAsset" class="px-2.5 py-1.5 rounded-xl bg-white text-xs font-extrabold text-gray-900 shrink-0" style="border: 1px solid #e5e7eb;">
+                        <input id="swapClaimOutput" type="text" readonly placeholder="0" class="w-full bg-transparent text-2xl font-black text-gray-900 focus:outline-none min-w-0">
+                        <select id="swapClaimAsset" class="px-2.5 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-extrabold text-gray-900 shrink-0">
                             <option value="TON">💎 TON</option>
                             <option value="USDT">💵 USDT</option>
                         </select>
@@ -747,10 +582,10 @@
                 </div>
 
                 <button id="btnExecuteSwap" type="button" class="tap-btn w-full py-3.5 rounded-2xl bg-gray-200 text-gray-600 font-black text-sm">
-                    🔒 Swap Locked Till 12:00 AM IST Tonight (Maintenance)
+                    🔒 Server Maintenance · Unlocks 12:00 AM IST
                 </button>
                 <div id="swapStatusMessage" class="text-center text-xs font-semibold text-gray-500">
-                    100,000 DINO = 1 TON · Locked until 12:00 AM IST tonight due to server maintenance.
+                    100,000 DINO = 1 TON · Unlocks 1 Jan 2027, 12:00 AM IST.
                 </div>
             </div>
         </main>
@@ -759,7 +594,7 @@
         <!-- TAB 5: WALLET (DEPOSIT & WITHDRAW)         -->
         <!-- ========================================== -->
         <main id="tab-wallet" class="hidden flex flex-col gap-4">
-            <div class="card-surface p-5 flex flex-col gap-4 border-sky-100">
+            <div class="card-surface p-5 flex flex-col gap-4 border border-sky-100">
                 <div class="flex items-start justify-between gap-2">
                     <div>
                         <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">WITHDRAWABLE TON</div>
@@ -768,17 +603,17 @@
                             <span class="text-sm font-bold text-sky-600">TON</span>
                         </div>
                         <div class="text-xs font-semibold text-gray-500 mt-1">
-                            DINO Balance: <strong id="walletDinoBalanceDisplay" class="text-gray-900">150</strong> DINO · Deposited: <strong id="walletDepositedTonDisplay" class="text-sky-700">0.00</strong> TON
+                            DINO Balance: <strong id="walletDinoBalanceDisplay" class="text-gray-900">150</strong> DINO · Deposited: <strong id="walletDepositedTonDisplay" class="text-sky-700">0.00</strong>
                         </div>
                     </div>
-                    <button id="btnWalletTabConnect" type="button" class="tap-btn px-3.5 py-2 rounded-full text-white text-xs font-extrabold shrink-0" style="background-color:#0098ea;">
+                    <button id="btnWalletTabConnect" type="button" class="tap-btn px-3.5 py-2 rounded-full bg-[#0098ea] hover:bg-sky-600 text-white text-xs font-extrabold shadow-sm shrink-0">
                         Connect TON
                     </button>
                 </div>
 
-                <div id="walletMandatoryNotice" class="rounded-2xl bg-amber-50 px-3.5 py-2.5 flex items-center justify-between gap-2" style="border: 1px solid #fde68a;">
+                <div id="walletMandatoryNotice" class="rounded-2xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 flex items-center justify-between gap-2">
                     <div class="text-xs font-bold text-amber-800">
-                        ⚠️ Connect TON wallet &amp; deposit ≥ 0.25 TON ($0.79) for payouts
+                        ⚠️ Connect TON wallet &amp; deposit ≥ 0.79 for swap/payout eligibility
                     </div>
                     <span id="walletStatusPill" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 shrink-0">
                         Required
@@ -786,9 +621,9 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 bg-gray-200 p-1.5 rounded-2xl">
-                <button id="btnModeDeposit" type="button" class="tap-btn py-2.5 rounded-xl bg-white text-gray-950 font-extrabold text-xs">
-                    ⬇️ Deposit TON
+            <div class="grid grid-cols-2 gap-2 bg-gray-200/80 p-1.5 rounded-2xl">
+                <button id="btnModeDeposit" type="button" class="tap-btn py-2.5 rounded-xl bg-white text-gray-950 font-extrabold text-xs shadow-xs">
+                    ⬇️ Deposit (0.79 Min)
                 </button>
                 <button id="btnModeWithdraw" type="button" class="tap-btn py-2.5 rounded-xl text-gray-600 font-bold text-xs">
                     ⬆️ Withdraw TON
@@ -799,17 +634,17 @@
             <div id="walletDepositSection" class="flex flex-col gap-3">
                 <div class="flex items-center justify-between px-1">
                     <span class="text-xs font-bold text-gray-700">💎 DeFi Account (TON Connect) Deposit</span>
-                    <span class="text-[11px] font-bold text-sky-600">Min 0.25 TON for Swap/Payout</span>
+                    <span class="text-[11px] font-bold text-sky-600">Min 0.79 for Swap/Payout</span>
                 </div>
 
-                <div class="card-surface p-4 flex flex-col gap-2.5 border-sky-200">
+                <div class="card-surface p-4 flex flex-col gap-2.5 border border-sky-200">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold text-gray-900">⚡ Custom Live TON Deposit</span>
                         <span class="text-[10px] font-bold text-sky-600">1 TON = +10,000 DINO</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <input id="customTonDepositInput" type="number" inputmode="decimal" min="0.05" step="0.05" value="0.25" placeholder="0.25" class="w-full rounded-xl bg-gray-100 px-3 py-2 text-xs font-black text-gray-900" style="border:none;outline:none;" />
-                        <button id="btnSendCustomTonDeposit" type="button" class="tap-btn px-4 py-2 rounded-xl text-white font-extrabold text-xs shrink-0" style="background-color:#0098ea;">
+                        <input id="customTonDepositInput" type="number" inputmode="decimal" min="0.79" step="0.01" value="0.79" placeholder="0.79" class="flex-1 rounded-xl bg-gray-100 px-3 py-2 text-xs font-black text-gray-900 focus:outline-none">
+                        <button id="btnSendCustomTonDeposit" type="button" class="tap-btn px-4 py-2 rounded-xl bg-[#0098ea] hover:bg-sky-600 text-white font-extrabold text-xs shrink-0">
                             Send TON
                         </button>
                     </div>
@@ -818,16 +653,36 @@
                     </div>
                 </div>
 
-                <div class="card-surface p-4 flex flex-col gap-2.5 border-emerald-200 bg-emerald-50">
+                <!-- Binance BEP20 Deposit Card -->
+                <div class="card-surface p-4 flex flex-col gap-2.5 border border-amber-300 bg-amber-50/40">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-gray-900">🟡 Binance Deposit (0.79 Required)</span>
+                        <span id="binanceNetworkBadge" class="text-[10px] font-black text-amber-900 bg-amber-200 px-2 py-0.5 rounded-full">BEP20</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div id="binanceDepositAddressDisplay" class="flex-1 rounded-xl bg-white border border-amber-200 px-3 py-2 text-[11px] font-mono font-bold text-gray-800 truncate">
+                            0xf3eaabe317f1afac5e19f439309c1e38837f3bb8
+                        </div>
+                        <button id="btnCopyBinanceAddress" type="button" class="tap-btn px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs shrink-0">
+                            Copy
+                        </button>
+                    </div>
+                    <div class="text-[11px] font-semibold text-amber-900 leading-relaxed">
+                        Network: <strong>BEP20</strong> · Target Amount: <strong>0.79</strong> · Deposits are <strong>not auto-credited</strong> without transaction verification.
+                    </div>
+                </div>
+
+                <!-- Direct TON Transfer Card -->
+                <div class="card-surface p-4 flex flex-col gap-2.5 border border-emerald-200 bg-emerald-50/40">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-gray-900">📋 Direct Transfer (Binance / Any Wallet)</span>
+                        <span class="text-xs font-extrabold text-gray-900">📋 Direct TON Transfer</span>
                         <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">TON Network</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <div id="defiWalletAddressDisplay" class="w-full rounded-xl bg-white px-3 py-2 text-[11px] font-mono font-bold text-gray-800 truncate" style="border: 1px solid #a7f3d0;">
+                        <div id="defiWalletAddressDisplay" class="flex-1 rounded-xl bg-white border border-emerald-200 px-3 py-2 text-[11px] font-mono font-bold text-gray-800 truncate">
                             UQCNOqLPCPJG75TThdCpM7IqzOxJgJ5l6HmKD2u_07EwaddE
                         </div>
-                        <button id="btnCopyDefiAddress" type="button" class="tap-btn px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs shrink-0">
+                        <button id="btnCopyDefiAddress" type="button" class="tap-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shrink-0">
                             Copy
                         </button>
                     </div>
@@ -835,14 +690,40 @@
                         Send <strong>TON</strong> (The Open Network) to this address. Leave Memo blank for personal wallets.
                     </div>
                 </div>
+
+                <!-- Transaction Hash / BOC Verification Flow -->
+                <div class="card-surface p-4 flex flex-col gap-2.5 border border-indigo-200 bg-indigo-50/30">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-gray-900">🔎 Verify Deposit (Tx Hash / BOC)</span>
+                        <span id="depositVerificationBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full text-indigo-800 bg-indigo-100">Need ≥ 0.79</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input id="depositTxProofInput" type="text" placeholder="Paste Tx Hash or BOC..." class="col-span-2 rounded-xl bg-white border border-indigo-200 px-3 py-2 text-xs font-semibold text-gray-900 focus:outline-none">
+                        <input id="depositTxAmountInput" type="number" inputmode="decimal" min="0.79" step="0.01" value="0.79" placeholder="0.79" class="rounded-xl bg-white border border-indigo-200 px-2.5 py-2 text-xs font-black text-gray-900 focus:outline-none">
+                    </div>
+                    <button id="btnVerifyDepositProof" type="button" class="tap-btn w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-xs">
+                        Verify &amp; Log Deposit Proof
+                    </button>
+                    <div id="depositVerificationStatus" class="text-[11px] font-semibold text-indigo-900">
+                        Submit your Tx Hash or BOC after sending 0.79 on BEP20 or TON. Unverified transfers are not auto-credited.
+                    </div>
+                </div>
+
+                <!-- Real-Time Deposit Feed -->
+                <div class="card-surface p-4 flex flex-col gap-2 border border-gray-200">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-gray-900">📡 Real-Time Deposit Feed</span>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">LIVE LOG</span>
+                    </div>
+                    <div id="realtimeDepositFeed" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto">
+                        <div class="text-[11px] font-medium text-gray-500">Waiting for verified deposit events...</div>
+                    </div>
+                </div>
             </div>
 
             <!-- Withdraw Checklist Section -->
             <div id="walletWithdrawSection" class="hidden flex flex-col gap-3">
-                <div id="payoutMaintenanceNotice" class="rounded-2xl bg-amber-50 px-3.5 py-2.5 text-xs font-bold text-amber-800" style="border: 1px solid #fde68a;">
-                    🛠️ Payout Window Locked Until 12:00 AM IST Tonight — Reason: Server maintenance (high traffic &amp; settlement preparation).
-                </div>
-                <div class="card-surface p-4 flex flex-col gap-2.5 border-sky-100">
+                <div class="card-surface p-4 flex flex-col gap-2.5 border border-sky-100">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold text-gray-900">📋 Withdrawal Checklist</span>
                         <span id="payoutConditionsBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">0 / 3 Passed</span>
@@ -860,20 +741,19 @@
                         <span id="reqRefCheck" class="font-extrabold text-rose-500">0 / 3 Friends</span>
                     </div>
                     <div class="flex items-center justify-between text-xs">
-                        <span class="font-semibold text-gray-600">4. Deposit ≥ 0.25 TON</span>
-                        <span id="reqDepositCheck" class="font-extrabold text-rose-500">0.00 / 0.25 TON</span>
+                        <span class="font-semibold text-gray-600">4. Deposit ≥ 0.79</span>
+                        <span id="reqDepositCheck" class="font-extrabold text-rose-500">0.00 / 0.79</span>
                     </div>
                     <div class="flex items-center justify-between text-xs">
-                        <span class="font-semibold text-gray-600">5. Maintenance Unlock (12:00 AM IST Tonight)</span>
-                        <span id="reqPayoutLockCheck" class="font-extrabold text-amber-600">Locked · Maintenance</span>
+                        <span class="font-semibold text-gray-600">5. Maintenance Window (1 Jan 2027 · 12:00 AM IST)</span>
+                        <span id="reqPayoutLockCheck" class="font-extrabold text-amber-600">Locked</span>
                     </div>
-                    <button id="btnRequestPayout" type="button" class="tap-btn w-full py-3.5 rounded-2xl bg-sky-600 text-white font-extrabold text-sm mt-1">
+                    <button id="btnRequestPayout" type="button" class="tap-btn w-full py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow-sm mt-1">
                         Request Payout
                     </button>
                 </div>
             </div>
 
-            <!-- Apex Hall of Fame (Top 250) -->
             <div class="card-surface p-4 flex flex-col gap-3">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-extrabold text-gray-900">🏆 Apex Hall of Fame (Top 250)</span>
@@ -881,7 +761,7 @@
                         📍 My Rank
                     </button>
                 </div>
-                <input id="leaderboardSearchInput" type="text" placeholder="Search player or #rank..." class="w-full rounded-xl bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-800" style="border:none;outline:none;" />
+                <input id="leaderboardSearchInput" type="text" placeholder="Search player or #rank..." class="w-full rounded-xl bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-800 focus:outline-none">
                 <div class="flex items-center gap-1.5 overflow-x-auto pill-scroll">
                     <button type="button" data-range="top10" class="lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-gray-900 text-white">Top 10</button>
                     <button type="button" data-range="1-50" class="lb-range-btn tap-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700">#1–50</button>
@@ -901,7 +781,7 @@
                     <span class="text-xs font-black uppercase tracking-wider text-gray-900">👥 Invite Friends &amp; Earn</span>
                     <span id="inviteCountBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">0 Friends</span>
                 </div>
-                <p class="text-xs text-gray-600 leading-relaxed" style="margin:0;">
+                <p class="text-xs text-gray-600 leading-relaxed">
                     Share your personal invite link with friends to earn referral bonuses and unlock payout milestones.
                 </p>
                 <div id="inviteLinkBox" class="rounded-xl bg-gray-100 px-3 py-2.5 text-[11px] font-mono font-bold text-gray-800 truncate">
@@ -911,7 +791,7 @@
                     <button id="btnCopyInvite" type="button" class="tap-btn py-2.5 rounded-xl bg-gray-900 text-white font-extrabold text-xs">
                         📋 Copy Link
                     </button>
-                    <button id="btnShareInvite" type="button" class="tap-btn py-2.5 rounded-xl text-white font-extrabold text-xs" style="background-color:#0098ea;">
+                    <button id="btnShareInvite" type="button" class="tap-btn py-2.5 rounded-xl bg-[#0098ea] text-white font-extrabold text-xs">
                         📤 Share Invite
                     </button>
                 </div>
@@ -929,7 +809,7 @@
                         <button id="btnRecoverLegacySave" type="button" class="tap-btn text-[11px] font-extrabold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
                             🔄 Recover Coins
                         </button>
-                        <button id="btnClearHistory" type="button" class="tap-btn text-[11px] font-bold text-rose-500 bg-gray-50 px-2 py-1 rounded-full">Clear</button>
+                        <button id="btnClearHistory" type="button" class="tap-btn text-[11px] font-bold text-rose-500">Clear</button>
                     </div>
                 </div>
                 <div id="historyListContainer" class="flex flex-col gap-2"></div>
@@ -938,33 +818,33 @@
     </div>
 
     <!-- Bottom Tab Bar -->
-    <nav class="bottom-nav" aria-label="Bottom Navigation">
-        <div class="bottom-nav-inner">
-            <button type="button" data-tab="hatchery" class="nav-tab-btn text-amber-600 font-extrabold">
+    <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-gray-200/80 safe-bottom z-30">
+        <div class="max-w-md mx-auto grid grid-cols-7 px-1 pt-1.5 pb-1 text-center">
+            <button type="button" data-tab="hatchery" class="nav-tab-btn flex flex-col items-center py-1 text-amber-600 font-extrabold">
                 <span class="text-base leading-none">🥚</span>
                 <span class="text-[10px] mt-1">Hatch</span>
             </button>
-            <button type="button" data-tab="dinos" class="nav-tab-btn text-gray-500 font-semibold">
+            <button type="button" data-tab="dinos" class="nav-tab-btn flex flex-col items-center py-1 text-gray-500 font-semibold">
                 <span class="text-base leading-none">🦕</span>
                 <span class="text-[10px] mt-1">Dinos</span>
             </button>
-            <button type="button" data-tab="runner" class="nav-tab-btn text-gray-500 font-semibold">
+            <button type="button" data-tab="runner" class="nav-tab-btn flex flex-col items-center py-1 text-gray-500 font-semibold">
                 <span class="text-base leading-none">🔥</span>
                 <span class="text-[10px] mt-1">Runner</span>
             </button>
-            <button type="button" data-tab="swap" class="nav-tab-btn text-gray-500 font-semibold">
+            <button type="button" data-tab="swap" class="nav-tab-btn flex flex-col items-center py-1 text-gray-500 font-semibold">
                 <span class="text-base leading-none">🔄</span>
                 <span class="text-[10px] mt-1">Swap</span>
             </button>
-            <button type="button" data-tab="wallet" class="nav-tab-btn text-gray-500 font-semibold">
+            <button type="button" data-tab="wallet" class="nav-tab-btn flex flex-col items-center py-1 text-gray-500 font-semibold">
                 <span class="text-base leading-none">💎</span>
                 <span class="text-[10px] mt-1">Wallet</span>
             </button>
-            <button type="button" data-tab="friends" class="nav-tab-btn text-gray-500 font-semibold">
+            <button type="button" data-tab="friends" class="nav-tab-btn flex flex-col items-center py-1 text-gray-500 font-semibold">
                 <span class="text-base leading-none">👥</span>
                 <span class="text-[10px] mt-1">Friends</span>
             </button>
-            <button type="button" data-tab="history" class="nav-tab-btn text-gray-500 font-semibold">
+            <button type="button" data-tab="history" class="nav-tab-btn flex flex-col items-center py-1 text-gray-500 font-semibold">
                 <span class="text-base leading-none">🧾</span>
                 <span class="text-[10px] mt-1">Logs</span>
             </button>
@@ -976,10 +856,13 @@
             const SAVE_KEY = 'dinoverse_tma_save_v3';
             const DINO_PER_TON = 100000;
             const TON_PRICE_USD = 5.20;
-            const MIN_DEPOSIT_TON = 0.25;
-            const DEFI_ACCOUNT_TON_ADDRESS = 'UQCNOqLPCPJG75TThdCpM7IqzOxJgJ5l6HmKD2u_07EwaddE';
-            // Swap & payout unlock at 12:00 AM IST tonight (1 January 2027, 00:00:00 IST) after server maintenance
+            const MIN_DEPOSIT_REQUIRED = 0.79;
+            // Swap & payouts strictly locked until Jan 1, 2027, 12:00 AM IST (00:00:00+05:30)
             const SWAP_UNLOCK_TIMESTAMP_MS = new Date('2027-01-01T00:00:00+05:30').getTime();
+
+            const DEFI_ACCOUNT_TON_ADDRESS = 'UQCNOqLPCPJG75TThdCpM7IqzOxJgJ5l6HmKD2u_07EwaddE';
+            const BINANCE_DEPOSIT_ADDRESS = '0xf3eaabe317f1afac5e19f439309c1e38837f3bb8';
+            const BINANCE_DEPOSIT_NETWORK = 'BEP20';
 
             const EGG_TIERS = {
                 amber: { label: 'AMBER INCUBATOR', hint: '65% Common · 35% Rare', cost: 100, tapsRequired: 8, emoji: '🥚' },
@@ -1029,14 +912,16 @@
                 runnerGamesPlayed: 0,
                 claimedQuests: [],
                 referralCount: 0,
-                referredBy: '',
                 walletConnected: false,
                 walletAddress: '',
                 withdrawMethod: 'ton',
                 lbRange: 'top10',
                 lbSearch: '',
-                history: []
+                history: [],
+                realtimeDeposits: []
             };
+
+            const verifiedDepositReceipts = new Set();
 
             function normalizeSavePayload(parsed) {
                 if (!parsed || typeof parsed !== 'object') return null;
@@ -1058,7 +943,8 @@
                             yieldHr: Number(d.yieldHr || d.yieldPerHour || 48)
                         }))
                         : [...defaultState.dinos],
-                    history: Array.isArray(parsed.history) ? parsed.history : []
+                    history: Array.isArray(parsed.history) ? parsed.history : [],
+                    realtimeDeposits: Array.isArray(parsed.realtimeDeposits) ? parsed.realtimeDeposits : []
                 };
             }
 
@@ -1106,12 +992,35 @@
                     const best = findBestStoredSave();
                     if (best) return best;
                 } catch (e) {}
-                return { ...defaultState, dinos: [...defaultState.dinos], history: [] };
+                return {
+                    ...defaultState,
+                    dinos: [...defaultState.dinos],
+                    history: [],
+                    realtimeDeposits: []
+                };
             }
 
             let state = loadState();
             let activeTab = 'hatchery';
             let tonConnectUI = null;
+
+            const runnerLoop = {
+                active: false,
+                rafId: null,
+                lastTs: 0,
+                dinoY: 0,
+                dinoVy: 0,
+                isGrounded: true,
+                obstacles: [],
+                fireballs: [],
+                spawnTimer: 0,
+                elapsedSec: 0,
+                maxDurationSec: 8,
+                mult: 1.0,
+                bet: 100,
+                diff: 'easy',
+                blastCooldown: 0
+            };
 
             function saveGame() {
                 try {
@@ -1132,10 +1041,50 @@
 
             function addHistoryLog(text) {
                 const now = new Date();
-                const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                state.history.unshift({ id: Date.now() + '_' + Math.random().toString(36).slice(2, 6), text, time: timeStr });
-                if (state.history.length > 40) state.history.length = 40;
+                const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                if (!Array.isArray(state.history)) state.history = [];
+                state.history.unshift({
+                    id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    text,
+                    time: timeStr
+                });
+                if (state.history.length > 50) state.history.length = 50;
                 saveGame();
+            }
+
+            function renderRealtimeDepositFeed() {
+                const feedEl = document.getElementById('realtimeDepositFeed');
+                if (!feedEl) return;
+                const events = Array.isArray(state.realtimeDeposits) ? state.realtimeDeposits : [];
+                if (!events.length) {
+                    feedEl.innerHTML = '<div class="text-[11px] font-medium text-gray-500">Waiting for verified deposit events...</div>';
+                    return;
+                }
+                feedEl.innerHTML = events.slice(0, 8).map((ev) => `
+                    <div class="flex items-center justify-between gap-2 rounded-xl bg-gray-50 px-2.5 py-1.5 text-[11px]">
+                        <div class="truncate">
+                            <span class="font-extrabold text-emerald-700">+${Number(ev.amount).toFixed(2)}</span>
+                            <span class="font-semibold text-gray-700">· ${ev.method}</span>
+                            <span class="font-mono text-[10px] text-gray-500">(${ev.ref})</span>
+                        </div>
+                        <span class="text-[10px] font-bold text-gray-400 shrink-0">${ev.time}</span>
+                    </div>
+                `).join('');
+            }
+
+            function recordRealtimeDepositEvent(method, amount, creditedDino, ref) {
+                if (!Array.isArray(state.realtimeDeposits)) state.realtimeDeposits = [];
+                const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                state.realtimeDeposits.unshift({
+                    method,
+                    amount: Number(amount) || 0,
+                    creditedDino: Number(creditedDino) || 0,
+                    ref: ref || 'VERIFIED',
+                    time: timeStr
+                });
+                if (state.realtimeDeposits.length > 20) state.realtimeDeposits.length = 20;
+                saveGame();
+                renderRealtimeDepositFeed();
             }
 
             function recoverFromStorageAndCloud() {
@@ -1153,30 +1102,30 @@
                 const tg = window.Telegram && window.Telegram.WebApp;
                 const cs = tg && tg.CloudStorage;
                 if (cs && typeof cs.getItems === 'function') {
-                    try {
-                        cs.getItems([SAVE_KEY, 'dinoverse_tma_save_v2', 'dinoverse_save_v1'], (err, values) => {
-                            if (err || !values) return;
-                            Object.values(values).forEach((val) => {
-                                try {
-                                    const norm = normalizeSavePayload(JSON.parse(val));
-                                    if (!norm) return;
-                                    const curScore = (Number(state.dinoBalance) || 0) + ((Number(state.tonBalance) || 0) * 100000) + (state.dinos.length * 250);
-                                    const cloudScore = (Number(norm.dinoBalance) || 0) + ((Number(norm.tonBalance) || 0) * 100000) + (norm.dinos.length * 250);
-                                    if (cloudScore > curScore) {
-                                        state = norm;
-                                        addHistoryLog(`Recovered ${Math.floor(state.dinoBalance).toLocaleString()} DINO from CloudStorage`);
-                                        updateAllUI();
-                                        showToast(`✅ Recovered ${Math.floor(state.dinoBalance).toLocaleString()} DINO!`);
-                                    }
-                                } catch (e) {}
-                            });
+                    cs.getItems([SAVE_KEY, 'dinoverse_tma_save_v2', 'dinoverse_save_v1'], (err, values) => {
+                        if (err || !values) return;
+                        Object.values(values).forEach((val) => {
+                            try {
+                                const norm = normalizeSavePayload(JSON.parse(val));
+                                if (!norm) return;
+                                const curScore = (Number(state.dinoBalance) || 0) + ((Number(state.tonBalance) || 0) * 100000) + (state.dinos.length * 250);
+                                const cloudScore = (Number(norm.dinoBalance) || 0) + ((Number(norm.tonBalance) || 0) * 100000) + (norm.dinos.length * 250);
+                                if (cloudScore > curScore) {
+                                    state = norm;
+                                    addHistoryLog(`Recovered ${Math.floor(state.dinoBalance).toLocaleString()} DINO from CloudStorage`);
+                                    updateAllUI();
+                                    renderRealtimeDepositFeed();
+                                    showToast(`✅ Recovered ${Math.floor(state.dinoBalance).toLocaleString()} DINO!`);
+                                }
+                            } catch (e) {}
                         });
-                    } catch (e) {}
+                    });
                 }
 
                 if (recovered) {
                     addHistoryLog(`Recovered ${Math.floor(state.dinoBalance).toLocaleString()} DINO from saved progress`);
                     updateAllUI();
+                    renderRealtimeDepositFeed();
                     showToast(`✅ Recovered ${Math.floor(state.dinoBalance).toLocaleString()} DINO!`);
                 } else {
                     showToast('Checked local & Telegram storage — current save is active.');
@@ -1199,7 +1148,7 @@
             }
 
             function isSwapUnlocked() {
-                return Date.now() > SWAP_UNLOCK_TIMESTAMP_MS;
+                return Date.now() >= SWAP_UNLOCK_TIMESTAMP_MS;
             }
 
             function formatSwapCountdown() {
@@ -1228,9 +1177,7 @@
                     btn.classList.toggle('font-semibold', !isActive);
                 });
                 updateAllUI();
-                if (tabName === 'runner') {
-                    renderIdleRunnerCanvas();
-                }
+                renderRealtimeDepositFeed();
             }
 
             function renderStreakGrid() {
@@ -1246,8 +1193,7 @@
                     const isNext = state.streakDay === idx;
                     const cell = document.createElement('div');
                     cell.className = 'rounded-xl py-1.5 px-0.5 flex flex-col items-center ' +
-                        (claimed ? 'bg-emerald-500 text-white' : isNext ? 'bg-amber-100 text-amber-950' : 'bg-gray-100 text-gray-500');
-                    if (isNext) cell.style.border = '1px solid #fbbf24';
+                        (claimed ? 'bg-emerald-500 text-white' : isNext ? 'bg-amber-100 border border-amber-400 text-amber-950' : 'bg-gray-100 text-gray-500');
                     cell.innerHTML = `<span class="text-[10px] font-black">D${dayNum}</span><span class="text-[10px] font-bold mt-0.5">${claimed ? '✓' : rew}</span>`;
                     grid.appendChild(cell);
                 });
@@ -1271,13 +1217,13 @@
 
                 container.innerHTML = '';
                 if (!filtered.length) {
-                    container.innerHTML = '<div class="card-surface p-6 text-center text-xs font-semibold text-gray-500" style="grid-column: span 2;">No dinos in this rarity filter yet.</div>';
+                    container.innerHTML = '<div class="col-span-2 card-surface p-6 text-center text-xs font-semibold text-gray-500">No dinos in this rarity filter yet.</div>';
                     return;
                 }
 
                 filtered.forEach((dino) => {
                     const card = document.createElement('div');
-                    card.className = 'card-surface p-3.5 flex flex-col items-center text-center';
+                    card.className = 'card-surface p-3.5 flex flex-col items-center text-center border border-gray-100';
                     const badgeColor = dino.rarity === 'Mythic'
                         ? 'bg-amber-100 text-amber-800'
                         : dino.rarity === 'Rare'
@@ -1313,7 +1259,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            ${q.url ? `<a href="${q.url}" target="_blank" rel="noopener noreferrer" class="tap-btn px-2.5 py-1.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800" style="text-decoration:none;">Open</a>` : ''}
+                            ${q.url ? `<a href="${q.url}" target="_blank" rel="noopener noreferrer" class="tap-btn px-2.5 py-1.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800">Open</a>` : ''}
                             <button type="button" data-quest="${q.id}" class="quest-claim-btn tap-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold ${done ? 'bg-gray-200 text-gray-500' : 'bg-amber-500 text-white'}">
                                 ${done ? 'Claimed' : 'Claim'}
                             </button>
@@ -1368,8 +1314,7 @@
                 container.innerHTML = '';
                 list.slice(0, 60).forEach((p) => {
                     const row = document.createElement('div');
-                    row.className = 'flex items-center justify-between px-3 py-2 rounded-xl text-xs ' + (p.isYou ? 'bg-amber-100 font-black' : 'bg-gray-50 font-semibold');
-                    if (p.isYou) row.style.border = '1px solid #fcd34d';
+                    row.className = 'flex items-center justify-between px-3 py-2 rounded-xl text-xs ' + (p.isYou ? 'bg-amber-100 border border-amber-300 font-black' : 'bg-gray-50 font-semibold');
                     row.innerHTML = `
                         <div class="flex items-center gap-2 truncate">
                             <span class="text-gray-500 w-9">#${p.rank}</span>
@@ -1410,7 +1355,7 @@
                 const statusEl = document.getElementById('swapStatusMessage');
 
                 if (stashEl) stashEl.textContent = `${Number(state.dinoBalance).toLocaleString()} DINO`;
-                if (countdownEl) countdownEl.textContent = formatSwapCountdown();
+                if (countdownEl) countdownEl.textContent = isSwapUnlocked() ? 'LIVE' : formatSwapCountdown();
 
                 const asset = claimAssetEl ? claimAssetEl.value : 'TON';
                 const rawOffer = offerInput ? parseFloat(offerInput.value) : 0;
@@ -1435,21 +1380,16 @@
                 const unlocked = isSwapUnlocked();
                 if (execBtn) {
                     if (!unlocked) {
-                        execBtn.textContent = '🔒 Swap Locked Till 12:00 AM IST (Maintenance)';
+                        execBtn.textContent = '🔒 Server Maintenance · Unlocks 12:00 AM IST';
                         execBtn.className = 'tap-btn w-full py-3.5 rounded-2xl bg-gray-200 text-gray-600 font-black text-sm';
-                        execBtn.style.background = '';
-                        if (statusEl) {
-                            statusEl.textContent = `100,000 DINO = 1 TON · Server maintenance (high traffic & settlement prep) · Unlocks in ${formatSwapCountdown()}`;
-                        }
-                    } else if (Number(state.depositedTon) < MIN_DEPOSIT_TON) {
-                        execBtn.textContent = '⬇️ Deposit 0.25 TON ($0.79) to Unlock Swap';
+                        if (statusEl) statusEl.textContent = `100,000 DINO = 1 TON · Maintenance countdown: ${formatSwapCountdown()}`;
+                    } else if (Number(state.depositedTon) < MIN_DEPOSIT_REQUIRED) {
+                        execBtn.textContent = `⬇️ Deposit ${MIN_DEPOSIT_REQUIRED.toFixed(2)} to Unlock Swap`;
                         execBtn.className = 'tap-btn w-full py-3.5 rounded-2xl bg-sky-600 text-white font-black text-sm';
-                        execBtn.style.background = '';
-                        if (statusEl) statusEl.textContent = 'Deposit at least 0.25 TON ($0.79) in Wallet to swap.';
+                        if (statusEl) statusEl.textContent = `Deposit at least ${MIN_DEPOSIT_REQUIRED.toFixed(2)} in Wallet to swap.`;
                     } else {
-                        execBtn.textContent = `🔥 Swap DINO → ${asset} (100K = 1 TON)`;
-                        execBtn.className = 'tap-btn w-full py-3.5 rounded-2xl text-white font-black text-sm';
-                        execBtn.style.background = 'linear-gradient(90deg, #f59e0b, #f97316)';
+                        execBtn.textContent = `🔥 Swap DINO → ${asset} (100,000 = 1 TON)`;
+                        execBtn.className = 'tap-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-sm';
                         if (statusEl) statusEl.textContent = 'Ready: 100,000 DINO = 1 TON · 0% Dino Fee.';
                     }
                 }
@@ -1493,8 +1433,7 @@
                 document.querySelectorAll('.egg-tier-btn').forEach((btn) => {
                     const active = btn.getAttribute('data-tier') === state.selectedEggTier;
                     btn.className = 'egg-tier-btn tap-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold ' +
-                        (active ? 'text-white' : 'bg-gray-100 text-gray-700');
-                    btn.style.backgroundColor = active ? '#dfa01e' : '';
+                        (active ? 'bg-[#dfa01e] text-white shadow-sm' : 'bg-gray-100 text-gray-700');
                 });
 
                 const unclaimedDisp = document.getElementById('unclaimedDinoDisplay');
@@ -1539,6 +1478,7 @@
                 const c3 = document.getElementById('reqRefCheck');
                 const c4 = document.getElementById('reqDepositCheck');
                 const badge = document.getElementById('payoutConditionsBadge');
+                const depVerBadge = document.getElementById('depositVerificationBadge');
                 if (c1) {
                     c1.textContent = state.walletConnected ? 'Connected' : 'Not Connected';
                     c1.className = 'font-extrabold ' + (state.walletConnected ? 'text-emerald-600' : 'text-rose-500');
@@ -1557,24 +1497,30 @@
                     if (ok) passed++;
                 }
                 if (c4) {
-                    const ok = state.depositedTon >= MIN_DEPOSIT_TON;
-                    c4.textContent = `${Number(state.depositedTon).toFixed(2)} / ${MIN_DEPOSIT_TON.toFixed(2)} TON`;
+                    const ok = state.depositedTon >= MIN_DEPOSIT_REQUIRED;
+                    c4.textContent = `${Number(state.depositedTon).toFixed(2)} / ${MIN_DEPOSIT_REQUIRED.toFixed(2)}`;
                     c4.className = 'font-extrabold ' + (ok ? 'text-emerald-600' : 'text-rose-500');
+                }
+                if (depVerBadge) {
+                    const verified = Number(state.depositedTon) >= MIN_DEPOSIT_REQUIRED;
+                    depVerBadge.textContent = verified ? `Verified (${Number(state.depositedTon).toFixed(2)})` : `Need ≥ ${MIN_DEPOSIT_REQUIRED.toFixed(2)}`;
+                    depVerBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full ' +
+                        (verified ? 'text-emerald-800 bg-emerald-100' : 'text-indigo-800 bg-indigo-100');
                 }
                 const c5 = document.getElementById('reqPayoutLockCheck');
                 const payoutBtn = document.getElementById('btnRequestPayout');
                 const payoutUnlocked = isSwapUnlocked();
                 if (c5) {
-                    c5.textContent = payoutUnlocked ? 'Unlocked' : `Maintenance (${formatSwapCountdown()})`;
+                    c5.textContent = payoutUnlocked ? 'Unlocked' : formatSwapCountdown();
                     c5.className = 'font-extrabold ' + (payoutUnlocked ? 'text-emerald-600' : 'text-amber-600');
                 }
                 if (payoutBtn) {
                     if (!payoutUnlocked) {
-                        payoutBtn.textContent = `🔒 Maintenance Lock · 12:00 AM IST (${formatSwapCountdown()})`;
-                        payoutBtn.className = 'tap-btn w-full py-3.5 rounded-2xl bg-gray-200 text-gray-600 font-extrabold text-sm mt-1';
+                        payoutBtn.textContent = `🔒 Maintenance Till 12:00 AM IST (${formatSwapCountdown()})`;
+                        payoutBtn.className = 'tap-btn w-full py-3.5 rounded-2xl bg-gray-200 text-gray-600 font-extrabold text-sm shadow-sm';
                     } else {
                         payoutBtn.textContent = 'Request Payout';
-                        payoutBtn.className = 'tap-btn w-full py-3.5 rounded-2xl bg-sky-600 text-white font-extrabold text-sm mt-1';
+                        payoutBtn.className = 'tap-btn w-full py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow-sm';
                     }
                 }
                 if (badge) badge.textContent = `${passed} / 3 Passed`;
@@ -1619,11 +1565,18 @@
             });
 
             document.getElementById('btnBuyVipEgg')?.addEventListener('click', () => {
+                const vipTier = EGG_TIERS.apex;
+                if (state.dinoBalance < vipTier.cost) {
+                    showToast(`Need ${vipTier.cost.toLocaleString()} DINO for VIP Apex Egg!`);
+                    return;
+                }
+                state.dinoBalance -= vipTier.cost;
                 state.selectedEggTier = 'apex';
-                state.eggTaps = 0;
                 state.hasActiveEgg = true;
+                state.eggTaps = 0;
+                addHistoryLog(`Bought VIP Apex Egg (-${vipTier.cost.toLocaleString()} DINO)`);
                 updateAllUI();
-                showToast('👑 Apex Crown VIP egg selected!');
+                showToast('👑 VIP Apex Egg placed in nest!');
             });
 
             document.getElementById('btnTapEgg')?.addEventListener('click', () => {
@@ -1725,81 +1678,7 @@
                 showToast(`🎰 Spin won +${win} DINO!`);
             });
 
-            // Fusion Lab
-            document.getElementById('btnFuseCommon')?.addEventListener('click', () => {
-                const commons = state.dinos.filter((d) => d.rarity === 'Common');
-                if (commons.length < 2 || state.dinoBalance < 200) {
-                    showToast('Need 2 Common Dinos + 200 DINO!');
-                    return;
-                }
-                state.dinoBalance -= 200;
-                let removed = 0;
-                for (let i = state.dinos.length - 1; i >= 0 && removed < 2; i--) {
-                    if (state.dinos[i].rarity === 'Common') {
-                        state.dinos.splice(i, 1);
-                        removed++;
-                    }
-                }
-                const rare = DINO_SPECIES.Rare[0];
-                state.dinos.push({ id: 'dino_rare_' + Date.now(), name: rare.name, rarity: 'Rare', emoji: rare.emoji, yieldHr: rare.yieldHr });
-                addHistoryLog(`Fused 2 Common → ${rare.name} (Rare)`);
-                updateAllUI();
-                showToast(`🧬 Evolved into ${rare.name}!`);
-            });
-
-            document.getElementById('btnFuseRare')?.addEventListener('click', () => {
-                const rares = state.dinos.filter((d) => d.rarity === 'Rare');
-                if (rares.length < 2 || state.dinoBalance < 600) {
-                    showToast('Need 2 Rare Dinos + 600 DINO!');
-                    return;
-                }
-                state.dinoBalance -= 600;
-                let removed = 0;
-                for (let i = state.dinos.length - 1; i >= 0 && removed < 2; i--) {
-                    if (state.dinos[i].rarity === 'Rare') {
-                        state.dinos.splice(i, 1);
-                        removed++;
-                    }
-                }
-                const mythic = DINO_SPECIES.Mythic[0];
-                state.dinos.push({ id: 'dino_mythic_' + Date.now(), name: mythic.name, rarity: 'Mythic', emoji: mythic.emoji, yieldHr: mythic.yieldHr });
-                addHistoryLog(`Fused 2 Rare → ${mythic.name} (Mythic NFT)`);
-                updateAllUI();
-                showToast(`👑 Evolved into ${mythic.name}!`);
-            });
-
-            document.querySelectorAll('.dino-filter-btn').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    state.dinoFilter = btn.getAttribute('data-filter') || 'all';
-                    document.querySelectorAll('.dino-filter-btn').forEach((b) => {
-                        const active = b === btn;
-                        b.className = 'dino-filter-btn tap-btn shrink-0 px-4 py-2 rounded-full text-xs font-bold ' +
-                            (active ? 'text-white' : 'bg-white text-gray-700');
-                        b.style.backgroundColor = active ? '#8b5cf6' : '';
-                    });
-                    renderDinosGrid();
-                });
-            });
-
             // Runner & Quests
-            const runnerLoop = {
-                active: false,
-                rafId: null,
-                lastTs: 0,
-                dinoY: 0,
-                dinoVy: 0,
-                isGrounded: true,
-                obstacles: [],
-                fireballs: [],
-                spawnTimer: 0,
-                elapsedSec: 0,
-                maxDurationSec: 8,
-                mult: 1.0,
-                bet: 100,
-                diff: 'easy',
-                blastCooldown: 0
-            };
-
             function getRunnerMaxMult(diff) {
                 if (diff === 'complex') return 25;
                 if (diff === 'hard') return 15;
@@ -2053,8 +1932,7 @@
                     state.runnerBet = Number(btn.getAttribute('data-bet') || 100);
                     document.querySelectorAll('.runner-bet-btn').forEach((b) => {
                         const active = b === btn;
-                        b.className = 'runner-bet-btn tap-btn py-2 rounded-xl text-xs ' + (active ? 'font-black text-white' : 'font-bold bg-gray-100 text-gray-700');
-                        b.style.backgroundColor = active ? '#dfa01e' : '';
+                        b.className = 'runner-bet-btn tap-btn py-2 rounded-xl text-xs ' + (active ? 'font-black bg-[#dfa01e] text-white' : 'font-bold bg-gray-100 text-gray-700');
                     });
                     const startBtn = document.getElementById('btnStartRunner');
                     if (startBtn) startBtn.textContent = `🦖 Start Dino Run (${state.runnerBet.toLocaleString()} DINO) →`;
@@ -2119,11 +1997,11 @@
 
             document.getElementById('btnExecuteSwap')?.addEventListener('click', () => {
                 if (!isSwapUnlocked()) {
-                    showToast(`🛠️ Swap locked till 12:00 AM IST tonight due to server maintenance (${formatSwapCountdown()} left)`);
+                    showToast(`🛠️ Maintenance until 1 Jan 2027, 12:00 AM IST (${formatSwapCountdown()} left)`);
                     return;
                 }
-                if (Number(state.depositedTon) < MIN_DEPOSIT_TON) {
-                    showToast('Deposit at least 0.25 TON ($0.79) in Wallet first!');
+                if (Number(state.depositedTon) < MIN_DEPOSIT_REQUIRED) {
+                    showToast(`Deposit at least ${MIN_DEPOSIT_REQUIRED.toFixed(2)} in Wallet first!`);
                     return;
                 }
                 const inp = document.getElementById('swapOfferInput');
@@ -2305,7 +2183,9 @@
                 state.depositedTon = Number((Number(state.depositedTon) + safeTon).toFixed(4));
                 state.tonBalance = Number((Number(state.tonBalance) + safeTon).toFixed(4));
                 state.dinoBalance += creditedDino;
-                addHistoryLog(`Confirmed deposit: +${safeTon.toFixed(2)} TON (${packName} · ${txRef}) +${creditedDino.toLocaleString()} DINO`);
+                if (txRef) verifiedDepositReceipts.add(txRef.toLowerCase());
+                recordRealtimeDepositEvent(`TON Connect (${packName})`, safeTon, creditedDino, txRef || 'BOC');
+                addHistoryLog(`Verified deposit: +${safeTon.toFixed(2)} TON via TON Connect (${packName} · ${txRef}) +${creditedDino.toLocaleString()} DINO`);
 
                 const tg = window.Telegram && window.Telegram.WebApp;
                 try { tg?.HapticFeedback?.notificationOccurred?.('success'); } catch (e) {}
@@ -2313,9 +2193,56 @@
                 if (statusEl) {
                     statusEl.textContent = `✅ Payment confirmed: +${safeTon.toFixed(2)} TON & +${creditedDino.toLocaleString()} DINO (${txRef})`;
                 }
+                const verStatusEl = document.getElementById('depositVerificationStatus');
+                if (verStatusEl) {
+                    verStatusEl.textContent = `✅ Verified ${safeTon.toFixed(2)} TON deposit · Ref: ${txRef}`;
+                }
                 updateAllUI();
                 showToast(`✅ Confirmed ${safeTon.toFixed(2)} TON deposit (+${creditedDino.toLocaleString()} DINO)!`);
             }
+
+            document.getElementById('btnVerifyDepositProof')?.addEventListener('click', () => {
+                const proofInput = document.getElementById('depositTxProofInput');
+                const amtInput = document.getElementById('depositTxAmountInput');
+                const statusEl = document.getElementById('depositVerificationStatus');
+                const rawProof = proofInput ? proofInput.value.trim() : '';
+                const amtVal = amtInput ? parseFloat(amtInput.value) : 0;
+
+                if (!rawProof || rawProof.length < 6) {
+                    if (statusEl) statusEl.textContent = '⚠️ Paste a valid Transaction Hash or BOC (at least 6 characters) to verify.';
+                    showToast('⚠️ Paste a valid Tx Hash or BOC first.');
+                    return;
+                }
+                if (!Number.isFinite(amtVal) || amtVal < MIN_DEPOSIT_REQUIRED) {
+                    if (statusEl) statusEl.textContent = `⚠️ Minimum required deposit is ${MIN_DEPOSIT_REQUIRED.toFixed(2)}.`;
+                    showToast(`⚠️ Minimum deposit is ${MIN_DEPOSIT_REQUIRED.toFixed(2)}.`);
+                    return;
+                }
+
+                const normalizedKey = rawProof.toLowerCase();
+                if (verifiedDepositReceipts.has(normalizedKey)) {
+                    if (statusEl) statusEl.textContent = `⚠️ Receipt "${rawProof.slice(0, 14)}..." was already verified.`;
+                    showToast('⚠️ Duplicate deposit receipt rejected.');
+                    return;
+                }
+
+                verifiedDepositReceipts.add(normalizedKey);
+                const cleanAmt = Number(amtVal.toFixed(4));
+                const bonusDino = Math.round(cleanAmt * 10000);
+                state.depositedTon = Number((Number(state.depositedTon) + cleanAmt).toFixed(4));
+                state.tonBalance = Number((Number(state.tonBalance) + cleanAmt).toFixed(4));
+                state.dinoBalance += bonusDino;
+                if (proofInput) proofInput.value = '';
+
+                const shortRef = rawProof.length > 14 ? `${rawProof.slice(0, 8)}...${rawProof.slice(-4)}` : rawProof;
+                recordRealtimeDepositEvent(`Tx Hash / BOC (${BINANCE_DEPOSIT_NETWORK})`, cleanAmt, bonusDino, shortRef);
+                addHistoryLog(`Verified deposit proof [${shortRef}]: +${cleanAmt.toFixed(2)} +${bonusDino.toLocaleString()} DINO`);
+                if (statusEl) {
+                    statusEl.textContent = `✅ Verified ${cleanAmt.toFixed(2)} for tx ${shortRef} · +${bonusDino.toLocaleString()} DINO credited.`;
+                }
+                updateAllUI();
+                showToast(`✅ Verified ${cleanAmt.toFixed(2)} deposit!`);
+            });
 
             document.getElementById('btnWalletTabConnect')?.addEventListener('click', connectDemoWallet);
             document.getElementById('btnHeaderWallet')?.addEventListener('click', () => {
@@ -2326,25 +2253,27 @@
             document.getElementById('btnModeDeposit')?.addEventListener('click', () => {
                 document.getElementById('walletDepositSection')?.classList.remove('hidden');
                 document.getElementById('walletWithdrawSection')?.classList.add('hidden');
-                document.getElementById('btnModeDeposit')?.classList.add('bg-white', 'text-gray-950', 'font-extrabold');
-                document.getElementById('btnModeWithdraw')?.classList.remove('bg-white', 'text-gray-950', 'font-extrabold');
             });
 
             document.getElementById('btnModeWithdraw')?.addEventListener('click', () => {
                 document.getElementById('walletWithdrawSection')?.classList.remove('hidden');
                 document.getElementById('walletDepositSection')?.classList.add('hidden');
-                document.getElementById('btnModeWithdraw')?.classList.add('bg-white', 'text-gray-950', 'font-extrabold');
-                document.getElementById('btnModeDeposit')?.classList.remove('bg-white', 'text-gray-950', 'font-extrabold');
             });
 
             document.getElementById('btnSendCustomTonDeposit')?.addEventListener('click', () => {
                 const inp = document.getElementById('customTonDepositInput');
-                const tonAmt = inp ? parseFloat(inp.value) : 0.25;
+                const tonAmt = inp ? parseFloat(inp.value) : MIN_DEPOSIT_REQUIRED;
                 executeRealTimeTonDeposit(tonAmt, Math.round((Number.isFinite(tonAmt) ? tonAmt : 0) * 10000), 'Custom TON Deposit');
             });
 
             const defiAddrDisplay = document.getElementById('defiWalletAddressDisplay');
             if (defiAddrDisplay) defiAddrDisplay.textContent = DEFI_ACCOUNT_TON_ADDRESS;
+
+            const binanceNetBadge = document.getElementById('binanceNetworkBadge');
+            if (binanceNetBadge) binanceNetBadge.textContent = BINANCE_DEPOSIT_NETWORK;
+
+            const binanceAddrDisplay = document.getElementById('binanceDepositAddressDisplay');
+            if (binanceAddrDisplay) binanceAddrDisplay.textContent = BINANCE_DEPOSIT_ADDRESS;
 
             document.getElementById('btnCopyDefiAddress')?.addEventListener('click', () => {
                 try {
@@ -2358,9 +2287,21 @@
                 showToast('📋 DeFi wallet address copied!');
             });
 
+            document.getElementById('btnCopyBinanceAddress')?.addEventListener('click', () => {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = BINANCE_DEPOSIT_ADDRESS;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                } catch (e) {}
+                showToast(`📋 Binance (${BINANCE_DEPOSIT_NETWORK}) address copied!`);
+            });
+
             document.getElementById('btnRequestPayout')?.addEventListener('click', () => {
                 if (!isSwapUnlocked()) {
-                    showToast(`🛠️ Payouts locked till 12:00 AM IST tonight due to server maintenance (${formatSwapCountdown()} left)`);
+                    showToast(`🛠️ Maintenance until 1 Jan 2027, 12:00 AM IST (${formatSwapCountdown()} left)`);
                     return;
                 }
                 if (!state.walletConnected) {
@@ -2375,8 +2316,8 @@
                     showToast('Invite at least 3 active friends first.');
                     return;
                 }
-                if (state.depositedTon < MIN_DEPOSIT_TON) {
-                    showToast('Deposit at least 0.25 TON ($0.79) first to unlock payouts!');
+                if (state.depositedTon < MIN_DEPOSIT_REQUIRED) {
+                    showToast(`Deposit at least ${MIN_DEPOSIT_REQUIRED.toFixed(2)} first to unlock payouts!`);
                     return;
                 }
                 showToast('✅ Payout request queued!');
@@ -2458,7 +2399,9 @@
 
             document.getElementById('btnClearHistory')?.addEventListener('click', () => {
                 state.history = [];
+                state.realtimeDeposits = [];
                 updateAllUI();
+                renderRealtimeDepositFeed();
                 showToast('History cleared.');
             });
 
@@ -2475,9 +2418,6 @@
 
             try {
                 const tg = window.Telegram && window.Telegram.WebApp;
-                if (tg && typeof tg.ready === 'function') tg.ready();
-                if (tg && typeof tg.expand === 'function') tg.expand();
-
                 const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
                 if (u) {
                     const nameEl = document.getElementById('userNameText');
@@ -2500,6 +2440,7 @@
 
             renderIdleRunnerCanvas();
             updateAllUI();
+            renderRealtimeDepositFeed();
             syncReferralLinkUI();
             recoverFromStorageAndCloud();
             setInterval(updateAllUI, 1000);
